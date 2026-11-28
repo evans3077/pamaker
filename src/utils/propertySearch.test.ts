@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROPERTIES } from '../data/properties';
 import { FAQ_ITEMS } from '../data/agencyContent';
+import { LOCATION_HUBS } from '../data/locations';
+import {
+  classifyLocationSector,
+  getFaqsForPage,
+  pageToHash,
+  parseAppPage,
+} from './navigation';
 import {
   DEFAULT_FILTERS,
   filterProperties,
@@ -164,3 +171,37 @@ test('computeVerticalCounts, computeNodeInventoryStats, and buildAgencyJsonLd pr
   assert.equal(jsonLd['@graph'][1]['@type'], 'FAQPage');
   assert.equal(jsonLd['@graph'][1].mainEntity.length, FAQ_ITEMS.length);
 });
+
+test('parseAppPage and pageToHash handle multi-page routing cleanly', () => {
+  assert.equal(parseAppPage(''), 'properties');
+  assert.equal(parseAppPage('#/'), 'properties');
+  assert.equal(parseAppPage('#/locations'), 'locations');
+  assert.equal(parseAppPage('#/guides?topic=tax'), 'guides');
+  assert.equal(parseAppPage('#/services'), 'services');
+  assert.equal(parseAppPage('#/reviews'), 'reviews');
+  assert.equal(parseAppPage('#/unknown'), 'properties');
+
+  assert.equal(pageToHash('properties'), '#/');
+  assert.equal(pageToHash('locations'), '#/locations');
+  assert.equal(pageToHash('guides'), '#/guides');
+});
+
+test('getFaqsForPage returns contextual FAQs for each dedicated page', () => {
+  const pages = ['properties', 'locations', 'services', 'reviews', 'guides'] as const;
+  pages.forEach((page) => {
+    const pageFaqs = getFaqsForPage(FAQ_ITEMS, page);
+    assert.ok(pageFaqs.length >= 3, `Expected >= 3 FAQs for ${page}`);
+    assert.ok(pageFaqs.every((f) => f.pages.includes(page)));
+  });
+});
+
+test('classifyLocationSector classifies Kenyan hubs into residential, commercial, or land_coastal', () => {
+  const karen = LOCATION_HUBS.find((h) => h.name === 'Karen');
+  const westlands = LOCATION_HUBS.find((h) => h.name === 'Westlands');
+  const diani = LOCATION_HUBS.find((h) => h.name === 'Nyali & Diani');
+  assert.ok(karen && westlands && diani);
+  assert.equal(classifyLocationSector(karen), 'residential');
+  assert.equal(classifyLocationSector(westlands), 'commercial');
+  assert.equal(classifyLocationSector(diani), 'land_coastal');
+});
+

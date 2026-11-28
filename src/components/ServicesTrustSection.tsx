@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import {
   AGENCY_PROFILE,
   AGENCY_PROOF_METRICS,
@@ -9,31 +9,41 @@ import {
 interface ServicesTrustSectionProps {
   onOpenListProperty: () => void;
   onOpenBooking: () => void;
+  onBackToProperties: () => void;
 }
 
 export const ServicesTrustSection: React.FC<ServicesTrustSectionProps> = ({
   onOpenListProperty,
   onOpenBooking,
+  onBackToProperties,
 }) => {
   return (
-    <section
+    <main
       id="agency-services"
       aria-label="Agency Services and Kenyan Verification Standards"
-      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-14 lg:py-16 scroll-mt-16"
+      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-10 lg:py-14"
     >
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-10">
         {/* Top Row: Editorial Claim + Quantitative Proof Strip */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-6 border-b border-[#E4E2DD]">
           <div className="lg:col-span-6 space-y-3">
-            <p className="inline-flex items-center gap-2 text-xs font-medium text-[#0F4C3A]">
+            <button
+              type="button"
+              onClick={onBackToProperties}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F4C3A] hover:underline"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Back to Properties Search</span>
+            </button>
+            <p className="flex items-center gap-2 text-xs font-medium text-[#0F4C3A]">
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
                 {AGENCY_PROFILE.earbRegistrationNo} · {AGENCY_PROFILE.policyBadge}
               </span>
             </p>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#141517] leading-tight">
+            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#141517] leading-tight">
               Advisory Built for Kenyan Real Estate Reality.
-            </h2>
+            </h1>
             <p className="text-sm sm:text-base text-[#54575F] leading-relaxed max-w-2xl">
               From Ardhisasa title searches and Nairobi commercial VAT modeling to
               live video walkthroughs for diaspora buyers, every mandate runs on
@@ -133,6 +143,6 @@ export const ServicesTrustSection: React.FC<ServicesTrustSectionProps> = ({
           </div>
         </div>
       </div>
-    </section>
+    </main>
   );
 };

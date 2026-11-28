@@ -380,7 +380,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
       {coastalProperties.length > 0 && (
         <div
           aria-label="Kenyan Coast inset map"
-          className={`absolute top-14 left-3 z-20 rounded-xl border p-2.5 shadow-sm backdrop-blur-xs ${
+          className={`absolute top-24 sm:top-14 left-3 z-20 rounded-xl border p-2.5 shadow-sm backdrop-blur-xs ${
             isSatellite
               ? 'bg-[#141517]/85 border-white/20 text-white'
               : 'bg-white/90 border-[#D5D2CA] text-[#141517]'

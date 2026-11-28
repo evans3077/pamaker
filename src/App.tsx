@@ -7,6 +7,7 @@ import {
   GOOGLE_REVIEW_SUMMARY,
 } from './data/agencyContent';
 import {
+  AppPage,
   CurrencyCode,
   MapBounds,
   Property,
@@ -22,13 +23,14 @@ import {
   filterProperties,
   sortProperties,
 } from './utils/propertySearch';
+import { pageToHash, parseAppPage } from './utils/navigation';
 import { TopNavHeader, WorkspaceToolbar } from './components/SearchHeader';
 import { HeroBanner, HeroQuickIntent } from './components/HeroBanner';
-import { ExploreVerticalsAndNodes } from './components/ExploreVerticalsAndNodes';
 import { SplitSearchLayout } from './components/SplitSearchLayout';
+import { LocationsPage } from './components/LocationsPage';
 import { ServicesTrustSection } from './components/ServicesTrustSection';
 import { ReviewsSection } from './components/ReviewsSection';
-import { MarketGuidesSection } from './components/MarketGuidesSection';
+import { GuidesPage } from './components/GuidesPage';
 import { FaqSection } from './components/FaqSection';
 import { ConversionFooter } from './components/ConversionFooter';
 import { ShortlistDrawer } from './components/ShortlistDrawer';
@@ -37,6 +39,12 @@ import { PropertyDetailModal } from './components/PropertyDetailModal';
 import { ListPropertyModal } from './components/ListPropertyModal';
 
 export default function App() {
+  const [activePage, setActivePage] = useState<AppPage>(() =>
+    typeof window !== 'undefined'
+      ? parseAppPage(window.location.hash)
+      : 'properties'
+  );
+
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<SortOption>('newest');
   const [currency, setCurrency] = useState<CurrencyCode>('KES');
@@ -56,6 +64,16 @@ export default function App() {
 
   const [searchAsMapMoves, setSearchAsMapMoves] = useState(false);
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
+
+  // Sync URL hash <-> activePage cleanly (supports Back/Forward navigation)
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePage(parseAppPage(window.location.hash));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   // Inject Schema.org RealEstateAgent + AggregateRating + FAQPage JSON-LD
   useEffect(() => {
@@ -110,12 +128,31 @@ export default function App() {
     return count;
   }, [filters]);
 
-  const scrollToSection = (sectionId: string) => {
-    if (sectionId === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const navigateToPage = (page: AppPage, scrollTargetId?: string) => {
+    setActivePage(page);
+    setIsMobileFilterOpen(false);
+    const targetHash = pageToHash(page);
+    if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
+    }
+    if (scrollTargetId) {
+      setTimeout(() => {
+        const el = document.getElementById(scrollTargetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 40);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
+
+  const scrollToWorkspace = () => {
+    if (activePage !== 'properties') {
+      navigateToPage('properties', 'search-workspace');
       return;
     }
-    const el = document.getElementById(sectionId);
+    const el = document.getElementById('search-workspace');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -132,13 +169,13 @@ export default function App() {
   const handleSelectVertical = (category: PropertyCategory) => {
     setFilters({ ...DEFAULT_FILTERS, category });
     setMapBounds(null);
-    scrollToSection('search-workspace');
+    navigateToPage('properties', 'search-workspace');
   };
 
   const handleSelectLocationNode = (nodeName: string) => {
     setFilters({ ...DEFAULT_FILTERS, locationNodes: [nodeName] });
     setMapBounds(null);
-    scrollToSection('search-workspace');
+    navigateToPage('properties', 'search-workspace');
   };
 
   const handleHeroQuickSearch = (params: {
@@ -151,7 +188,7 @@ export default function App() {
   }) => {
     setFilters((prev) => applyHeroQuickSearch(prev, params));
     setMapBounds(null);
-    scrollToSection('search-workspace');
+    scrollToWorkspace();
   };
 
   const handleToggleShortlist = (id: string) => {
@@ -169,7 +206,8 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div id="top" className="min-h-screen flex flex-col bg-[#FAF9F6]">
         <TopNavHeader
-          onNavigateSection={scrollToSection}
+          activePage={activePage}
+          onNavigatePage={(page) => navigateToPage(page)}
           onOpenBooking={() => {
             setBookingProperty(null);
             setIsBookingOpen(true);
@@ -177,77 +215,96 @@ export default function App() {
           onOpenListProperty={() => setIsListPropertyOpen(true)}
         />
 
-        <HeroBanner
-          currency={currency}
-          onCurrencyChange={setCurrency}
-          onQuickSearch={handleHeroQuickSearch}
-          onExploreAll={() => scrollToSection('search-workspace')}
-          onSelectFeaturedProperty={setSelectedProperty}
-        />
+        {activePage === 'properties' && (
+          <>
+            <HeroBanner
+              currency={currency}
+              onCurrencyChange={setCurrency}
+              onQuickSearch={handleHeroQuickSearch}
+              onExploreAll={scrollToWorkspace}
+              onSelectFeaturedProperty={setSelectedProperty}
+            />
 
-        <ExploreVerticalsAndNodes
-          properties={PROPERTIES}
-          activeCategory={filters.category}
-          activeNodes={filters.locationNodes}
-          currency={currency}
-          onSelectVertical={handleSelectVertical}
-          onSelectLocationNode={handleSelectLocationNode}
-        />
+            <div id="search-workspace" className="scroll-mt-16 flex flex-col">
+              <WorkspaceToolbar
+                query={filters.query}
+                onQueryChange={(query) => setFilters({ ...filters, query })}
+                currency={currency}
+                onCurrencyChange={setCurrency}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                shortlistCount={shortlistIds.length}
+                onOpenShortlist={() => setIsShortlistOpen(true)}
+                showSidebar={showDesktopSidebar}
+                onToggleSidebar={handleToggleSidebar}
+                activeFilterCount={activeFilterCount}
+              />
 
-        <div id="search-workspace" className="scroll-mt-16 flex flex-col">
-          <WorkspaceToolbar
-            query={filters.query}
-            onQueryChange={(query) => setFilters({ ...filters, query })}
+              <SplitSearchLayout
+                properties={filteredAndSorted}
+                filters={filters}
+                onUpdateFilters={setFilters}
+                onResetFilters={handleResetFilters}
+                sort={sort}
+                onSortChange={setSort}
+                currency={currency}
+                viewMode={viewMode}
+                shortlistIds={shortlistIds}
+                onToggleShortlist={handleToggleShortlist}
+                showDesktopSidebar={showDesktopSidebar}
+                isMobileFilterOpen={isMobileFilterOpen}
+                onCloseMobileFilter={() => setIsMobileFilterOpen(false)}
+                onSelectProperty={setSelectedProperty}
+                searchAsMapMoves={searchAsMapMoves}
+                onToggleSearchAsMapMoves={setSearchAsMapMoves}
+                mapBoundsActive={searchAsMapMoves && mapBounds !== null}
+                onBoundsChange={setMapBounds}
+              />
+            </div>
+          </>
+        )}
+
+        {activePage === 'locations' && (
+          <LocationsPage
+            properties={PROPERTIES}
+            activeNodes={filters.locationNodes}
             currency={currency}
-            onCurrencyChange={setCurrency}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            shortlistCount={shortlistIds.length}
-            onOpenShortlist={() => setIsShortlistOpen(true)}
-            showSidebar={showDesktopSidebar}
-            onToggleSidebar={handleToggleSidebar}
-            activeFilterCount={activeFilterCount}
+            onSelectLocationNode={handleSelectLocationNode}
+            onSelectVertical={handleSelectVertical}
+            onBackToProperties={() => navigateToPage('properties')}
           />
+        )}
 
-          <SplitSearchLayout
-            properties={filteredAndSorted}
-            filters={filters}
-            onUpdateFilters={setFilters}
-            onResetFilters={handleResetFilters}
-            sort={sort}
-            onSortChange={setSort}
-            currency={currency}
-            viewMode={viewMode}
-            shortlistIds={shortlistIds}
-            onToggleShortlist={handleToggleShortlist}
-            showDesktopSidebar={showDesktopSidebar}
-            isMobileFilterOpen={isMobileFilterOpen}
-            onCloseMobileFilter={() => setIsMobileFilterOpen(false)}
-            onSelectProperty={setSelectedProperty}
-            searchAsMapMoves={searchAsMapMoves}
-            onToggleSearchAsMapMoves={setSearchAsMapMoves}
-            mapBoundsActive={searchAsMapMoves && mapBounds !== null}
-            onBoundsChange={setMapBounds}
+        {activePage === 'services' && (
+          <ServicesTrustSection
+            onOpenListProperty={() => setIsListPropertyOpen(true)}
+            onOpenBooking={() => {
+              setBookingProperty(null);
+              setIsBookingOpen(true);
+            }}
+            onBackToProperties={() => navigateToPage('properties')}
           />
-        </div>
+        )}
 
-        <ServicesTrustSection
-          onOpenListProperty={() => setIsListPropertyOpen(true)}
-          onOpenBooking={() => {
-            setBookingProperty(null);
-            setIsBookingOpen(true);
-          }}
-        />
+        {activePage === 'reviews' && (
+          <ReviewsSection
+            onBackToProperties={() => navigateToPage('properties')}
+          />
+        )}
 
-        <ReviewsSection />
+        {activePage === 'guides' && (
+          <GuidesPage
+            onSelectVertical={handleSelectVertical}
+            onBackToProperties={() => navigateToPage('properties')}
+          />
+        )}
 
-        <MarketGuidesSection />
-
-        <FaqSection />
+        <FaqSection pageContext={activePage} />
 
         <ConversionFooter
           onSelectVertical={handleSelectVertical}
           onSelectLocationNode={handleSelectLocationNode}
+          onNavigatePage={(page) => navigateToPage(page)}
           onOpenListProperty={() => setIsListPropertyOpen(true)}
         />
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, Star } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Star } from 'lucide-react';
 import {
   GOOGLE_REVIEW_SUMMARY,
   GOOGLE_REVIEWS,
@@ -14,7 +14,13 @@ const REVIEW_TABS: { value: ReviewFilter; label: string }[] = [
   { value: 'diaspora', label: 'Diaspora Desk' },
 ];
 
-export const ReviewsSection: React.FC = () => {
+interface ReviewsSectionProps {
+  onBackToProperties: () => void;
+}
+
+export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
+  onBackToProperties,
+}) => {
   const [filter, setFilter] = useState<ReviewFilter>('all');
 
   const visibleReviews = useMemo(() => {
@@ -23,15 +29,23 @@ export const ReviewsSection: React.FC = () => {
   }, [filter]);
 
   return (
-    <section
+    <main
       id="client-reviews"
       aria-label="Verified Google Reviews and Client Stories"
-      className="bg-white border-b border-[#E4E2DD] py-14 lg:py-16 scroll-mt-16"
+      className="bg-white border-b border-[#E4E2DD] py-10 lg:py-14"
     >
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-8">
         {/* Header & Google Rating Attribution */}
         <div className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-[#E4E2DD]">
           <div className="space-y-2 max-w-2xl">
+            <button
+              type="button"
+              onClick={onBackToProperties}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F4C3A] hover:underline"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Back to Properties Search</span>
+            </button>
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#54575F]">
               <span className="inline-flex items-center gap-1 font-semibold text-[#141517]">
                 <Star
@@ -55,9 +69,9 @@ export const ReviewsSection: React.FC = () => {
                 <ExternalLink className="w-3 h-3" aria-hidden="true" />
               </a>
             </div>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#141517]">
+            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#141517]">
               Trusted by Tenants, Investors &amp; Diaspora Buyers
-            </h2>
+            </h1>
           </div>
 
           <div
@@ -131,6 +145,6 @@ export const ReviewsSection: React.FC = () => {
           ))}
         </div>
       </div>
-    </section>
+    </main>
   );
 };

@@ -249,6 +249,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-1',
     category: 'buying',
+    pages: ['properties', 'guides'],
     question: 'What documents verify a genuine title deed in Kenya?',
     answer:
       'You need a current official search from Ardhisasa (or the relevant county land registry), a certified copy of the Freehold or Leasehold title, county land-rates clearance certificate, LCB consent for agricultural land, and physical beacon verification by a licensed surveyor before paying any commitment deposit.',
@@ -256,6 +257,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-2',
     category: 'buying',
+    pages: ['guides', 'locations'],
     question: 'How much is Stamp Duty when buying property in Nairobi vs. outside Nairobi?',
     answer:
       'Under Kenyan law, Stamp Duty is 4% of the government-assessed market value for properties located within municipalities and cities (including Nairobi, Mombasa, Kisumu, and major Kiambu towns), and 2% for rural or agricultural land outside municipal boundaries.',
@@ -263,6 +265,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-3',
     category: 'buying',
+    pages: ['properties', 'services', 'reviews'],
     question: 'Do you charge viewing fees to inspect houses or land?',
     answer:
       'No. Savanna Estates operates strictly under the Estate Agents Act (Cap 533) with a zero-viewing-fee policy across residential, commercial, industrial, and land inspections. Agency commissions are settled transparently per formal mandate.',
@@ -270,6 +273,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-4',
     category: 'renting',
+    pages: ['properties'],
     question: 'What upfront deposits are standard when renting a house or apartment in Kenya?',
     answer:
       'Most Nairobi landlords require 1 to 2 months refundable security deposit plus 1 month rent in advance, along with any refundable utility deposit for KPLC or water. Furnished diplomatic apartments typically require a 2-month security deposit.',
@@ -277,6 +281,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-5',
     category: 'renting',
+    pages: ['properties', 'locations'],
     question: 'Is residential service charge included in monthly apartment rent?',
     answer:
       'In Kilimani, Kileleshwa, and Westlands, residential service charge (covering borehole water, backup generator fuel, lift servicing, and 24/7 guards) is usually included in the quoted monthly rent, though we clearly label every listing where service charge is billed separately.',
@@ -284,6 +289,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-6',
     category: 'commercial',
+    pages: ['properties', 'guides'],
     question: 'How are commercial office and warehouse rents structured in Kenya?',
     answer:
       'Commercial offices and industrial godowns are quoted per square foot per month (e.g., KES 45/psf for warehouses or KES 115/psf for Grade-A offices), plus a separate service charge per sq. ft., plus 16% VAT on the combined total and a standard 3-month deposit.',
@@ -291,22 +297,57 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-7',
     category: 'commercial',
-    question: 'Can we verify 3-phase power capacity and 40ft container access before visiting?',
+    pages: ['locations', 'guides'],
+    question: 'How does Mombasa Road compare to Tatu City and Industrial Area for warehouses?',
     answer:
-      'Yes. Every industrial listing includes audited kVA transformer availability, eave height in metres, cabro yard turning radius, and cached driving times to JKIA Cargo Terminal and ICD Nairobi, plus a one-tap Share Pin to WhatsApp button for your logistics manager.',
+      'Mombasa Road offers unmatched 8–12 minute proximity to JKIA Cargo Terminal and ICD Embakasi, Tatu City delivers modern SEZ tax incentives and 10m–12m eave heights for manufacturing, while Industrial Area provides lower base KES/psf rates for Nairobi last-mile distribution.',
   },
   {
     id: 'faq-8',
+    category: 'buying',
+    pages: ['locations'],
+    question: 'What is the difference between Karen/Runda Freehold titles and Kilimani/Westlands Sectional Leaseholds?',
+    answer:
+      'Low-density estates like Karen and Runda predominantly carry 0.5-acre Freehold or long-term residential titles with strict single-dwelling zoning, whereas Westlands and Kilimani apartments use Sectional Titles under the Sectional Properties Act (2020) tied to a mother 99-year Leasehold.',
+  },
+  {
+    id: 'faq-9',
+    category: 'buying',
+    pages: ['locations', 'services'],
+    question: 'Can Savanna Estates coordinate inspections in Nyali, Diani, or Kiambu from Nairobi?',
+    answer:
+      'Yes. We maintain dedicated corridor advisors across Nairobi, Kiambu (Tatu City, Ruiru, Runda), and the Kenyan Coast (Nyali & Diani Beach) so buyers get same-week physical site tours, beacon checks, and airport/airstrip transfer coordination.',
+  },
+  {
+    id: 'faq-10',
     category: 'diaspora',
+    pages: ['services', 'reviews'],
     question: 'How can Kenyans in the UK, US, or UAE buy or inspect property safely?',
     answer:
       'Our Diaspora Desk arranges live unedited WhatsApp or Zoom video walkthroughs showing street access, gates, and finishes, coordinates independent Ardhisasa title searches with your Kenyan advocate, and supports embassy-attested Powers of Attorney or escrow-protected off-plan milestones.',
   },
   {
-    id: 'faq-9',
+    id: 'faq-11',
     category: 'diaspora',
+    pages: ['services'],
     question: 'Do you manage rental apartments and villas for diaspora landlords?',
     answer:
       'Yes. We handle tenant background screening, formal tenancy agreements, monthly M-Pesa/bank rent remittance, preventive maintenance approvals with photo/receipt proof, and annual rental yield reviews.',
+  },
+  {
+    id: 'faq-12',
+    category: 'buying',
+    pages: ['reviews', 'services'],
+    question: 'How are reservation deposits protected during purchase or commercial lease execution?',
+    answer:
+      'Commitment and purchase deposits are never collected in cash by field agents. Funds are remitted strictly into the vendor advocate client escrow account or formal landlord company account upon issuance of verified offer letters and registry search results.',
+  },
+  {
+    id: 'faq-13',
+    category: 'commercial',
+    pages: ['reviews'],
+    question: 'How do you verify utility claims such as kVA transformers and borehole yields before listing?',
+    answer:
+      'Before publishing any property, our field inspection checklist documents KPLC 3-phase transformer ratings, backup generator KVA changeover specs, borehole pump logs, and physical GPS coordinates to prevent misquoted operational capacities.',
   },
 ];

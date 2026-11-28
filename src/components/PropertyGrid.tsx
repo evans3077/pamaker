@@ -113,6 +113,15 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
     });
   }
 
+  const quickCategories: { value: SearchFilters['category']; label: string }[] = [
+    { value: 'all', label: 'All Listings' },
+    { value: 'house', label: 'Houses' },
+    { value: 'apartment', label: 'Apartments' },
+    { value: 'office', label: 'Offices' },
+    { value: 'warehouse', label: 'Warehouses' },
+    { value: 'land', label: 'Land' },
+  ];
+
   const gridColsClass =
     viewMode === 'grid'
       ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3'
@@ -121,24 +130,24 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   return (
     <section
       aria-label="Property search results"
-      className="flex-1 min-w-0 px-4 lg:px-6 py-5 overflow-y-auto pane-scroll"
+      className="flex-1 min-w-0 px-4 lg:px-6 py-4 lg:py-5 overflow-y-auto pane-scroll"
     >
       {/* Breadcrumb & Heading */}
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[#E4E2DD]">
+      <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[#E4E2DD]">
         <div>
-          <p className="text-xs text-[#54575F] mb-1">
+          <p className="text-xs text-[#54575F] mb-0.5">
             <span>Kenya</span>
             <span aria-hidden="true"> / </span>
             <span>
               {filters.locationNodes.length === 1
                 ? filters.locationNodes[0]
-                : 'Nairobi & Kiambu'}
+                : 'Nairobi, Kiambu & Coast'}
             </span>
           </p>
           <h2 className="font-editorial text-2xl lg:text-3xl font-semibold text-[#141517] leading-tight">
             {categoryHeadingMap[filters.category]}
           </h2>
-          <p className="text-xs text-[#54575F] mt-1 tabular-nums">
+          <p className="text-xs text-[#54575F] mt-0.5 tabular-nums">
             {properties.length} verified{' '}
             {properties.length === 1 ? 'listing' : 'listings'} · EARB Reg.
             P/2026/0419 · No viewing fees
@@ -165,6 +174,32 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             <option value="size_desc">Floor Area: Largest</option>
           </select>
         </div>
+      </div>
+
+      {/* Compact Single-Row Category Strip */}
+      <div
+        role="group"
+        aria-label="Quick property category filter"
+        className="flex items-center gap-1.5 overflow-x-auto py-2.5 border-b border-[#E4E2DD]"
+      >
+        {quickCategories.map((cat) => {
+          const active = filters.category === cat.value;
+          return (
+            <button
+              key={cat.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onUpdateFilters({ ...filters, category: cat.value })}
+              className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                active
+                  ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
+                  : 'bg-white text-[#54575F] border-[#E4E2DD] hover:text-[#141517]'
+              }`}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Removable Active Filter Chips */}

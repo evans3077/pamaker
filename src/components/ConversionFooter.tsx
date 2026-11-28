@@ -8,17 +8,19 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { AGENCY_PROFILE } from '../data/agencyContent';
-import { PropertyCategory } from '../types/property';
+import { AppPage, PropertyCategory } from '../types/property';
 
 interface ConversionFooterProps {
   onSelectVertical: (category: PropertyCategory) => void;
   onSelectLocationNode: (nodeName: string) => void;
+  onNavigatePage: (page: AppPage) => void;
   onOpenListProperty: () => void;
 }
 
 export const ConversionFooter: React.FC<ConversionFooterProps> = ({
   onSelectVertical,
   onSelectLocationNode,
+  onNavigatePage,
   onOpenListProperty,
 }) => {
   const [name, setName] = useState('');
@@ -128,8 +130,8 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
             </div>
           </div>
 
-          {/* Center Column: Verticals & Top Kenyan Nodes Links */}
-          <div className="lg:col-span-4 grid grid-cols-2 gap-6">
+          {/* Center Column: Verticals, Nodes & Dedicated Pages */}
+          <div className="lg:col-span-4 grid grid-cols-2 sm:grid-cols-3 gap-6">
             <div className="space-y-3">
               <h3 className="text-xs font-semibold text-white tracking-wide">
                 Property Verticals
@@ -139,7 +141,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectVertical('house')}
-                    className="hover:text-white transition-colors"
+                    className="hover:text-white transition-colors text-left"
                   >
                     Houses &amp; Villas
                   </button>
@@ -148,7 +150,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectVertical('apartment')}
-                    className="hover:text-white transition-colors"
+                    className="hover:text-white transition-colors text-left"
                   >
                     Apartments &amp; Suites
                   </button>
@@ -157,7 +159,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectVertical('office')}
-                    className="hover:text-white transition-colors"
+                    className="hover:text-white transition-colors text-left"
                   >
                     Grade-A Offices
                   </button>
@@ -166,7 +168,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectVertical('warehouse')}
-                    className="hover:text-white transition-colors"
+                    className="hover:text-white transition-colors text-left"
                   >
                     Warehouses &amp; Godowns
                   </button>
@@ -175,18 +177,9 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectVertical('land')}
-                    className="hover:text-white transition-colors"
+                    className="hover:text-white transition-colors text-left"
                   >
                     Serviced Land &amp; Plots
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={onOpenListProperty}
-                    className="text-[#7FD1B9] font-medium hover:underline"
-                  >
-                    List Your Property
                   </button>
                 </li>
               </ul>
@@ -211,12 +204,65 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectLocationNode(node)}
-                      className="hover:text-white transition-colors"
+                      className="hover:text-white transition-colors text-left"
                     >
                       {node}
                     </button>
                   </li>
                 ))}
+              </ul>
+            </div>
+
+            <div className="space-y-3 col-span-2 sm:col-span-1">
+              <h3 className="text-xs font-semibold text-white tracking-wide">
+                Pages &amp; Desk
+              </h3>
+              <ul className="space-y-2 text-xs text-[#B8B4AA]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('locations')}
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    All Locations
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('guides')}
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    Market Guides
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('services')}
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    Agency Services
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('reviews')}
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    Client Reviews
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenListProperty}
+                    className="text-[#7FD1B9] font-medium hover:underline text-left"
+                  >
+                    List Your Property
+                  </button>
+                </li>
               </ul>
             </div>
           </div>

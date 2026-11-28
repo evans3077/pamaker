@@ -165,9 +165,12 @@ export interface MarketGuide {
   tableRows: string[][];
 }
 
+export type AppPage = 'properties' | 'locations' | 'services' | 'reviews' | 'guides';
+
 export interface FaqItem {
   id: string;
   category: 'buying' | 'renting' | 'commercial' | 'diaspora';
+  pages: AppPage[];
   question: string;
   answer: string;
 }

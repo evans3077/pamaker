@@ -10,33 +10,28 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { CurrencyCode, ViewMode } from '../types/property';
+import { AppPage, CurrencyCode, ViewMode } from '../types/property';
 import { KENYAN_NODES, LANDMARK_ANCHORS } from '../data/properties';
+import { APP_PAGES } from '../utils/navigation';
 
 interface TopNavHeaderProps {
-  onNavigateSection: (sectionId: string) => void;
+  activePage: AppPage;
+  onNavigatePage: (page: AppPage) => void;
   onOpenBooking: () => void;
   onOpenListProperty: () => void;
 }
 
-const NAV_LINKS: { id: string; label: string }[] = [
-  { id: 'search-workspace', label: 'Properties' },
-  { id: 'explore-nodes', label: 'Locations' },
-  { id: 'agency-services', label: 'Services' },
-  { id: 'client-reviews', label: 'Reviews' },
-  { id: 'market-guides', label: 'Guides & FAQ' },
-];
-
 export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
-  onNavigateSection,
+  activePage,
+  onNavigatePage,
   onOpenBooking,
   onOpenListProperty,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleLinkClick = (id: string) => {
+  const handleLinkClick = (page: AppPage) => {
     setMobileMenuOpen(false);
-    onNavigateSection(id);
+    onNavigatePage(page);
   };
 
   return (
@@ -44,31 +39,42 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
-          href="#top"
+          href="#/"
           onClick={(e) => {
             e.preventDefault();
-            handleLinkClick('top');
+            handleLinkClick('properties');
           }}
           className="font-editorial text-2xl font-semibold tracking-tight text-[#141517] whitespace-nowrap shrink-0"
         >
           Savanna Estates
         </a>
 
-        {/* Zone 2: Concise single-line navigation links */}
+        {/* Zone 2: Concise single-line multi-page navigation links */}
         <nav
           aria-label="Primary Navigation"
           className="hidden md:flex items-center gap-6 text-sm font-medium text-[#54575F]"
         >
-          {NAV_LINKS.map((link) => (
-            <button
-              key={link.id}
-              type="button"
-              onClick={() => handleLinkClick(link.id)}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#141517] hover:underline underline-offset-8 decoration-[#0F4C3A] decoration-2 py-1"
-            >
-              {link.label}
-            </button>
-          ))}
+          {APP_PAGES.map((page) => {
+            const isActive = activePage === page.id;
+            return (
+              <a
+                key={page.id}
+                href={page.hash}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLinkClick(page.id);
+                }}
+                className={`whitespace-nowrap shrink-0 transition-colors py-1 underline-offset-8 decoration-[#0F4C3A] decoration-2 ${
+                  isActive
+                    ? 'text-[#141517] font-semibold underline'
+                    : 'hover:text-[#141517] hover:underline'
+                }`}
+              >
+                {page.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
@@ -100,16 +106,27 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-[#E4E2DD] bg-white px-4 py-3 space-y-1">
-          {NAV_LINKS.map((link) => (
-            <button
-              key={link.id}
-              type="button"
-              onClick={() => handleLinkClick(link.id)}
-              className="w-full text-left px-3 py-2.5 text-sm font-medium text-[#141517] hover:bg-[#F2F0EB] rounded-lg"
-            >
-              {link.label}
-            </button>
-          ))}
+          {APP_PAGES.map((page) => {
+            const isActive = activePage === page.id;
+            return (
+              <a
+                key={page.id}
+                href={page.hash}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLinkClick(page.id);
+                }}
+                className={`block w-full text-left px-3 py-2.5 text-sm font-medium rounded-lg ${
+                  isActive
+                    ? 'bg-[#0F4C3A] text-white font-semibold'
+                    : 'text-[#141517] hover:bg-[#F2F0EB]'
+                }`}
+              >
+                {page.label}
+              </a>
+            );
+          })}
           <button
             type="button"
             onClick={() => {
