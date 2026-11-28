@@ -1,5 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { PROPERTIES } from './data/properties';
+import {
+  AGENCY_PROFILE,
+  FAQ_ITEMS,
+  GOOGLE_REVIEW_SUMMARY,
+} from './data/agencyContent';
 import {
   CurrencyCode,
   MapBounds,
@@ -11,16 +17,24 @@ import {
 } from './types/property';
 import {
   applyHeroQuickSearch,
+  buildAgencyJsonLd,
   DEFAULT_FILTERS,
   filterProperties,
   sortProperties,
 } from './utils/propertySearch';
 import { TopNavHeader, WorkspaceToolbar } from './components/SearchHeader';
 import { HeroBanner, HeroQuickIntent } from './components/HeroBanner';
+import { ExploreVerticalsAndNodes } from './components/ExploreVerticalsAndNodes';
 import { SplitSearchLayout } from './components/SplitSearchLayout';
+import { ServicesTrustSection } from './components/ServicesTrustSection';
+import { ReviewsSection } from './components/ReviewsSection';
+import { MarketGuidesSection } from './components/MarketGuidesSection';
+import { FaqSection } from './components/FaqSection';
+import { ConversionFooter } from './components/ConversionFooter';
 import { ShortlistDrawer } from './components/ShortlistDrawer';
 import { ViewingBookingModal } from './components/ViewingBookingModal';
 import { PropertyDetailModal } from './components/PropertyDetailModal';
+import { ListPropertyModal } from './components/ListPropertyModal';
 
 export default function App() {
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
@@ -38,9 +52,30 @@ export default function App() {
   );
   const [bookingProperty, setBookingProperty] = useState<Property | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [isListPropertyOpen, setIsListPropertyOpen] = useState(false);
 
   const [searchAsMapMoves, setSearchAsMapMoves] = useState(false);
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
+
+  // Inject Schema.org RealEstateAgent + AggregateRating + FAQPage JSON-LD
+  useEffect(() => {
+    const scriptId = 'savanna-jsonld-graph';
+    let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (!scriptEl) {
+      scriptEl = document.createElement('script');
+      scriptEl.id = scriptId;
+      scriptEl.type = 'application/ld+json';
+      document.head.appendChild(scriptEl);
+    }
+    scriptEl.textContent = buildAgencyJsonLd({
+      brandName: AGENCY_PROFILE.brandName,
+      officeAddress: AGENCY_PROFILE.officeAddress,
+      phone: AGENCY_PROFILE.localPhone,
+      ratingValue: GOOGLE_REVIEW_SUMMARY.rating,
+      reviewCount: GOOGLE_REVIEW_SUMMARY.reviewCount,
+      faqs: FAQ_ITEMS,
+    });
+  }, []);
 
   const filteredAndSorted = useMemo(() => {
     const filtered = filterProperties(
@@ -75,8 +110,12 @@ export default function App() {
     return count;
   }, [filters]);
 
-  const scrollToWorkspace = () => {
-    const el = document.getElementById('search-workspace');
+  const scrollToSection = (sectionId: string) => {
+    if (sectionId === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -90,20 +129,29 @@ export default function App() {
     }
   };
 
-  const handleSelectNavVertical = (category: PropertyCategory) => {
+  const handleSelectVertical = (category: PropertyCategory) => {
     setFilters({ ...DEFAULT_FILTERS, category });
     setMapBounds(null);
-    scrollToWorkspace();
+    scrollToSection('search-workspace');
+  };
+
+  const handleSelectLocationNode = (nodeName: string) => {
+    setFilters({ ...DEFAULT_FILTERS, locationNodes: [nodeName] });
+    setMapBounds(null);
+    scrollToSection('search-workspace');
   };
 
   const handleHeroQuickSearch = (params: {
     intent: HeroQuickIntent;
     query: string;
     locationNode: string;
+    minBedrooms?: number | null;
+    minSqft?: number | null;
+    minAcres?: number | null;
   }) => {
     setFilters((prev) => applyHeroQuickSearch(prev, params));
     setMapBounds(null);
-    scrollToWorkspace();
+    scrollToSection('search-workspace');
   };
 
   const handleToggleShortlist = (id: string) => {
@@ -118,84 +166,121 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#FAF9F6]">
-      <TopNavHeader
-        activeCategory={filters.category}
-        onSelectNavVertical={handleSelectNavVertical}
-        onOpenBooking={() => {
-          setBookingProperty(null);
-          setIsBookingOpen(true);
-        }}
-      />
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="min-h-screen flex flex-col bg-[#FAF9F6]">
+        <TopNavHeader
+          onNavigateSection={scrollToSection}
+          onOpenBooking={() => {
+            setBookingProperty(null);
+            setIsBookingOpen(true);
+          }}
+          onOpenListProperty={() => setIsListPropertyOpen(true)}
+        />
 
-      <HeroBanner
-        currency={currency}
-        onCurrencyChange={setCurrency}
-        onQuickSearch={handleHeroQuickSearch}
-        onExploreAll={scrollToWorkspace}
-      />
-
-      <div id="search-workspace" className="scroll-mt-16 flex flex-col">
-        <WorkspaceToolbar
-          query={filters.query}
-          onQueryChange={(query) => setFilters({ ...filters, query })}
+        <HeroBanner
           currency={currency}
           onCurrencyChange={setCurrency}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          shortlistCount={shortlistIds.length}
-          onOpenShortlist={() => setIsShortlistOpen(true)}
-          showSidebar={showDesktopSidebar}
-          onToggleSidebar={handleToggleSidebar}
-          activeFilterCount={activeFilterCount}
+          onQuickSearch={handleHeroQuickSearch}
+          onExploreAll={() => scrollToSection('search-workspace')}
+          onSelectFeaturedProperty={setSelectedProperty}
         />
 
-        <SplitSearchLayout
-          properties={filteredAndSorted}
-          filters={filters}
-          onUpdateFilters={setFilters}
-          onResetFilters={handleResetFilters}
-          sort={sort}
-          onSortChange={setSort}
+        <ExploreVerticalsAndNodes
+          properties={PROPERTIES}
+          activeCategory={filters.category}
+          activeNodes={filters.locationNodes}
           currency={currency}
-          viewMode={viewMode}
-          shortlistIds={shortlistIds}
-          onToggleShortlist={handleToggleShortlist}
-          showDesktopSidebar={showDesktopSidebar}
-          isMobileFilterOpen={isMobileFilterOpen}
-          onCloseMobileFilter={() => setIsMobileFilterOpen(false)}
+          onSelectVertical={handleSelectVertical}
+          onSelectLocationNode={handleSelectLocationNode}
+        />
+
+        <div id="search-workspace" className="scroll-mt-16 flex flex-col">
+          <WorkspaceToolbar
+            query={filters.query}
+            onQueryChange={(query) => setFilters({ ...filters, query })}
+            currency={currency}
+            onCurrencyChange={setCurrency}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            shortlistCount={shortlistIds.length}
+            onOpenShortlist={() => setIsShortlistOpen(true)}
+            showSidebar={showDesktopSidebar}
+            onToggleSidebar={handleToggleSidebar}
+            activeFilterCount={activeFilterCount}
+          />
+
+          <SplitSearchLayout
+            properties={filteredAndSorted}
+            filters={filters}
+            onUpdateFilters={setFilters}
+            onResetFilters={handleResetFilters}
+            sort={sort}
+            onSortChange={setSort}
+            currency={currency}
+            viewMode={viewMode}
+            shortlistIds={shortlistIds}
+            onToggleShortlist={handleToggleShortlist}
+            showDesktopSidebar={showDesktopSidebar}
+            isMobileFilterOpen={isMobileFilterOpen}
+            onCloseMobileFilter={() => setIsMobileFilterOpen(false)}
+            onSelectProperty={setSelectedProperty}
+            searchAsMapMoves={searchAsMapMoves}
+            onToggleSearchAsMapMoves={setSearchAsMapMoves}
+            mapBoundsActive={searchAsMapMoves && mapBounds !== null}
+            onBoundsChange={setMapBounds}
+          />
+        </div>
+
+        <ServicesTrustSection
+          onOpenListProperty={() => setIsListPropertyOpen(true)}
+          onOpenBooking={() => {
+            setBookingProperty(null);
+            setIsBookingOpen(true);
+          }}
+        />
+
+        <ReviewsSection />
+
+        <MarketGuidesSection />
+
+        <FaqSection />
+
+        <ConversionFooter
+          onSelectVertical={handleSelectVertical}
+          onSelectLocationNode={handleSelectLocationNode}
+          onOpenListProperty={() => setIsListPropertyOpen(true)}
+        />
+
+        <ShortlistDrawer
+          isOpen={isShortlistOpen}
+          onClose={() => setIsShortlistOpen(false)}
+          properties={shortlistedProperties}
+          currency={currency}
+          onRemove={handleToggleShortlist}
           onSelectProperty={setSelectedProperty}
-          searchAsMapMoves={searchAsMapMoves}
-          onToggleSearchAsMapMoves={setSearchAsMapMoves}
-          mapBoundsActive={searchAsMapMoves && mapBounds !== null}
-          onBoundsChange={setMapBounds}
+        />
+
+        <PropertyDetailModal
+          property={selectedProperty}
+          currency={currency}
+          onClose={() => setSelectedProperty(null)}
+          onBookViewing={(prop) => {
+            setBookingProperty(prop);
+            setIsBookingOpen(true);
+          }}
+        />
+
+        <ViewingBookingModal
+          isOpen={isBookingOpen}
+          onClose={() => setIsBookingOpen(false)}
+          property={bookingProperty}
+        />
+
+        <ListPropertyModal
+          isOpen={isListPropertyOpen}
+          onClose={() => setIsListPropertyOpen(false)}
         />
       </div>
-
-      <ShortlistDrawer
-        isOpen={isShortlistOpen}
-        onClose={() => setIsShortlistOpen(false)}
-        properties={shortlistedProperties}
-        currency={currency}
-        onRemove={handleToggleShortlist}
-        onSelectProperty={setSelectedProperty}
-      />
-
-      <PropertyDetailModal
-        property={selectedProperty}
-        currency={currency}
-        onClose={() => setSelectedProperty(null)}
-        onBookViewing={(prop) => {
-          setBookingProperty(prop);
-          setIsBookingOpen(true);
-        }}
-      />
-
-      <ViewingBookingModal
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        property={bookingProperty}
-      />
-    </div>
+    </MotionConfig>
   );
 }

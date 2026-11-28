@@ -1,7 +1,9 @@
 import {
   CurrencyCode,
+  FaqItem,
   MapBounds,
   Property,
+  PropertyCategory,
   SearchFilters,
   SortOption,
 } from '../types/property';
@@ -198,16 +200,93 @@ export function calculateCommercialMonthlyTotalKes(property: Property): {
   ) {
     return null;
   }
-  const baseRent = property.priceKes * property.floorAreaSqft;
-  const serviceCharge =
-    (property.serviceChargeKes ?? 0) * property.floorAreaSqft;
+  return calculateCommercialSpaceEstimate({
+    sqft: property.floorAreaSqft,
+    rateKesPerSqft: property.priceKes,
+    serviceChargePerSqft: property.serviceChargeKes ?? 0,
+    vatApplicable: Boolean(property.vatApplicable),
+    depositMonths: property.depositMonths ?? 3,
+  });
+}
+
+export function calculateCommercialSpaceEstimate(params: {
+  sqft: number;
+  rateKesPerSqft: number;
+  serviceChargePerSqft: number;
+  vatApplicable: boolean;
+  depositMonths?: number;
+}): {
+  baseRent: number;
+  serviceCharge: number;
+  vat: number;
+  totalMonthly: number;
+  depositRequired: number;
+} {
+  const safeSqft = Math.max(0, params.sqft);
+  const baseRent = Math.round(params.rateKesPerSqft * safeSqft);
+  const serviceCharge = Math.round(params.serviceChargePerSqft * safeSqft);
   const subtotal = baseRent + serviceCharge;
-  const vat = property.vatApplicable ? Math.round(subtotal * 0.16) : 0;
+  const vat = params.vatApplicable ? Math.round(subtotal * 0.16) : 0;
+  const totalMonthly = subtotal + vat;
+  const depositMonths = params.depositMonths ?? 3;
+  const depositRequired = totalMonthly * depositMonths;
+
   return {
     baseRent,
     serviceCharge,
     vat,
-    totalMonthly: subtotal + vat,
+    totalMonthly,
+    depositRequired,
+  };
+}
+
+export function calculateMortgageEstimate(params: {
+  priceKes: number;
+  depositPercent: number;
+  annualInterestRate: number;
+  years: number;
+  isUrbanMunicipality?: boolean;
+}): {
+  depositAmount: number;
+  loanPrincipal: number;
+  monthlyPayment: number;
+  stampDuty: number;
+  estimatedLegalAndValuation: number;
+  totalUpfrontCash: number;
+} {
+  const safePrice = Math.max(0, params.priceKes);
+  const clampedDepositPct = Math.min(90, Math.max(0, params.depositPercent));
+  const depositAmount = Math.round((safePrice * clampedDepositPct) / 100);
+  const loanPrincipal = Math.max(0, safePrice - depositAmount);
+
+  const months = Math.max(1, Math.round(params.years * 12));
+  const monthlyRate = Math.max(0, params.annualInterestRate) / 100 / 12;
+
+  let monthlyPayment = 0;
+  if (loanPrincipal > 0) {
+    if (monthlyRate === 0) {
+      monthlyPayment = Math.round(loanPrincipal / months);
+    } else {
+      const factor = Math.pow(1 + monthlyRate, months);
+      monthlyPayment = Math.round(
+        (loanPrincipal * (monthlyRate * factor)) / (factor - 1)
+      );
+    }
+  }
+
+  const stampDutyRate = params.isUrbanMunicipality === false ? 0.02 : 0.04;
+  const stampDuty = Math.round(safePrice * stampDutyRate);
+  const estimatedLegalAndValuation = Math.round(safePrice * 0.015);
+  const totalUpfrontCash =
+    depositAmount + stampDuty + estimatedLegalAndValuation;
+
+  return {
+    depositAmount,
+    loanPrincipal,
+    monthlyPayment,
+    stampDuty,
+    estimatedLegalAndValuation,
+    totalUpfrontCash,
   };
 }
 
@@ -265,6 +344,16 @@ export function buildWhatsAppInquiryUrl(
   )}`;
 }
 
+export function buildSharePinWhatsAppUrl(property: Property): string {
+  const pinUrl = buildGoogleMapsDirectionsUrl(property);
+  const precisionNote =
+    property.locationPrecision === 'approximate_radius'
+      ? 'Meeting Zone Pin (400m privacy radius — exact gate pin shared upon booking)'
+      : 'Exact Property Pin';
+  const message = `${property.title} (${property.refCode}) — ${property.locationNode}\n${precisionNote}\nDirections: ${property.lastMileDirections}\nGoogle Maps: ${pinUrl}`;
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
+
 export function buildGoogleMapsDirectionsUrl(property: Property): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${property.lat},${property.lng}&travelmode=driving`;
 }
@@ -275,12 +364,18 @@ export function applyHeroQuickSearch(
     intent: 'all' | 'sale' | 'rent' | 'office' | 'warehouse' | 'land';
     query: string;
     locationNode: string;
+    minBedrooms?: number | null;
+    minSqft?: number | null;
+    minAcres?: number | null;
   }
 ): SearchFilters {
   const next: SearchFilters = {
     ...DEFAULT_FILTERS,
     query: params.query.trim(),
     locationNodes: params.locationNode ? [params.locationNode] : [],
+    minBedrooms: params.minBedrooms ?? null,
+    minSqft: params.minSqft ?? null,
+    minAcres: params.minAcres ?? null,
   };
 
   switch (params.intent) {
@@ -306,4 +401,74 @@ export function applyHeroQuickSearch(
   }
 
   return next;
+}
+
+export function computeVerticalCounts(
+  properties: Property[]
+): Record<Exclude<PropertyCategory, 'all'>, number> {
+  return {
+    house: properties.filter((p) => p.category === 'house').length,
+    apartment: properties.filter((p) => p.category === 'apartment').length,
+    office: properties.filter((p) => p.category === 'office').length,
+    warehouse: properties.filter((p) => p.category === 'warehouse').length,
+    land: properties.filter((p) => p.category === 'land').length,
+  };
+}
+
+export function computeNodeInventoryStats(
+  properties: Property[],
+  nodeName: string
+): { count: number; categories: string[] } {
+  const matching = properties.filter((p) => p.locationNode === nodeName);
+  const categories = Array.from(new Set(matching.map((p) => p.category)));
+  return { count: matching.length, categories };
+}
+
+export function buildAgencyJsonLd(params: {
+  brandName: string;
+  officeAddress: string;
+  phone: string;
+  ratingValue: string;
+  reviewCount: number;
+  faqs: FaqItem[];
+}): string {
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'RealEstateAgent',
+        name: params.brandName,
+        telephone: params.phone,
+        priceRange: 'KES 45,000 - KES 145,000,000',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: params.officeAddress,
+          addressLocality: 'Nairobi',
+          addressRegion: 'Nairobi County',
+          postalCode: '00100',
+          addressCountry: 'KE',
+        },
+        areaServed: ['Nairobi', 'Kiambu', 'Mombasa', 'Kwale', 'Kajiado'],
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: params.ratingValue,
+          reviewCount: String(params.reviewCount),
+          bestRating: '5',
+          worstRating: '1',
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: params.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      },
+    ],
+  };
+  return JSON.stringify(graph);
 }

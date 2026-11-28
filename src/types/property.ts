@@ -29,6 +29,7 @@ export interface Property {
   refCode: string;
   slug: string;
   title: string;
+  description: string;
   purpose: Exclude<ListingPurpose, 'all'>;
   category: Exclude<PropertyCategory, 'all'>;
   statusLabel?: string;
@@ -39,9 +40,12 @@ export interface Property {
   serviceChargeKes?: number;
   serviceChargeNote?: string;
   vatApplicable?: boolean;
+  depositMonths?: number;
+  leaseTermYears?: number;
   locationNode: string;
   county: string;
   landmarkSummary: string;
+  lastMileDirections: string;
   lat: number;
   lng: number;
   locationPrecision: LocationPrecision;
@@ -54,19 +58,26 @@ export interface Property {
   hasDsq?: boolean;
   furnished?: boolean;
   offPlan?: boolean;
+  paymentPlan?: string;
   floorAreaSqft?: number;
   landAcres?: number;
   plotDimensions?: string;
   tenure?: 'Freehold' | '99-yr Leasehold';
+  zoning?: string;
   eaveHeightM?: number;
   threePhasePower?: boolean;
+  powerKva?: number;
   truckAccess40ft?: boolean;
   mezzanineOffice?: boolean;
+  loadingBays?: number;
   parkingBays?: number;
   grade?: 'A' | 'B' | 'C';
   borehole?: boolean;
   backupGenerator?: boolean;
+  amenities: string[];
   agentName: string;
+  agentTitle: string;
+  agentEarbNo: string;
   agentWhatsapp: string;
   nearbyLandmarks: NearbyLandmark[];
   publishedAt: string;
@@ -114,4 +125,57 @@ export interface ViewingBookingPayload {
   tourMode: 'in_person' | 'live_video';
   preferredDate: string;
   notes: string;
+}
+
+export interface LocationHub {
+  id: string;
+  name: string;
+  slug: string;
+  county: string;
+  nodeType: string;
+  benchmarkRate: string;
+  editorialOverview: string;
+  highlights: string[];
+}
+
+export interface GoogleReviewItem {
+  id: string;
+  authorName: string;
+  authorRole: string;
+  locationOrOrigin: string;
+  rating: number;
+  transactionTag: string;
+  vertical: 'residential' | 'commercial' | 'diaspora';
+  relativeTime: string;
+  text: string;
+}
+
+export interface MarketGuide {
+  id: string;
+  slug: string;
+  category: string;
+  readTime: string;
+  publishedAt: string;
+  title: string;
+  summary: string;
+  directAnswer: string;
+  keyTakeaways: string[];
+  tableTitle: string;
+  tableHeaders: string[];
+  tableRows: string[][];
+}
+
+export interface FaqItem {
+  id: string;
+  category: 'buying' | 'renting' | 'commercial' | 'diaspora';
+  question: string;
+  answer: string;
+}
+
+export interface AgencyServiceItem {
+  number: string;
+  title: string;
+  summary: string;
+  deliverables: string[];
+  outcomeStat: string;
 }

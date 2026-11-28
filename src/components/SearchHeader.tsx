@@ -5,28 +5,40 @@ import {
   LayoutGrid,
   Map as MapIcon,
   MapPin,
+  Menu,
   Search,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import {
-  CurrencyCode,
-  PropertyCategory,
-  ViewMode,
-} from '../types/property';
+import { CurrencyCode, ViewMode } from '../types/property';
 import { KENYAN_NODES, LANDMARK_ANCHORS } from '../data/properties';
 
 interface TopNavHeaderProps {
-  activeCategory: PropertyCategory;
-  onSelectNavVertical: (cat: PropertyCategory) => void;
+  onNavigateSection: (sectionId: string) => void;
   onOpenBooking: () => void;
+  onOpenListProperty: () => void;
 }
 
+const NAV_LINKS: { id: string; label: string }[] = [
+  { id: 'search-workspace', label: 'Properties' },
+  { id: 'explore-nodes', label: 'Locations' },
+  { id: 'agency-services', label: 'Services' },
+  { id: 'client-reviews', label: 'Reviews' },
+  { id: 'market-guides', label: 'Guides & FAQ' },
+];
+
 export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
-  activeCategory,
-  onSelectNavVertical,
+  onNavigateSection,
   onOpenBooking,
+  onOpenListProperty,
 }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleLinkClick = (id: string) => {
+    setMobileMenuOpen(false);
+    onNavigateSection(id);
+  };
+
   return (
     <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E4E2DD]">
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-8">
@@ -35,7 +47,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            onSelectNavVertical('all');
+            handleLinkClick('top');
           }}
           className="font-editorial text-2xl font-semibold tracking-tight text-[#141517] whitespace-nowrap shrink-0"
         >
@@ -47,65 +59,20 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           aria-label="Primary Navigation"
           className="hidden md:flex items-center gap-6 text-sm font-medium text-[#54575F]"
         >
-          <button
-            type="button"
-            onClick={() => onSelectNavVertical('all')}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141517] ${
-              activeCategory === 'all'
-                ? 'text-[#141517] underline underline-offset-8 decoration-[#0F4C3A] decoration-2'
-                : ''
-            }`}
-          >
-            All Properties
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectNavVertical('house')}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141517] ${
-              activeCategory === 'house'
-                ? 'text-[#141517] underline underline-offset-8 decoration-[#0F4C3A] decoration-2'
-                : ''
-            }`}
-          >
-            Residential
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectNavVertical('office')}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141517] ${
-              activeCategory === 'office'
-                ? 'text-[#141517] underline underline-offset-8 decoration-[#0F4C3A] decoration-2'
-                : ''
-            }`}
-          >
-            Offices
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectNavVertical('warehouse')}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141517] ${
-              activeCategory === 'warehouse'
-                ? 'text-[#141517] underline underline-offset-8 decoration-[#0F4C3A] decoration-2'
-                : ''
-            }`}
-          >
-            Warehouses
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectNavVertical('land')}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141517] ${
-              activeCategory === 'land'
-                ? 'text-[#141517] underline underline-offset-8 decoration-[#0F4C3A] decoration-2'
-                : ''
-            }`}
-          >
-            Land &amp; Plots
-          </button>
+          {NAV_LINKS.map((link) => (
+            <button
+              key={link.id}
+              type="button"
+              onClick={() => handleLinkClick(link.id)}
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#141517] hover:underline underline-offset-8 decoration-[#0F4C3A] decoration-2 py-1"
+            >
+              {link.label}
+            </button>
+          ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenBooking}
@@ -113,8 +80,48 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           >
             Book Viewing
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden p-2 text-[#141517] border border-[#E4E2DD] rounded-lg bg-white"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-[#E4E2DD] bg-white px-4 py-3 space-y-1">
+          {NAV_LINKS.map((link) => (
+            <button
+              key={link.id}
+              type="button"
+              onClick={() => handleLinkClick(link.id)}
+              className="w-full text-left px-3 py-2.5 text-sm font-medium text-[#141517] hover:bg-[#F2F0EB] rounded-lg"
+            >
+              {link.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenListProperty();
+            }}
+            className="w-full text-left px-3 py-2.5 text-sm font-semibold text-[#0F4C3A] hover:bg-[#F2F0EB] rounded-lg"
+          >
+            List Your Property
+          </button>
+        </div>
+      )}
     </header>
   );
 };
@@ -159,7 +166,6 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
     <div className="sticky top-16 z-30 bg-white border-y border-[#E4E2DD]">
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-1 min-w-[240px] max-w-xl relative">
-          {/* Sidebar Filter Toggle */}
           <button
             type="button"
             onClick={onToggleSidebar}
@@ -179,7 +185,6 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
             )}
           </button>
 
-          {/* Location & Landmark Search Input */}
           <div className="relative flex-1">
             <label htmlFor="kenya-location-search" className="sr-only">
               Filter by Kenyan neighborhood, landmark, or Ref code

@@ -10,11 +10,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
-import {
-  CurrencyCode,
-  MapBounds,
-  Property,
-} from '../types/property';
+import { CurrencyCode, MapBounds, Property } from '../types/property';
 import { LANDMARK_ANCHORS } from '../data/properties';
 import {
   buildGoogleMapsDirectionsUrl,
@@ -35,9 +31,9 @@ interface InteractiveMapPaneProps {
 
 // Nairobi & Kiambu spatial projection frame
 const BASE_LAT_MIN = -1.365;
-const BASE_LAT_MAX = -1.120;
+const BASE_LAT_MAX = -1.12;
 const BASE_LNG_MIN = 36.705;
-const BASE_LNG_MAX = 36.960;
+const BASE_LNG_MAX = 36.965;
 
 export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   properties,
@@ -50,13 +46,26 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   onBoundsChange,
 }) => {
   const [basemap, setBasemap] = useState<'map' | 'satellite'>('map');
-  const [showLandmarks, setShowLandmarks] = useState(true);
+  const [showLandmarks, setShowLandmarks] = useState(false);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [zoom, setZoom] = useState<number>(1);
   const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({
     x: 0,
     y: 0,
   });
+
+  const { nairobiProperties, coastalProperties } = useMemo(() => {
+    const nairobi: Property[] = [];
+    const coastal: Property[] = [];
+    properties.forEach((p) => {
+      if (p.lat < -2.0) {
+        coastal.push(p);
+      } else {
+        nairobi.push(p);
+      }
+    });
+    return { nairobiProperties: nairobi, coastalProperties: coastal };
+  }, [properties]);
 
   const selectedProperty = useMemo(
     () => properties.find((p) => p.id === selectedPinId) ?? null,
@@ -72,7 +81,10 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
     return { x: cx, y: cy };
   };
 
-  const emitVisibleBounds = (nextZoom: number, nextPan: { x: number; y: number }) => {
+  const emitVisibleBounds = (
+    nextZoom: number,
+    nextPan: { x: number; y: number }
+  ) => {
     if (!searchAsMapMoves) return;
     const invLng = (screenX: number) =>
       BASE_LNG_MIN +
@@ -116,9 +128,12 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
 
   const zoneLabels = [
     { name: 'Tatu City', lat: -1.142, lng: 36.865 },
-    { name: 'Westlands', lat: -1.258, lng: 36.785 },
-    { name: 'Mombasa Rd Corridor', lat: -1.338, lng: 36.875 },
-    { name: 'Karen', lat: -1.345, lng: 36.735 },
+    { name: 'Ruiru', lat: -1.168, lng: 36.935 },
+    { name: 'Runda', lat: -1.198, lng: 36.812 },
+    { name: 'Westlands', lat: -1.246, lng: 36.772 },
+    { name: 'Industrial Area', lat: -1.288, lng: 36.846 },
+    { name: 'Mombasa Rd', lat: -1.345, lng: 36.888 },
+    { name: 'Karen', lat: -1.353, lng: 36.735 },
   ];
 
   return (
@@ -170,7 +185,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           />
           {/* Thika Superhighway */}
           <path
-            d="M 48 64 Q 62 38 78 6"
+            d="M 48 64 Q 62 38 82 6"
             fill="none"
             stroke={isSatellite ? '#4A5B50' : '#FFFFFF'}
             strokeWidth="1.3"
@@ -184,7 +199,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           />
           {/* Southern & Eastern Bypass */}
           <path
-            d="M 12 85 Q 48 82 78 78 T 88 22"
+            d="M 12 85 Q 48 82 78 78 T 90 18"
             fill="none"
             stroke={isSatellite ? '#5F6F64' : '#E5DEC9'}
             strokeWidth="1.0"
@@ -196,6 +211,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
       {/* Undistorted HTML Zone Labels */}
       {zoneLabels.map((z) => {
         const pos = projectCoord(z.lat, z.lng);
+        if (pos.x < 4 || pos.x > 96 || pos.y < 8 || pos.y > 96) return null;
         return (
           <span
             key={z.name}
@@ -213,7 +229,6 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
       {/* Top Map Control Overlay */}
       <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
         <div className="flex items-center gap-1.5 pointer-events-auto">
-          {/* Map | Satellite Basemap Toggle */}
           <div
             role="group"
             aria-label="Map layer mode"
@@ -245,7 +260,6 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             </button>
           </div>
 
-          {/* Kenyan Wayfinding Landmarks Toggle */}
           <button
             type="button"
             onClick={() => setShowLandmarks((v) => !v)}
@@ -261,7 +275,6 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           </button>
         </div>
 
-        {/* Search As Map Moves Toggle */}
         <label className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-white/95 backdrop-blur-xs text-[#141517] rounded-lg border border-[#E4E2DD] shadow-xs cursor-pointer">
           <input
             type="checkbox"
@@ -294,16 +307,26 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
               className="absolute -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none"
             >
-              <div className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-[#141517]/75 text-white rounded shadow-xs whitespace-nowrap">
+              <div className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-[#141517]/80 text-white rounded shadow-xs whitespace-nowrap">
                 <Compass className="w-2.5 h-2.5 text-[#E5B883]" aria-hidden="true" />
-                <span>{lm.name.split(',')[0]}</span>
+                <span>
+                  {lm.id === 'jkia'
+                    ? 'JKIA Cargo'
+                    : lm.id === 'icd'
+                    ? 'ICD Depot'
+                    : lm.id === 'expressway'
+                    ? 'Expressway Exit'
+                    : lm.id === 'nairobi-hosp'
+                    ? 'Nairobi Hosp.'
+                    : lm.name.split(',')[0]}
+                </span>
               </div>
             </div>
           );
         })}
 
-      {/* Property Price Pins & Privacy Zone Circles */}
-      {properties.map((property) => {
+      {/* Nairobi & Kiambu Property Price Pins */}
+      {nairobiProperties.map((property) => {
         const pos = projectCoord(property.lat, property.lng);
         if (pos.x < -5 || pos.x > 105 || pos.y < -5 || pos.y > 105) {
           return null;
@@ -320,7 +343,6 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               isActive ? 'z-30' : 'z-20'
             }`}
           >
-            {/* 400m Privacy Zone Circle for private residences */}
             {property.locationPrecision === 'approximate_radius' && (
               <div
                 aria-hidden="true"
@@ -353,6 +375,51 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           </div>
         );
       })}
+
+      {/* Kenyan Coast Inset (Diani & Nyali) */}
+      {coastalProperties.length > 0 && (
+        <div
+          aria-label="Kenyan Coast inset map"
+          className={`absolute top-14 left-3 z-20 rounded-xl border p-2.5 shadow-sm backdrop-blur-xs ${
+            isSatellite
+              ? 'bg-[#141517]/85 border-white/20 text-white'
+              : 'bg-white/90 border-[#D5D2CA] text-[#141517]'
+          }`}
+        >
+          <p className="text-[10px] font-semibold uppercase tracking-wider opacity-75 mb-1.5">
+            Coast Inset · Diani &amp; Nyali
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {coastalProperties.map((property) => {
+              const isActive =
+                highlightedPropertyId === property.id ||
+                selectedPinId === property.id;
+              const pinLabel = formatPropertyPrice(property, currency, true);
+              return (
+                <button
+                  key={property.id}
+                  type="button"
+                  onMouseEnter={() => onHoverProperty(property.id)}
+                  onMouseLeave={() => onHoverProperty(null)}
+                  onClick={() =>
+                    setSelectedPinId((prev) =>
+                      prev === property.id ? null : property.id
+                    )
+                  }
+                  aria-label={`${property.title}, ${pinLabel}`}
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
+                      : 'bg-[#FAF9F6] text-[#141517] border-[#D5D2CA] hover:border-[#0F4C3A]'
+                  }`}
+                >
+                  {pinLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Right-Bottom Map Zoom & Pan Controls */}
       <div className="absolute bottom-4 right-3 z-20 flex flex-col gap-1.5">

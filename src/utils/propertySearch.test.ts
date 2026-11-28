@@ -1,27 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROPERTIES } from '../data/properties';
+import { FAQ_ITEMS } from '../data/agencyContent';
 import {
   DEFAULT_FILTERS,
   filterProperties,
   sortProperties,
   formatPropertyPrice,
   calculateCommercialMonthlyTotalKes,
+  calculateCommercialSpaceEstimate,
+  calculateMortgageEstimate,
   formatSpecSummary,
   buildWhatsAppInquiryUrl,
+  buildSharePinWhatsAppUrl,
   buildGoogleMapsDirectionsUrl,
   applyHeroQuickSearch,
+  computeVerticalCounts,
+  computeNodeInventoryStats,
+  buildAgencyJsonLd,
 } from './propertySearch';
 
-test('applyHeroQuickSearch maps warehouse intent and location node cleanly', () => {
+test('applyHeroQuickSearch maps warehouse intent, location node, and minSqft cleanly', () => {
   const result = applyHeroQuickSearch(DEFAULT_FILTERS, {
     intent: 'warehouse',
     query: 'JKIA',
     locationNode: 'Mombasa Road',
+    minSqft: 8000,
   });
   assert.equal(result.category, 'warehouse');
   assert.equal(result.purpose, 'all');
   assert.equal(result.query, 'JKIA');
+  assert.equal(result.minSqft, 8000);
   assert.deepEqual(result.locationNodes, ['Mombasa Road']);
 });
 
@@ -54,8 +63,8 @@ test('filterProperties applies map bounding box accurately', () => {
     east: 36.82,
     west: 36.79,
   });
-  assert.equal(westlandsOnly.length, 1);
-  assert.equal(westlandsOnly[0].locationNode, 'Westlands');
+  assert.equal(westlandsOnly.length, 2);
+  assert.ok(westlandsOnly.every((p) => p.locationNode === 'Westlands'));
 });
 
 test('sortProperties sorts by price descending and size descending', () => {
@@ -86,17 +95,72 @@ test('calculateCommercialMonthlyTotalKes computes rent + service charge + 16% VA
   assert.equal(calc.totalMonthly, 580000);
 });
 
+test('calculateCommercialSpaceEstimate computes custom subdivision and deposit', () => {
+  const est = calculateCommercialSpaceEstimate({
+    sqft: 5000,
+    rateKesPerSqft: 100,
+    serviceChargePerSqft: 20,
+    vatApplicable: true,
+    depositMonths: 3,
+  });
+  assert.equal(est.baseRent, 500000);
+  assert.equal(est.serviceCharge, 100000);
+  assert.equal(est.vat, 96000);
+  assert.equal(est.totalMonthly, 696000);
+  assert.equal(est.depositRequired, 2088000);
+});
+
+test('calculateMortgageEstimate computes principal, monthly payment, and 4% urban stamp duty', () => {
+  const est = calculateMortgageEstimate({
+    priceKes: 50_000_000,
+    depositPercent: 20,
+    annualInterestRate: 14,
+    years: 15,
+    isUrbanMunicipality: true,
+  });
+  assert.equal(est.depositAmount, 10_000_000);
+  assert.equal(est.loanPrincipal, 40_000_000);
+  assert.equal(est.stampDuty, 2_000_000);
+  assert.ok(est.monthlyPayment > 500_000 && est.monthlyPayment < 560_000);
+});
+
 test('formatSpecSummary returns category-specific metrics without residential bleed', () => {
   const warehouseSpecs = formatSpecSummary(PROPERTIES[0]);
   assert.ok(warehouseSpecs.includes('3-Phase'));
   assert.ok(!warehouseSpecs.some((s) => s.includes('Bed')));
 });
 
-test('buildWhatsAppInquiryUrl and buildGoogleMapsDirectionsUrl encode Ref and coordinates', () => {
+test('buildWhatsAppInquiryUrl, buildSharePinWhatsAppUrl, and buildGoogleMapsDirectionsUrl encode details', () => {
   const url = buildWhatsAppInquiryUrl(PROPERTIES[0], 'KES');
   assert.ok(url.includes('KE-WH-104'));
   assert.ok(url.includes('https://wa.me/254712345678'));
 
+  const sharePin = buildSharePinWhatsAppUrl(PROPERTIES[0]);
+  assert.ok(sharePin.includes('KE-WH-104'));
+  assert.ok(sharePin.includes('Airport%20North%20Road'));
+
   const dirUrl = buildGoogleMapsDirectionsUrl(PROPERTIES[0]);
   assert.ok(dirUrl.includes('destination=-1.325,36.898'));
+});
+
+test('computeVerticalCounts, computeNodeInventoryStats, and buildAgencyJsonLd produce valid aggregates', () => {
+  const counts = computeVerticalCounts(PROPERTIES);
+  assert.equal(counts.house + counts.apartment + counts.office + counts.warehouse + counts.land, PROPERTIES.length);
+
+  const westlands = computeNodeInventoryStats(PROPERTIES, 'Westlands');
+  assert.equal(westlands.count, 2);
+
+  const jsonLd = JSON.parse(
+    buildAgencyJsonLd({
+      brandName: 'Savanna Estates',
+      officeAddress: 'Westlands, Nairobi',
+      phone: '+254712345678',
+      ratingValue: '4.9',
+      reviewCount: 142,
+      faqs: FAQ_ITEMS,
+    })
+  );
+  assert.equal(jsonLd['@graph'][0]['@type'], 'RealEstateAgent');
+  assert.equal(jsonLd['@graph'][1]['@type'], 'FAQPage');
+  assert.equal(jsonLd['@graph'][1].mainEntity.length, FAQ_ITEMS.length);
 });

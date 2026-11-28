@@ -11,6 +11,7 @@ import {
 import { FilterSidebar } from './FilterSidebar';
 import { PropertyGrid } from './PropertyGrid';
 import { InteractiveMapPane } from './InteractiveMapPane';
+import { formatPropertyPrice } from '../utils/propertySearch';
 
 interface SplitSearchLayoutProps {
   properties: Property[];
@@ -62,7 +63,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   const showMapDesktop = viewMode !== 'grid';
 
   return (
-    <main className="max-w-[1600px] mx-auto w-full lg:flex-none lg:h-[calc(100vh-128px)] flex flex-col lg:flex-row overflow-hidden relative">
+    <main className="max-w-[1600px] mx-auto w-full lg:flex-none lg:h-[calc(100vh-128px)] flex flex-col lg:flex-row overflow-hidden relative border-b border-[#E4E2DD]">
       {/* Zone A: Advanced Filtering Sidebar */}
       <FilterSidebar
         filters={filters}
@@ -110,24 +111,58 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         aria-label="Interactive property map"
         className={`${
           mobileView === 'map'
-            ? 'flex h-[calc(100vh-170px)]'
+            ? 'flex flex-col h-[calc(100vh-185px)]'
             : 'hidden'
         } ${
           showMapDesktop ? 'lg:flex' : 'lg:hidden'
         } ${
           viewMode === 'map' ? 'lg:flex-1' : 'lg:w-[39%] xl:w-[40%]'
-        } lg:h-full shrink-0 border-l border-[#E4E2DD]`}
+        } lg:h-full shrink-0 border-l border-[#E4E2DD] relative`}
       >
-        <InteractiveMapPane
-          properties={properties}
-          currency={currency}
-          highlightedPropertyId={highlightedPropertyId}
-          onHoverProperty={setHighlightedPropertyId}
-          onSelectProperty={onSelectProperty}
-          searchAsMapMoves={searchAsMapMoves}
-          onToggleSearchAsMapMoves={onToggleSearchAsMapMoves}
-          onBoundsChange={onBoundsChange}
-        />
+        <div className="flex-1 min-h-0">
+          <InteractiveMapPane
+            properties={properties}
+            currency={currency}
+            highlightedPropertyId={highlightedPropertyId}
+            onHoverProperty={setHighlightedPropertyId}
+            onSelectProperty={onSelectProperty}
+            searchAsMapMoves={searchAsMapMoves}
+            onToggleSearchAsMapMoves={onToggleSearchAsMapMoves}
+            onBoundsChange={onBoundsChange}
+          />
+        </div>
+
+        {/* Mobile Map Horizontal Swipeable Card Deck (per Doc 04 Wireframe) */}
+        {mobileView === 'map' && properties.length > 0 && (
+          <div className="lg:hidden bg-[#FAF9F6] border-t border-[#E4E2DD] px-3 py-2.5 flex gap-2.5 overflow-x-auto snap-x">
+            {properties.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => onSelectProperty(p)}
+                className="snap-start shrink-0 w-64 bg-white border border-[#E4E2DD] rounded-lg p-2 flex items-center gap-2.5 text-left"
+              >
+                <img
+                  src={p.imageUrl}
+                  alt={p.title}
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-14 object-cover rounded shrink-0 bg-[#F2F0EB]"
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[#54575F] truncate">
+                    {p.locationNode} · {p.refCode}
+                  </p>
+                  <p className="text-xs font-semibold text-[#141517] line-clamp-1">
+                    {p.title}
+                  </p>
+                  <p className="text-xs font-bold text-[#0F4C3A] tabular-nums">
+                    {formatPropertyPrice(p, currency)}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </aside>
 
       {/* Mobile Sticky Bottom Switcher (<= 12% viewport height) */}
