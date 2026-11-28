@@ -6,7 +6,7 @@ import { LOCATION_HUBS } from '../data/locations';
 import {
   classifyLocationSector,
   getFaqsForPage,
-  pageToHash,
+  pageToPath,
   parseAppPage,
 } from './navigation';
 import {
@@ -172,18 +172,19 @@ test('computeVerticalCounts, computeNodeInventoryStats, and buildAgencyJsonLd pr
   assert.equal(jsonLd['@graph'][1].mainEntity.length, FAQ_ITEMS.length);
 });
 
-test('parseAppPage and pageToHash handle multi-page routing cleanly', () => {
-  assert.equal(parseAppPage(''), 'properties');
-  assert.equal(parseAppPage('#/'), 'properties');
+test('parseAppPage and pageToPath handle real multi-page path routing cleanly', () => {
+  assert.equal(parseAppPage('/'), 'properties');
+  assert.equal(parseAppPage('/properties'), 'properties');
+  assert.equal(parseAppPage('/locations'), 'locations');
+  assert.equal(parseAppPage('/guides?topic=tax'), 'guides');
+  assert.equal(parseAppPage('/services'), 'services');
+  assert.equal(parseAppPage('/reviews'), 'reviews');
   assert.equal(parseAppPage('#/locations'), 'locations');
-  assert.equal(parseAppPage('#/guides?topic=tax'), 'guides');
-  assert.equal(parseAppPage('#/services'), 'services');
-  assert.equal(parseAppPage('#/reviews'), 'reviews');
-  assert.equal(parseAppPage('#/unknown'), 'properties');
+  assert.equal(parseAppPage('/unknown'), 'properties');
 
-  assert.equal(pageToHash('properties'), '#/');
-  assert.equal(pageToHash('locations'), '#/locations');
-  assert.equal(pageToHash('guides'), '#/guides');
+  assert.equal(pageToPath('properties'), '/');
+  assert.equal(pageToPath('locations'), '/locations');
+  assert.equal(pageToPath('guides'), '/guides');
 });
 
 test('getFaqsForPage returns contextual FAQs for each dedicated page', () => {

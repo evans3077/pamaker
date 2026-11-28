@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { PROPERTIES } from './data/properties';
 import {
@@ -23,15 +24,14 @@ import {
   filterProperties,
   sortProperties,
 } from './utils/propertySearch';
-import { pageToHash, parseAppPage } from './utils/navigation';
-import { TopNavHeader, WorkspaceToolbar } from './components/SearchHeader';
-import { HeroBanner, HeroQuickIntent } from './components/HeroBanner';
-import { SplitSearchLayout } from './components/SplitSearchLayout';
-import { LocationsPage } from './components/LocationsPage';
-import { ServicesTrustSection } from './components/ServicesTrustSection';
-import { ReviewsSection } from './components/ReviewsSection';
-import { GuidesPage } from './components/GuidesPage';
-import { FaqSection } from './components/FaqSection';
+import { pageToPath, parseAppPage } from './utils/navigation';
+import { TopNavHeader } from './components/SearchHeader';
+import { HeroQuickIntent } from './components/HeroBanner';
+import { PropertiesPage } from './pages/PropertiesPage';
+import { LocationsPage } from './pages/LocationsPage';
+import { ServicesPage } from './pages/ServicesPage';
+import { ReviewsPage } from './pages/ReviewsPage';
+import { GuidesPage } from './pages/GuidesPage';
 import { ConversionFooter } from './components/ConversionFooter';
 import { ShortlistDrawer } from './components/ShortlistDrawer';
 import { ViewingBookingModal } from './components/ViewingBookingModal';
@@ -39,10 +39,12 @@ import { PropertyDetailModal } from './components/PropertyDetailModal';
 import { ListPropertyModal } from './components/ListPropertyModal';
 
 export default function App() {
-  const [activePage, setActivePage] = useState<AppPage>(() =>
-    typeof window !== 'undefined'
-      ? parseAppPage(window.location.hash)
-      : 'properties'
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const activePage: AppPage = useMemo(
+    () => parseAppPage(location.pathname),
+    [location.pathname]
   );
 
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
@@ -65,15 +67,19 @@ export default function App() {
   const [searchAsMapMoves, setSearchAsMapMoves] = useState(false);
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
 
-  // Sync URL hash <-> activePage cleanly (supports Back/Forward navigation)
+  // Support legacy hash routes like #/locations by redirecting to real path /locations
   useEffect(() => {
-    const onHashChange = () => {
-      setActivePage(parseAppPage(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+    if (location.hash.startsWith('#/')) {
+      const targetPage = parseAppPage(location.hash);
+      navigate(pageToPath(targetPage), { replace: true });
+    }
+  }, [location.hash, navigate]);
+
+  // Scroll to top on page route transitions when no explicit hash target is set
+  useEffect(() => {
+    setIsMobileFilterOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
 
   // Inject Schema.org RealEstateAgent + AggregateRating + FAQPage JSON-LD
   useEffect(() => {
@@ -129,11 +135,10 @@ export default function App() {
   }, [filters]);
 
   const navigateToPage = (page: AppPage, scrollTargetId?: string) => {
-    setActivePage(page);
+    const targetPath = pageToPath(page);
     setIsMobileFilterOpen(false);
-    const targetHash = pageToHash(page);
-    if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash);
+    if (location.pathname !== targetPath) {
+      navigate(targetPath);
     }
     if (scrollTargetId) {
       setTimeout(() => {
@@ -141,7 +146,7 @@ export default function App() {
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-      }, 40);
+      }, 60);
     } else {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -202,12 +207,42 @@ export default function App() {
     setMapBounds(null);
   };
 
+  const propertiesPageElement = (
+    <PropertiesPage
+      properties={filteredAndSorted}
+      filters={filters}
+      onUpdateFilters={setFilters}
+      onResetFilters={handleResetFilters}
+      sort={sort}
+      onSortChange={setSort}
+      currency={currency}
+      onCurrencyChange={setCurrency}
+      viewMode={viewMode}
+      onViewModeChange={setViewMode}
+      shortlistIds={shortlistIds}
+      shortlistCount={shortlistIds.length}
+      onToggleShortlist={handleToggleShortlist}
+      onOpenShortlist={() => setIsShortlistOpen(true)}
+      showDesktopSidebar={showDesktopSidebar}
+      isMobileFilterOpen={isMobileFilterOpen}
+      onToggleSidebar={handleToggleSidebar}
+      onCloseMobileFilter={() => setIsMobileFilterOpen(false)}
+      activeFilterCount={activeFilterCount}
+      onSelectProperty={setSelectedProperty}
+      onHeroQuickSearch={handleHeroQuickSearch}
+      onExploreAll={scrollToWorkspace}
+      searchAsMapMoves={searchAsMapMoves}
+      onToggleSearchAsMapMoves={setSearchAsMapMoves}
+      mapBounds={mapBounds}
+      onBoundsChange={setMapBounds}
+    />
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="min-h-screen flex flex-col bg-[#FAF9F6]">
         <TopNavHeader
           activePage={activePage}
-          onNavigatePage={(page) => navigateToPage(page)}
           onOpenBooking={() => {
             setBookingProperty(null);
             setIsBookingOpen(true);
@@ -215,91 +250,54 @@ export default function App() {
           onOpenListProperty={() => setIsListPropertyOpen(true)}
         />
 
-        {activePage === 'properties' && (
-          <>
-            <HeroBanner
-              currency={currency}
-              onCurrencyChange={setCurrency}
-              onQuickSearch={handleHeroQuickSearch}
-              onExploreAll={scrollToWorkspace}
-              onSelectFeaturedProperty={setSelectedProperty}
-            />
-
-            <div id="search-workspace" className="scroll-mt-16 flex flex-col">
-              <WorkspaceToolbar
-                query={filters.query}
-                onQueryChange={(query) => setFilters({ ...filters, query })}
+        <Routes>
+          <Route path="/" element={propertiesPageElement} />
+          <Route path="/properties" element={propertiesPageElement} />
+          <Route
+            path="/locations"
+            element={
+              <LocationsPage
+                properties={PROPERTIES}
+                activeNodes={filters.locationNodes}
                 currency={currency}
-                onCurrencyChange={setCurrency}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
-                shortlistCount={shortlistIds.length}
-                onOpenShortlist={() => setIsShortlistOpen(true)}
-                showSidebar={showDesktopSidebar}
-                onToggleSidebar={handleToggleSidebar}
-                activeFilterCount={activeFilterCount}
+                onSelectLocationNode={handleSelectLocationNode}
+                onSelectVertical={handleSelectVertical}
+                onBackToProperties={() => navigateToPage('properties')}
               />
-
-              <SplitSearchLayout
-                properties={filteredAndSorted}
-                filters={filters}
-                onUpdateFilters={setFilters}
-                onResetFilters={handleResetFilters}
-                sort={sort}
-                onSortChange={setSort}
-                currency={currency}
-                viewMode={viewMode}
-                shortlistIds={shortlistIds}
-                onToggleShortlist={handleToggleShortlist}
-                showDesktopSidebar={showDesktopSidebar}
-                isMobileFilterOpen={isMobileFilterOpen}
-                onCloseMobileFilter={() => setIsMobileFilterOpen(false)}
-                onSelectProperty={setSelectedProperty}
-                searchAsMapMoves={searchAsMapMoves}
-                onToggleSearchAsMapMoves={setSearchAsMapMoves}
-                mapBoundsActive={searchAsMapMoves && mapBounds !== null}
-                onBoundsChange={setMapBounds}
+            }
+          />
+          <Route
+            path="/services"
+            element={
+              <ServicesPage
+                onOpenListProperty={() => setIsListPropertyOpen(true)}
+                onOpenBooking={() => {
+                  setBookingProperty(null);
+                  setIsBookingOpen(true);
+                }}
+                onBackToProperties={() => navigateToPage('properties')}
               />
-            </div>
-          </>
-        )}
-
-        {activePage === 'locations' && (
-          <LocationsPage
-            properties={PROPERTIES}
-            activeNodes={filters.locationNodes}
-            currency={currency}
-            onSelectLocationNode={handleSelectLocationNode}
-            onSelectVertical={handleSelectVertical}
-            onBackToProperties={() => navigateToPage('properties')}
+            }
           />
-        )}
-
-        {activePage === 'services' && (
-          <ServicesTrustSection
-            onOpenListProperty={() => setIsListPropertyOpen(true)}
-            onOpenBooking={() => {
-              setBookingProperty(null);
-              setIsBookingOpen(true);
-            }}
-            onBackToProperties={() => navigateToPage('properties')}
+          <Route
+            path="/reviews"
+            element={
+              <ReviewsPage
+                onBackToProperties={() => navigateToPage('properties')}
+              />
+            }
           />
-        )}
-
-        {activePage === 'reviews' && (
-          <ReviewsSection
-            onBackToProperties={() => navigateToPage('properties')}
+          <Route
+            path="/guides"
+            element={
+              <GuidesPage
+                onSelectVertical={handleSelectVertical}
+                onBackToProperties={() => navigateToPage('properties')}
+              />
+            }
           />
-        )}
-
-        {activePage === 'guides' && (
-          <GuidesPage
-            onSelectVertical={handleSelectVertical}
-            onBackToProperties={() => navigateToPage('properties')}
-          />
-        )}
-
-        <FaqSection pageContext={activePage} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
 
         <ConversionFooter
           onSelectVertical={handleSelectVertical}

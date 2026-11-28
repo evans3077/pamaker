@@ -1,15 +1,22 @@
 import { AppPage, FaqItem, LocationHub } from '../types/property';
 
-export const APP_PAGES: { id: AppPage; label: string; hash: string }[] = [
-  { id: 'properties', label: 'Properties', hash: '#/' },
-  { id: 'locations', label: 'Locations', hash: '#/locations' },
-  { id: 'services', label: 'Services', hash: '#/services' },
-  { id: 'reviews', label: 'Reviews', hash: '#/reviews' },
-  { id: 'guides', label: 'Guides', hash: '#/guides' },
+export const APP_PAGES: { id: AppPage; label: string; path: string }[] = [
+  { id: 'properties', label: 'Properties', path: '/' },
+  { id: 'locations', label: 'Locations', path: '/locations' },
+  { id: 'services', label: 'Services', path: '/services' },
+  { id: 'reviews', label: 'Reviews', path: '/reviews' },
+  { id: 'guides', label: 'Guides', path: '/guides' },
 ];
 
-export function parseAppPage(hash: string): AppPage {
-  const cleaned = hash.trim().toLowerCase().replace(/^#\/?/, '').split('?')[0];
+export function parseAppPage(pathnameOrHash: string): AppPage {
+  const cleaned = pathnameOrHash
+    .trim()
+    .toLowerCase()
+    .replace(/^#/, '')
+    .split('?')[0]
+    .replace(/^\/+/, '')
+    .split('/')[0];
+
   if (cleaned === 'locations') return 'locations';
   if (cleaned === 'services') return 'services';
   if (cleaned === 'reviews') return 'reviews';
@@ -17,9 +24,9 @@ export function parseAppPage(hash: string): AppPage {
   return 'properties';
 }
 
-export function pageToHash(page: AppPage): string {
+export function pageToPath(page: AppPage): string {
   const found = APP_PAGES.find((p) => p.id === page);
-  return found ? found.hash : '#/';
+  return found ? found.path : '/';
 }
 
 export function getFaqsForPage(faqs: FaqItem[], page: AppPage): FaqItem[] {

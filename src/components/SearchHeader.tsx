@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { NavLink, Link } from 'react-router-dom';
 import {
   Bookmark,
   Columns2,
@@ -16,40 +17,30 @@ import { APP_PAGES } from '../utils/navigation';
 
 interface TopNavHeaderProps {
   activePage: AppPage;
-  onNavigatePage: (page: AppPage) => void;
   onOpenBooking: () => void;
   onOpenListProperty: () => void;
 }
 
 export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   activePage,
-  onNavigatePage,
   onOpenBooking,
   onOpenListProperty,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleLinkClick = (page: AppPage) => {
-    setMobileMenuOpen(false);
-    onNavigatePage(page);
-  };
-
   return (
     <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E4E2DD]">
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Single-line Brand Wordmark */}
-        <a
-          href="#/"
-          onClick={(e) => {
-            e.preventDefault();
-            handleLinkClick('properties');
-          }}
-          className="font-editorial text-2xl font-semibold tracking-tight text-[#141517] whitespace-nowrap shrink-0"
+        <Link
+          to="/"
+          onClick={() => setMobileMenuOpen(false)}
+          className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[#141517] whitespace-nowrap shrink-0"
         >
           Savanna Estates
-        </a>
+        </Link>
 
-        {/* Zone 2: Concise single-line multi-page navigation links */}
+        {/* Zone 2: Concise single-line multi-page React Router links */}
         <nav
           aria-label="Primary Navigation"
           className="hidden md:flex items-center gap-6 text-sm font-medium text-[#54575F]"
@@ -57,14 +48,11 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           {APP_PAGES.map((page) => {
             const isActive = activePage === page.id;
             return (
-              <a
+              <NavLink
                 key={page.id}
-                href={page.hash}
+                to={page.path}
+                end={page.path === '/'}
                 aria-current={isActive ? 'page' : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLinkClick(page.id);
-                }}
                 className={`whitespace-nowrap shrink-0 transition-colors py-1 underline-offset-8 decoration-[#0F4C3A] decoration-2 ${
                   isActive
                     ? 'text-[#141517] font-semibold underline'
@@ -72,7 +60,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
                 }`}
               >
                 {page.label}
-              </a>
+              </NavLink>
             );
           })}
         </nav>
@@ -82,7 +70,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           <button
             type="button"
             onClick={onOpenBooking}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C3A]"
+            className="px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C3A]"
           >
             Book Viewing
           </button>
@@ -92,7 +80,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden p-2 text-[#141517] border border-[#E4E2DD] rounded-lg bg-white"
+            className="md:hidden p-1.5 text-[#141517] border border-[#E4E2DD] rounded-lg bg-white"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -109,14 +97,12 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           {APP_PAGES.map((page) => {
             const isActive = activePage === page.id;
             return (
-              <a
+              <NavLink
                 key={page.id}
-                href={page.hash}
+                to={page.path}
+                end={page.path === '/'}
+                onClick={() => setMobileMenuOpen(false)}
                 aria-current={isActive ? 'page' : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLinkClick(page.id);
-                }}
                 className={`block w-full text-left px-3 py-2.5 text-sm font-medium rounded-lg ${
                   isActive
                     ? 'bg-[#0F4C3A] text-white font-semibold'
@@ -124,7 +110,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
                 }`}
               >
                 {page.label}
-              </a>
+              </NavLink>
             );
           })}
           <button
@@ -180,20 +166,20 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
   );
 
   return (
-    <div className="sticky top-16 z-30 bg-white border-y border-[#E4E2DD]">
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-1 min-w-[240px] max-w-xl relative">
+    <div className="sticky top-14 sm:top-16 z-30 bg-white border-y border-[#E4E2DD]">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 flex-1 min-w-[180px] max-w-xl relative">
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-expanded={showSidebar}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
               showSidebar
                 ? 'bg-[#141517] text-white border-[#141517]'
                 : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
             }`}
           >
-            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
               <span className="tabular-nums text-xs opacity-90">
@@ -207,7 +193,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               Filter by Kenyan neighborhood, landmark, or Ref code
             </label>
             <Search
-              className="w-4 h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#54575F] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -217,8 +203,8 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               onFocus={() => setShowSuggestions(true)}
               onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Refine by Westlands, Karen, Mombasa Rd, JKIA, or Ref..."
-              className="w-full pl-9 pr-8 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#0F4C3A]"
+              placeholder="Westlands, Karen, JKIA, or Ref..."
+              className="w-full pl-8 sm:pl-9 pr-7 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#0F4C3A]"
             />
             {query && (
               <button

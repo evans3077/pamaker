@@ -137,10 +137,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   return (
     <section
       aria-label="Savanna Estates Hero"
-      className="relative w-full bg-[#FAF9F6] pb-4 sm:pb-6"
+      className="relative w-full bg-[#FAF9F6] pb-2 sm:pb-6"
     >
       {/* Full-Width Animated Architectural Backdrop */}
-      <div className="relative w-full min-h-[250px] sm:min-h-[450px] lg:min-h-[530px] bg-[#141517] flex items-center overflow-hidden">
+      <div className="relative w-full min-h-[168px] sm:min-h-[450px] lg:min-h-[530px] bg-[#141517] flex items-center overflow-hidden">
         <AnimatePresence mode="sync">
           <motion.div
             key={activeSlide.id}
@@ -189,12 +189,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         />
 
         {/* Hero Editorial Content + Featured Asset Card */}
-        <div className="relative z-10 max-w-[1600px] mx-auto w-full px-4 lg:px-10 pt-5 sm:pt-10 pb-14 sm:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
+        <div className="relative z-10 max-w-[1600px] mx-auto w-full px-4 lg:px-10 pt-3.5 sm:pt-10 pb-8 sm:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-3xl space-y-2.5 sm:space-y-4"
+            className="max-w-3xl space-y-1.5 sm:space-y-4"
           >
             <p className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-medium tracking-wide text-[#E7E3D8]">
               <ShieldCheck
@@ -206,13 +206,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </span>
             </p>
 
-            <h1 className="font-editorial text-[1.75rem] sm:text-5xl lg:text-[3.75rem] font-semibold text-white leading-[1.08] tracking-tight">
+            <h1 className="font-editorial text-[1.5rem] sm:text-5xl lg:text-[3.75rem] font-semibold text-white leading-[1.08] tracking-tight">
               Curated Homes, Offices &amp; Logistics Spaces Across Kenya.
             </h1>
-
-            <p className="sm:hidden text-xs text-[#E7E3D8] leading-snug">
-              Ardhisasa-verified homes, Westlands offices &amp; Mombasa Rd godowns.
-            </p>
 
             <p className="hidden sm:block text-sm sm:text-base text-[#E7E3D8] max-w-2xl leading-relaxed">
               Explore Ardhisasa-verified residences in Karen and Runda, Grade-A
@@ -301,18 +297,18 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       {/* Category-Adaptive Quick-Search Dock Overlaying Bottom of Hero */}
-      <div className="relative z-20 max-w-[1200px] mx-auto px-4 lg:px-6 -mt-10 sm:-mt-16">
+      <div className="relative z-20 max-w-[1200px] mx-auto px-4 lg:px-6 -mt-5 sm:-mt-16">
         <form
           onSubmit={handleSubmit}
           aria-label="Quick property search"
-          className="bg-white/95 backdrop-blur-md border border-[#E4E2DD] rounded-xl shadow-xl p-2.5 sm:p-4"
+          className="bg-white/95 backdrop-blur-md border border-[#E4E2DD] rounded-xl shadow-xl p-2 sm:p-4"
         >
           {/* Top Row: Intent/Vertical Tabs + Currency Toggle */}
-          <div className="flex items-center justify-between gap-2 pb-2 sm:pb-3 mb-2 sm:mb-3 border-b border-[#E4E2DD]">
+          <div className="flex items-center justify-between gap-1.5 pb-1.5 sm:pb-3 mb-1.5 sm:mb-3 border-b border-[#E4E2DD]">
             <div
               role="group"
               aria-label="Quick search property vertical"
-              className="flex items-center gap-1 overflow-x-auto no-scrollbar"
+              className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0"
             >
               {INTENT_TABS.map((tab) => {
                 const active = intent === tab.value;
@@ -322,7 +318,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleIntentChange(tab.value)}
-                    className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[#0F4C3A] text-white'
                         : 'text-[#54575F] hover:text-[#141517] hover:bg-[#F2F0EB]'
@@ -343,7 +339,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 type="button"
                 aria-pressed={currency === 'KES'}
                 onClick={() => onCurrencyChange('KES')}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-md transition-colors ${
+                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold rounded-md transition-colors ${
                   currency === 'KES'
                     ? 'bg-white text-[#141517] shadow-xs'
                     : 'text-[#54575F] hover:text-[#141517]'
@@ -355,7 +351,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 type="button"
                 aria-pressed={currency === 'USD'}
                 onClick={() => onCurrencyChange('USD')}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-md transition-colors ${
+                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold rounded-md transition-colors ${
                   currency === 'USD'
                     ? 'bg-white text-[#141517] shadow-xs'
                     : 'text-[#54575F] hover:text-[#141517]'
@@ -367,13 +363,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
 
           {/* Bottom Row: Compact 2-col mobile / 12-col desktop inputs */}
-          <div className="grid grid-cols-2 md:grid-cols-12 gap-2 sm:gap-2.5 items-stretch">
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch">
             <div className="col-span-2 md:col-span-4 relative">
               <label htmlFor="hero-quick-location" className="sr-only">
                 Search neighborhood, landmark, or Ref code
               </label>
               <Search
-                className="w-4 h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -382,7 +378,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Landmark, road, or Ref (JKIA, Sarit)..."
-                className="w-full h-10 sm:h-11 pl-9 pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#0F4C3A]"
+                className="w-full h-9 sm:h-11 pl-8 sm:pl-9 pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#0F4C3A]"
               />
             </div>
 
@@ -398,7 +394,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 id="hero-quick-node"
                 value={locationNode}
                 onChange={(e) => setLocationNode(e.target.value)}
-                className="w-full h-10 sm:h-11 pl-8 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                className="w-full h-9 sm:h-11 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
               >
                 <option value="">All Nodes</option>
                 {KENYAN_NODES.map((node) => (
@@ -427,7 +423,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   id="hero-quick-spec"
                   value={specFilterValue}
                   onChange={(e) => setSpecFilterValue(e.target.value)}
-                  className="w-full h-10 sm:h-11 pl-8 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full h-9 sm:h-11 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
                 >
                   <option value="">Any Sq. Ft.</option>
                   <option value="2000">2,000+ Sq. Ft.</option>
@@ -440,7 +436,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   id="hero-quick-spec"
                   value={specFilterValue}
                   onChange={(e) => setSpecFilterValue(e.target.value)}
-                  className="w-full h-10 sm:h-11 pl-8 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full h-9 sm:h-11 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
                 >
                   <option value="">Any Plot Size</option>
                   <option value="0.25">1/4 Acre+</option>
@@ -451,7 +447,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   id="hero-quick-spec"
                   value={specFilterValue}
                   onChange={(e) => setSpecFilterValue(e.target.value)}
-                  className="w-full h-10 sm:h-11 pl-8 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full h-9 sm:h-11 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
                 >
                   <option value="">Any Beds</option>
                   <option value="2">2+ Bedrooms</option>
@@ -465,7 +461,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <div className="col-span-2 md:col-span-2">
               <button
                 type="submit"
-                className="w-full h-10 sm:h-11 px-4 text-xs sm:text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C3A]"
+                className="w-full h-9 sm:h-11 px-4 text-xs sm:text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C3A]"
               >
                 Search
               </button>

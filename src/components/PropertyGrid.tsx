@@ -130,12 +130,12 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   return (
     <section
       aria-label="Property search results"
-      className="flex-1 min-w-0 px-4 lg:px-6 py-4 lg:py-5 overflow-y-auto pane-scroll"
+      className="flex-1 min-w-0 px-3 sm:px-4 lg:px-6 py-2.5 sm:py-4 lg:py-5 overflow-y-auto pane-scroll"
     >
       {/* Breadcrumb & Heading */}
-      <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[#E4E2DD]">
+      <div className="flex flex-wrap items-center sm:items-end justify-between gap-2 pb-2 sm:pb-3 border-b border-[#E4E2DD]">
         <div>
-          <p className="text-xs text-[#54575F] mb-0.5">
+          <p className="hidden sm:block text-xs text-[#54575F] mb-0.5">
             <span>Kenya</span>
             <span aria-hidden="true"> / </span>
             <span>
@@ -144,21 +144,20 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 : 'Nairobi, Kiambu & Coast'}
             </span>
           </p>
-          <h2 className="font-editorial text-2xl lg:text-3xl font-semibold text-[#141517] leading-tight">
+          <h2 className="font-editorial text-xl sm:text-2xl lg:text-3xl font-semibold text-[#141517] leading-tight">
             {categoryHeadingMap[filters.category]}
           </h2>
-          <p className="text-xs text-[#54575F] mt-0.5 tabular-nums">
+          <p className="text-[11px] sm:text-xs text-[#54575F] mt-0.5 tabular-nums">
             {properties.length} verified{' '}
-            {properties.length === 1 ? 'listing' : 'listings'} · EARB Reg.
-            P/2026/0419 · No viewing fees
+            {properties.length === 1 ? 'listing' : 'listings'} · No viewing fees
           </p>
         </div>
 
         {/* Sort Select */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <label
             htmlFor="property-sort"
-            className="text-xs font-medium text-[#54575F]"
+            className="hidden sm:inline text-xs font-medium text-[#54575F]"
           >
             Sort by
           </label>
@@ -166,7 +165,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             id="property-sort"
             value={sort}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
-            className="px-3 py-1.5 text-xs font-medium bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+            className="px-2.5 py-1 sm:py-1.5 text-xs font-medium bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
           >
             <option value="newest">Newest Listed</option>
             <option value="price_asc">Price: Low to High</option>
@@ -180,7 +179,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
       <div
         role="group"
         aria-label="Quick property category filter"
-        className="flex items-center gap-1.5 overflow-x-auto py-2.5 border-b border-[#E4E2DD]"
+        className="flex items-center gap-1.5 overflow-x-auto py-2 border-b border-[#E4E2DD] no-scrollbar"
       >
         {quickCategories.map((cat) => {
           const active = filters.category === cat.value;
@@ -190,7 +189,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               type="button"
               aria-pressed={active}
               onClick={() => onUpdateFilters({ ...filters, category: cat.value })}
-              className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                 active
                   ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
                   : 'bg-white text-[#54575F] border-[#E4E2DD] hover:text-[#141517]'
