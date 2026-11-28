@@ -268,3 +268,42 @@ export function buildWhatsAppInquiryUrl(
 export function buildGoogleMapsDirectionsUrl(property: Property): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${property.lat},${property.lng}&travelmode=driving`;
 }
+
+export function applyHeroQuickSearch(
+  base: SearchFilters,
+  params: {
+    intent: 'all' | 'sale' | 'rent' | 'office' | 'warehouse' | 'land';
+    query: string;
+    locationNode: string;
+  }
+): SearchFilters {
+  const next: SearchFilters = {
+    ...DEFAULT_FILTERS,
+    query: params.query.trim(),
+    locationNodes: params.locationNode ? [params.locationNode] : [],
+  };
+
+  switch (params.intent) {
+    case 'sale':
+      next.purpose = 'sale';
+      break;
+    case 'rent':
+      next.purpose = 'rent';
+      break;
+    case 'office':
+      next.category = 'office';
+      break;
+    case 'warehouse':
+      next.category = 'warehouse';
+      break;
+    case 'land':
+      next.category = 'land';
+      break;
+    case 'all':
+    default:
+      next.purpose = base.purpose === 'all' ? 'all' : 'all';
+      break;
+  }
+
+  return next;
+}

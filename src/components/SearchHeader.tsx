@@ -16,52 +16,20 @@ import {
 } from '../types/property';
 import { KENYAN_NODES, LANDMARK_ANCHORS } from '../data/properties';
 
-interface SearchHeaderProps {
-  query: string;
-  onQueryChange: (q: string) => void;
+interface TopNavHeaderProps {
   activeCategory: PropertyCategory;
   onSelectNavVertical: (cat: PropertyCategory) => void;
-  currency: CurrencyCode;
-  onCurrencyChange: (c: CurrencyCode) => void;
-  viewMode: ViewMode;
-  onViewModeChange: (v: ViewMode) => void;
-  shortlistCount: number;
-  onOpenShortlist: () => void;
-  showSidebar: boolean;
-  onToggleSidebar: () => void;
-  activeFilterCount: number;
   onOpenBooking: () => void;
 }
 
-export const SearchHeader: React.FC<SearchHeaderProps> = ({
-  query,
-  onQueryChange,
+export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   activeCategory,
   onSelectNavVertical,
-  currency,
-  onCurrencyChange,
-  viewMode,
-  onViewModeChange,
-  shortlistCount,
-  onOpenShortlist,
-  showSidebar,
-  onToggleSidebar,
-  activeFilterCount,
   onOpenBooking,
 }) => {
-  const [showSuggestions, setShowSuggestions] = useState(false);
-
-  const filteredNodes = KENYAN_NODES.filter((node) =>
-    node.toLowerCase().includes(query.trim().toLowerCase())
-  );
-  const filteredLandmarks = LANDMARK_ANCHORS.filter((lm) =>
-    lm.name.toLowerCase().includes(query.trim().toLowerCase())
-  );
-
   return (
-    <div className="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E4E2DD]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-8 border-b border-[#E4E2DD]">
+    <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E4E2DD]">
+      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
@@ -146,10 +114,50 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             Book Viewing
           </button>
         </div>
-      </header>
+      </div>
+    </header>
+  );
+};
 
-      {/* Workspace Search & View Controls Bar */}
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 bg-white">
+interface WorkspaceToolbarProps {
+  query: string;
+  onQueryChange: (q: string) => void;
+  currency: CurrencyCode;
+  onCurrencyChange: (c: CurrencyCode) => void;
+  viewMode: ViewMode;
+  onViewModeChange: (v: ViewMode) => void;
+  shortlistCount: number;
+  onOpenShortlist: () => void;
+  showSidebar: boolean;
+  onToggleSidebar: () => void;
+  activeFilterCount: number;
+}
+
+export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
+  query,
+  onQueryChange,
+  currency,
+  onCurrencyChange,
+  viewMode,
+  onViewModeChange,
+  shortlistCount,
+  onOpenShortlist,
+  showSidebar,
+  onToggleSidebar,
+  activeFilterCount,
+}) => {
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const filteredNodes = KENYAN_NODES.filter((node) =>
+    node.toLowerCase().includes(query.trim().toLowerCase())
+  );
+  const filteredLandmarks = LANDMARK_ANCHORS.filter((lm) =>
+    lm.name.toLowerCase().includes(query.trim().toLowerCase())
+  );
+
+  return (
+    <div className="sticky top-16 z-30 bg-white border-y border-[#E4E2DD]">
+      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-1 min-w-[240px] max-w-xl relative">
           {/* Sidebar Filter Toggle */}
           <button
@@ -174,7 +182,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
           {/* Location & Landmark Search Input */}
           <div className="relative flex-1">
             <label htmlFor="kenya-location-search" className="sr-only">
-              Search Kenyan neighborhoods, landmarks, or Ref code
+              Filter by Kenyan neighborhood, landmark, or Ref code
             </label>
             <Search
               className="w-4 h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -187,7 +195,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               onFocus={() => setShowSuggestions(true)}
               onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Search Westlands, Karen, Mombasa Rd, JKIA, or Ref..."
+              placeholder="Refine by Westlands, Karen, Mombasa Rd, JKIA, or Ref..."
               className="w-full pl-9 pr-8 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#0F4C3A]"
             />
             {query && (
@@ -201,7 +209,6 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               </button>
             )}
 
-            {/* Hybrid Kenya Node + Landmark Suggestions */}
             {showSuggestions &&
               (filteredNodes.length > 0 || filteredLandmarks.length > 0) && (
                 <div
@@ -262,9 +269,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
           </div>
         </div>
 
-        {/* Right Controls: KES/USD + Shortlist + View Switcher */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* KES / USD Currency Switcher */}
           <div
             role="group"
             aria-label="Currency selector"
@@ -296,7 +301,6 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             </button>
           </div>
 
-          {/* Shortlist Drawer Trigger */}
           <button
             type="button"
             onClick={onOpenShortlist}
@@ -308,7 +312,6 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             <span className="tabular-nums font-semibold">({shortlistCount})</span>
           </button>
 
-          {/* Desktop Split / Grid / Map View Switcher */}
           <div
             role="group"
             aria-label="Workspace layout mode"

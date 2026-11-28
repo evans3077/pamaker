@@ -135,9 +135,9 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 : 'Nairobi & Kiambu'}
             </span>
           </p>
-          <h1 className="font-editorial text-2xl lg:text-3xl font-semibold text-[#141517] leading-tight">
+          <h2 className="font-editorial text-2xl lg:text-3xl font-semibold text-[#141517] leading-tight">
             {categoryHeadingMap[filters.category]}
-          </h1>
+          </h2>
           <p className="text-xs text-[#54575F] mt-1 tabular-nums">
             {properties.length} verified{' '}
             {properties.length === 1 ? 'listing' : 'listings'} · EARB Reg.

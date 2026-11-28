@@ -62,7 +62,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   const showMapDesktop = viewMode !== 'grid';
 
   return (
-    <main className="max-w-[1600px] mx-auto w-full flex-1 lg:min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
+    <main className="max-w-[1600px] mx-auto w-full lg:flex-none lg:h-[calc(100vh-128px)] flex flex-col lg:flex-row overflow-hidden relative">
       {/* Zone A: Advanced Filtering Sidebar */}
       <FilterSidebar
         filters={filters}
@@ -81,7 +81,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
           mobileView === 'list' ? 'flex' : 'hidden'
         } ${
           showGridDesktop ? 'lg:flex' : 'lg:hidden'
-        } flex-1 min-w-0 flex-col overflow-hidden`}
+        } flex-1 min-w-0 min-h-0 flex-col overflow-hidden`}
       >
         <PropertyGrid
           properties={properties}
@@ -116,7 +116,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
           showMapDesktop ? 'lg:flex' : 'lg:hidden'
         } ${
           viewMode === 'map' ? 'lg:flex-1' : 'lg:w-[39%] xl:w-[40%]'
-        } shrink-0 border-l border-[#E4E2DD]`}
+        } lg:h-full shrink-0 border-l border-[#E4E2DD]`}
       >
         <InteractiveMapPane
           properties={properties}

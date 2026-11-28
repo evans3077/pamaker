@@ -10,7 +10,20 @@ import {
   formatSpecSummary,
   buildWhatsAppInquiryUrl,
   buildGoogleMapsDirectionsUrl,
+  applyHeroQuickSearch,
 } from './propertySearch';
+
+test('applyHeroQuickSearch maps warehouse intent and location node cleanly', () => {
+  const result = applyHeroQuickSearch(DEFAULT_FILTERS, {
+    intent: 'warehouse',
+    query: 'JKIA',
+    locationNode: 'Mombasa Road',
+  });
+  assert.equal(result.category, 'warehouse');
+  assert.equal(result.purpose, 'all');
+  assert.equal(result.query, 'JKIA');
+  assert.deepEqual(result.locationNodes, ['Mombasa Road']);
+});
 
 test('filterProperties filters by warehouse category and 3-phase power', () => {
   const warehouses = filterProperties(PROPERTIES, {
