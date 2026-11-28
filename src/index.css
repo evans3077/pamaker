@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-muted: #F2F0EB;
+  --color-ink: #141517;
+  --color-ink-secondary: #54575F;
+  --color-hairline: #E4E2DD;
+  --color-brand: #0F4C3A;
+  --color-brand-hover: #0B3A2C;
+  --color-accent: #9A6B3E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for split panes */
+.pane-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.pane-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pane-scroll::-webkit-scrollbar-thumb {
+  background: #D5D2CA;
+  border-radius: 3px;
+}
+
+.pane-scroll::-webkit-scrollbar-thumb:hover {
+  background: #B8B4AA;
+}

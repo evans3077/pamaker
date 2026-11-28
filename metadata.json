@@ -1,0 +1,6 @@
+{
+  "name": "Savanna Estates — Kenya Property Search",
+  "description": "Modular property search workspace for Kenyan residential, commercial office, warehouse, and land listings with interactive spatial mapping.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

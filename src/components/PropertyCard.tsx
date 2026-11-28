@@ -1,0 +1,172 @@
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  Building2,
+  Heart,
+  MessageCircle,
+  ShieldCheck,
+} from 'lucide-react';
+import { CurrencyCode, Property } from '../types/property';
+import {
+  buildWhatsAppInquiryUrl,
+  formatPropertyPrice,
+  formatSpecSummary,
+} from '../utils/propertySearch';
+
+interface PropertyCardProps {
+  property: Property;
+  currency: CurrencyCode;
+  isShortlisted: boolean;
+  isHighlighted: boolean;
+  onToggleShortlist: (id: string) => void;
+  onHoverChange: (id: string | null) => void;
+  onSelectProperty: (property: Property) => void;
+}
+
+export const PropertyCard: React.FC<PropertyCardProps> = ({
+  property,
+  currency,
+  isShortlisted,
+  isHighlighted,
+  onToggleShortlist,
+  onHoverChange,
+  onSelectProperty,
+}) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  const specs = formatSpecSummary(property);
+  const priceDisplay = formatPropertyPrice(property, currency);
+  const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
+
+  return (
+    <article
+      onMouseEnter={() => onHoverChange(property.id)}
+      onMouseLeave={() => onHoverChange(null)}
+      className={`group bg-white rounded-xl border transition-all duration-200 flex flex-col overflow-hidden ${
+        isHighlighted
+          ? 'border-[#0F4C3A] shadow-md -translate-y-0.5'
+          : 'border-[#E4E2DD] hover:border-[#C9C5BC] hover:-translate-y-0.5'
+      }`}
+    >
+      {/* 1. 4:3 Image Frame with Zero-Broken-Image Fallback */}
+      <div className="relative aspect-[4/3] w-full bg-[#F2F0EB] overflow-hidden">
+        {!imgFailed ? (
+          <img
+            src={property.imageUrl}
+            alt={`${property.title} in ${property.locationNode}`}
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F] p-4 text-center">
+            <Building2 className="w-8 h-8 mb-2 text-[#0F4C3A]" aria-hidden="true" />
+            <span className="text-xs font-medium">{property.locationNode}</span>
+          </div>
+        )}
+
+        {/* Single subtle status text marker */}
+        {property.statusLabel && (
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#141517]/80 text-white rounded">
+            <ShieldCheck className="w-3 h-3 text-[#7FD1B9]" aria-hidden="true" />
+            <span>{property.statusLabel}</span>
+          </span>
+        )}
+
+        {/* Shortlist Heart Button */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleShortlist(property.id);
+          }}
+          aria-pressed={isShortlisted}
+          aria-label={
+            isShortlisted
+              ? `Remove ${property.title} from saved shortlist`
+              : `Save ${property.title} to shortlist`
+          }
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#141517] transition-colors shadow-xs"
+        >
+          <Heart
+            className={`w-4 h-4 ${
+              isShortlisted ? 'fill-[#0F4C3A] text-[#0F4C3A]' : ''
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <span className="absolute bottom-2.5 right-3 px-2 py-0.5 text-[11px] font-mono tabular-nums bg-[#141517]/75 text-white rounded">
+          {property.refCode} · {property.photoCount} photos
+        </span>
+      </div>
+
+      {/* 2–5. Clean 5-Row Editorial Content */}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div className="space-y-1.5">
+          {/* Row 2: Unboxed Location & Landmark Kicker */}
+          <p className="text-xs text-[#54575F] truncate">
+            <span>{property.locationNode}</span>
+            <span aria-hidden="true"> · </span>
+            <span>{property.landmarkSummary}</span>
+          </p>
+
+          {/* Row 3: Property Title */}
+          <h3 className="text-[15px] font-semibold text-[#141517] leading-snug line-clamp-2">
+            <button
+              type="button"
+              onClick={() => onSelectProperty(property)}
+              className="text-left hover:text-[#0F4C3A] transition-colors focus-visible:outline-2 focus-visible:outline-[#0F4C3A] rounded"
+            >
+              {property.title}
+            </button>
+          </h3>
+
+          {/* Row 4: Price + Unit / Service Charge Note */}
+          <div className="pt-0.5">
+            <p className="text-base font-bold text-[#141517] tabular-nums">
+              {priceDisplay}
+            </p>
+            {property.serviceChargeNote && (
+              <p className="text-[11px] text-[#54575F] tabular-nums">
+                {property.serviceChargeNote}
+              </p>
+            )}
+          </div>
+
+          {/* Row 5: Unboxed Spec Summary */}
+          <div className="pt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#54575F] tabular-nums">
+            {specs.map((spec, idx) => (
+              <React.Fragment key={spec}>
+                {idx > 0 && <span aria-hidden="true">·</span>}
+                <span>{spec}</span>
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        {/* Dual Card Footer Actions */}
+        <div className="pt-3 border-t border-[#E4E2DD] flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => onSelectProperty(property)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141517] hover:text-[#0F4C3A] transition-colors whitespace-nowrap py-1"
+          >
+            <span>View Details</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Inquire about ${property.refCode} on WhatsApp`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#0F4C3A] hover:text-white rounded-md transition-colors whitespace-nowrap"
+          >
+            <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+};
