@@ -5,6 +5,8 @@ import {
   Building2,
   Calendar,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Expand,
   MessageCircle,
   Navigation,
@@ -93,8 +95,8 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
       >
         {/* Top Hero Image Frame */}
         <div
-          className={`relative bg-[#F2F0EB] shrink-0 transition-[height] duration-200 ${
-            activeTab === 'overview' ? 'h-48 sm:h-56' : 'h-32 sm:h-36'
+          className={`relative bg-[#F2F0EB] shrink-0 transition-[height] duration-200 group ${
+            activeTab === 'overview' ? 'h-60 sm:h-72' : 'h-32 sm:h-36'
           }`}
         >
           {!imgFailed ? (
@@ -104,7 +106,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               onClick={() => setIsLightboxOpen(true)}
-              className="w-full h-full object-cover cursor-pointer"
+              className="w-full h-full object-cover object-center cursor-pointer"
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F]">
@@ -112,6 +114,40 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               <span className="text-xs font-medium">{property.locationNode}</span>
             </div>
           )}
+
+          {galleryImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setImgFailed(false);
+                  setActiveImageIndex(
+                    (prev) => (prev - 1 + galleryImages.length) % galleryImages.length
+                  );
+                }}
+                aria-label="Previous modal photo"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 flex items-center justify-center transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setImgFailed(false);
+                  setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
+                }}
+                aria-label="Next modal photo"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 flex items-center justify-center transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </>
+          )}
+
           <div
             aria-hidden="true"
             className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#141517]/75 to-transparent pointer-events-none"

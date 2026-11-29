@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Building2,
   Calendar,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Expand,
   Heart,
   Images,
@@ -22,6 +24,7 @@ import {
   formatSpecSummary,
 } from '../utils/propertySearch';
 import { syncDocumentMeta } from '../utils/urlState';
+import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 import { PropertyDossierContent } from '../components/PropertyDossierContent';
 import { PropertyCard } from '../components/PropertyCard';
 import { FaqSection } from '../components/FaqSection';
@@ -50,9 +53,9 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 }) => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
-  const [imgFailed, setImgFailed] = useState(false);
+  const heroMediaRef = useRef<HTMLDivElement>(null);
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const [copiedLink, setCopiedLink] = useState(false);
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const property = useMemo(
@@ -60,14 +63,37 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     [properties, slug]
   );
 
+  const galleryImages = useMemo(
+    () =>
+      property
+        ? property.images.length > 0
+          ? property.images
+          : [{ url: property.imageUrl, caption: property.title }]
+        : [],
+    [property]
+  );
+
+  const {
+    activeIndex: activeImageIndex,
+    goNext,
+    goPrev,
+    selectIndex: setActiveImageIndex,
+    containerHandlers,
+  } = useViewportAutoSlider({
+    itemCount: galleryImages.length,
+    containerRef: heroMediaRef,
+    intervalMs: 4800,
+    resetKey: property?.id ?? slug,
+    externalPause: isLightboxOpen,
+  });
+
   const returnSearch = (location.state as LocationState | null)?.returnSearch;
   const backTarget =
     returnSearch && returnSearch.startsWith('/') ? returnSearch : '/';
 
   useEffect(() => {
-    setImgFailed(false);
+    setFailedUrls({});
     setCopiedLink(false);
-    setActiveImageIndex(0);
     setIsLightboxOpen(false);
 
     if (property) {
@@ -116,11 +142,8 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
   const priceDisplay = formatPropertyPrice(property, currency);
   const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
   const directionsUrl = buildGoogleMapsDirectionsUrl(property);
-  const galleryImages =
-    property.images.length > 0
-      ? property.images
-      : [{ url: property.imageUrl, caption: property.title }];
   const currentHero = galleryImages[activeImageIndex] ?? galleryImages[0];
+  const imgFailed = Boolean(failedUrls[currentHero.url]);
 
   const relatedProperties = properties
     .filter(
@@ -200,16 +223,25 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left 8 Columns: Media + Title + Modular Dossier Tabs */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Hero Image Frame + Multi-Photo Thumbnail Strip */}
+            {/* Taller Balanced Hero Image Frame + Inline Side Arrows + Thumbnail Strip */}
             <div className="space-y-2.5">
-              <div className="relative aspect-[16/9] max-h-[460px] w-full rounded-xl overflow-hidden bg-[#F2F0EB] border border-[#E4E2DD] group">
+              <div
+                ref={heroMediaRef}
+                {...containerHandlers}
+                className="relative aspect-[4/3] sm:aspect-[3/2] max-h-[540px] w-full rounded-xl overflow-hidden bg-[#F2F0EB] border border-[#E4E2DD] group"
+              >
                 {!imgFailed ? (
                   <img
                     src={currentHero.url}
                     alt={`${property.title} — ${currentHero.caption}`}
                     referrerPolicy="no-referrer"
-                    onError={() => setImgFailed(true)}
-                    className="w-full h-full object-cover cursor-pointer transition-transform duration-300 group-hover:scale-[1.01]"
+                    onError={() =>
+                      setFailedUrls((prev) => ({
+                        ...prev,
+                        [currentHero.url]: true,
+                      }))
+                    }
+                    className="w-full h-full object-cover object-center cursor-pointer transition-transform duration-300 group-hover:scale-[1.01]"
                     onClick={() => setIsLightboxOpen(true)}
                   />
                 ) : (
@@ -222,6 +254,35 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                       {property.locationNode}, {property.county}
                     </span>
                   </div>
+                )}
+
+                {galleryImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        goPrev(true);
+                      }}
+                      aria-label="Previous property photo"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        goNext(true);
+                      }}
+                      aria-label="Next property photo"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                  </>
                 )}
 
                 <div
@@ -256,8 +317,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         key={`${img.url}-${idx}`}
                         type="button"
                         onClick={() => {
-                          setImgFailed(false);
-                          setActiveImageIndex(idx);
+                          setActiveImageIndex(idx, true);
                         }}
                         aria-label={`Preview photo ${idx + 1}: ${img.caption}`}
                         aria-pressed={isSelected}

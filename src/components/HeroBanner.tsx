@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowUpRight,
   Building2,
   MapPin,
+  Minimize2,
   Pause,
   Play,
   ShieldCheck,
@@ -50,6 +51,7 @@ interface HeroSlide {
   label: string;
   sublabel: string;
   imageUrl: string;
+  videoUrl?: string;
   alt: string;
   propertyRef: string;
 }
@@ -92,14 +94,66 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  // Subtle Glass Overlay Filter reveal state (hover / focus / tap, Escape or outside click to collapse)
+  const dockRef = useRef<HTMLFormElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocusWithin, setIsFocusWithin] = useState(false);
+  const [isTappedOpen, setIsTappedOpen] = useState(false);
+  const [hoverSuppressed, setHoverSuppressed] = useState(false);
+
+  const isOverlayExpanded =
+    (isHovered && !hoverSuppressed) || isFocusWithin || isTappedOpen;
 
   useEffect(() => {
-    if (!isPlaying) return;
-    const timer = setInterval(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isPlaying || prefersReducedMotion) return;
+    const timer = window.setInterval(() => {
       setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 6500);
-    return () => clearInterval(timer);
-  }, [isPlaying]);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, prefersReducedMotion]);
+
+  const collapseOverlay = (e?: React.SyntheticEvent) => {
+    e?.stopPropagation();
+    setIsTappedOpen(false);
+    setIsFocusWithin(false);
+    setHoverSuppressed(true);
+    if (
+      typeof document !== 'undefined' &&
+      document.activeElement instanceof HTMLElement &&
+      dockRef.current?.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
+  };
+
+  // Collapse on outside pointer tap/click so users can inspect hero photography unobstructed
+  useEffect(() => {
+    if (!isTappedOpen && !isFocusWithin) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
+        setIsTappedOpen(false);
+        setIsFocusWithin(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown);
+    };
+  }, [isTappedOpen, isFocusWithin]);
 
   const activeSlide = HERO_SLIDES[activeSlideIndex];
   const featuredProperty =
@@ -148,26 +202,45 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     emitSearch(intent, selectedNode, specFilterValue, true);
   };
 
+  const glassSelectClass = isOverlayExpanded
+    ? 'bg-[#FAF9F6] border-[#E4E2DD] text-[#141517] focus:border-[#0F4C3A]'
+    : 'bg-white/12 border-white/25 text-white hover:bg-white/20 focus:bg-white focus:text-[#141517] [&_option]:text-[#141517] [&_option]:bg-white';
+
   return (
     <section
       aria-label="Savanna Estates Hero"
-      className="relative w-full bg-[#FAF9F6] pb-2 sm:pb-5"
+      className="relative w-full bg-[#141517] overflow-hidden"
     >
-      {/* Full-Width Animated Architectural Backdrop */}
-      <div className="relative w-full min-h-[144px] sm:min-h-[420px] lg:min-h-[500px] bg-[#141517] flex items-center overflow-hidden">
+      {/* Prominent Media-First Hero Canvas (Full Bleed Photo/Video Backdrop) */}
+      <div className="relative w-full min-h-[440px] sm:min-h-[540px] lg:min-h-[620px] xl:min-h-[650px] flex flex-col justify-between">
         <AnimatePresence mode="sync">
           <motion.div
             key={activeSlide.id}
-            initial={{ opacity: 0, scale: 1.04 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.04 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{
-              opacity: { duration: 1.1, ease: [0.16, 1, 0.3, 1] },
-              scale: { duration: 7.5, ease: 'linear' },
-            }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : {
+                    opacity: { duration: 1.0, ease: [0.16, 1, 0.3, 1] },
+                    scale: { duration: 7.5, ease: 'linear' },
+                  }
+            }
             className="absolute inset-0"
           >
-            {!failedImages[activeSlide.id] ? (
+            {activeSlide.videoUrl && !prefersReducedMotion ? (
+              <video
+                src={activeSlide.videoUrl}
+                poster={activeSlide.imageUrl}
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-label={activeSlide.alt}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : !failedImages[activeSlide.id] ? (
               <img
                 src={activeSlide.imageUrl}
                 alt={activeSlide.alt}
@@ -192,53 +265,53 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </motion.div>
         </AnimatePresence>
 
-        {/* Measured Multi-Stop Contrast Scrim */}
+        {/* Measured Contrast Scrims preserving rich center/right media clarity */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#141517]/60 via-[#141517]/45 to-[#141517]/90"
+          className="absolute inset-0 bg-gradient-to-b from-[#141517]/60 via-[#141517]/28 to-[#141517]/88 pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#141517]/80 via-[#141517]/40 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[#141517]/80 via-[#141517]/40 to-[#141517]/15 pointer-events-none"
         />
 
-        {/* Hero Editorial Content + Featured Asset Card */}
-        <div className="relative z-10 max-w-[1600px] mx-auto w-full px-4 lg:px-10 pt-3 sm:pt-10 pb-7 sm:pb-20 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
+        {/* Upper Editorial Focal Zone */}
+        <div className="relative z-10 max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-10 pt-8 sm:pt-14 lg:pt-16 pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-3xl space-y-1.5 sm:space-y-4"
+            transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-3xl space-y-2.5 sm:space-y-4"
           >
-            <p className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-medium tracking-wide text-[#E7E3D8]">
+            <p className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium tracking-wide text-[#E7E3D8]">
               <ShieldCheck
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7FD1B9] shrink-0"
+                className="w-4 h-4 text-[#7FD1B9] shrink-0"
                 aria-hidden="true"
               />
               <span>EARB Registered · Zero Viewing Fees</span>
             </p>
 
-            <h1 className="font-editorial text-[1.4rem] sm:text-5xl lg:text-[3.5rem] font-semibold text-white leading-[1.08] tracking-tight">
+            <h1 className="font-editorial text-[1.75rem] sm:text-5xl lg:text-[3.65rem] font-semibold text-white leading-[1.08] tracking-tight">
               Curated Homes, Offices &amp; Logistics Spaces Across Kenya.
             </h1>
 
-            <p className="hidden sm:block text-sm sm:text-base text-[#E7E3D8] max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-base text-[#E7E3D8] max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
               Explore Ardhisasa-verified residences in Karen and Runda, Grade-A
               offices in Westlands and Upper Hill, and 40ft container godowns
               along Mombasa Road and Tatu City.
             </p>
 
-            <div className="hidden sm:flex pt-1 flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#E7E3D8]">
+            <div className="pt-0.5 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-[#E7E3D8]">
               <span className="font-semibold text-white">4.9 ★ Google Reviews (142)</span>
               <span aria-hidden="true">·</span>
-              <span>Ardhisasa Title Checks</span>
-              <span aria-hidden="true">·</span>
-              <span>KES &amp; USD Transparency</span>
-              <span aria-hidden="true">·</span>
+              <span className="hidden sm:inline">Ardhisasa Title Checks</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <span className="hidden md:inline">KES &amp; USD Transparency</span>
+              <span aria-hidden="true" className="hidden md:inline">·</span>
               <button
                 type="button"
                 onClick={onExploreAll}
-                className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#7FD1B9] transition-colors"
+                className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#7FD1B9] transition-colors focus-visible:outline-2 focus-visible:outline-white rounded"
               >
                 <span>Browse Map &amp; Listings</span>
                 <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -251,7 +324,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onSelectFeaturedProperty(featuredProperty)}
-              className="w-80 text-left p-4 rounded-xl bg-[#141517]/75 backdrop-blur-md border border-white/15 hover:border-white/35 transition-colors group"
+              className="w-80 text-left p-4 rounded-xl bg-[#141517]/55 backdrop-blur-md border border-white/20 hover:bg-[#141517]/80 hover:border-white/40 transition-all group"
             >
               <div className="flex items-center justify-between text-[11px] text-[#E7E3D8] font-mono">
                 <span>Featured · {featuredProperty.refCode}</span>
@@ -269,7 +342,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </p>
             </button>
 
-            <div className="flex items-center gap-1.5 bg-[#141517]/75 backdrop-blur-md border border-white/15 rounded-lg p-1">
+            <div className="flex items-center gap-1.5 bg-[#141517]/55 backdrop-blur-md border border-white/20 rounded-lg p-1">
               {HERO_SLIDES.map((slide, idx) => {
                 const active = idx === activeSlideIndex;
                 return (
@@ -297,7 +370,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 aria-label={isPlaying ? 'Pause showcase motion' : 'Play showcase motion'}
                 className="p-1 text-[#E7E3D8] hover:text-white rounded"
               >
-                {isPlaying ? (
+                {isPlaying && !prefersReducedMotion ? (
                   <Pause className="w-3.5 h-3.5" aria-hidden="true" />
                 ) : (
                   <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -306,136 +379,198 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Unified Intent & Corridor Launcher Dock (synced two-way with search filters; single keyword search lives below in sticky WorkspaceToolbar) */}
-      <div className="relative z-20 max-w-[1200px] mx-auto px-3 sm:px-4 lg:px-6 -mt-4 sm:-mt-12">
-        <form
-          onSubmit={handleSubmit}
-          aria-label="Property category and corridor launcher"
-          className="bg-white/95 backdrop-blur-md border border-[#E4E2DD] rounded-xl shadow-lg p-2 sm:p-3.5 space-y-2 sm:space-y-3"
-        >
-          {/* Intent Tabs — wrap cleanly on 390px so all 6 options stay visible without clipping */}
-          <div
-            role="group"
-            aria-label="Quick search property vertical"
-            className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 pb-2 border-b border-[#E4E2DD]"
+        {/* Bottom Subtle Glass Filter Overlay (almost transparent at rest; reveals crisp clarity on hover / focus / tap) */}
+        <div className="relative z-20 max-w-[1200px] mx-auto w-full px-3 sm:px-6 pb-4 sm:pb-7 pt-2">
+          <form
+            ref={dockRef}
+            onSubmit={handleSubmit}
+            onMouseEnter={() => {
+              setIsHovered(true);
+            }}
+            onMouseLeave={() => {
+              setIsHovered(false);
+              setHoverSuppressed(false);
+            }}
+            onFocusCapture={() => {
+              setHoverSuppressed(false);
+              setIsFocusWithin(true);
+            }}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setIsFocusWithin(false);
+              }
+            }}
+            onClick={() => {
+              setHoverSuppressed(false);
+              setIsTappedOpen(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                collapseOverlay(e);
+              }
+            }}
+            data-glass-state={isOverlayExpanded ? 'expanded' : 'resting'}
+            aria-label="Property category and corridor launcher"
+            className={`rounded-xl border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] p-2.5 sm:p-3.5 space-y-2 sm:space-y-3 ${
+              isOverlayExpanded
+                ? 'bg-white/95 backdrop-blur-xl border-[#E4E2DD] text-[#141517] shadow-2xl'
+                : 'bg-[#141517]/28 backdrop-blur-md border-white/25 text-white shadow-md hover:border-white/40'
+            }`}
           >
-            {INTENT_TABS.map((tab) => {
-              const active = intent === tab.value;
-              return (
-                <button
-                  key={tab.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => emitSearch(tab.value, selectedNode, '', false)}
-                  className={`px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center ${
-                    active
-                      ? 'bg-[#0F4C3A] text-white'
-                      : 'text-[#54575F] hover:text-[#141517] bg-[#FAF9F6] sm:bg-transparent hover:bg-[#F2F0EB]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Corridor + Adaptive Spec + Live Result Jump CTA */}
-          <div className="grid grid-cols-2 md:grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch">
-            <div className="col-span-1 md:col-span-4 relative">
-              <label htmlFor="hero-quick-node" className="sr-only">
-                Select prime Kenyan corridor
-              </label>
-              <MapPin
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0F4C3A] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <select
-                id="hero-quick-node"
-                value={selectedNode}
-                onChange={(e) =>
-                  emitSearch(intent, e.target.value, specFilterValue, false)
-                }
-                className="w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+            {/* Intent Tabs + Collapse Handle */}
+            <div
+              className={`flex items-start sm:items-center justify-between gap-2 pb-2 border-b transition-colors duration-200 ${
+                isOverlayExpanded ? 'border-[#E4E2DD]' : 'border-white/20'
+              }`}
+            >
+              <div
+                role="group"
+                aria-label="Quick search property vertical"
+                className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 flex-1"
               >
-                <option value="">All Kenyan Nodes</option>
-                {KENYAN_NODES.map((node) => (
-                  <option key={node} value={node}>
-                    {node}
-                  </option>
-                ))}
-              </select>
-            </div>
+                {INTENT_TABS.map((tab) => {
+                  const active = intent === tab.value;
+                  return (
+                    <button
+                      key={tab.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => emitSearch(tab.value, selectedNode, '', false)}
+                      className={`px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center focus-visible:outline-2 focus-visible:outline-offset-1 ${
+                        active
+                          ? isOverlayExpanded
+                            ? 'bg-[#0F4C3A] text-white focus-visible:outline-[#0F4C3A]'
+                            : 'bg-white/28 text-white border border-white/40 focus-visible:outline-white'
+                          : isOverlayExpanded
+                          ? 'text-[#54575F] hover:text-[#141517] bg-[#FAF9F6] sm:bg-transparent hover:bg-[#F2F0EB] focus-visible:outline-[#0F4C3A]'
+                          : 'text-white/90 hover:text-white bg-white/8 sm:bg-transparent hover:bg-white/15 focus-visible:outline-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="col-span-1 md:col-span-4 relative">
-              <label htmlFor="hero-quick-spec" className="sr-only">
-                {isCommercial
-                  ? 'Minimum floor area'
-                  : isLand
-                  ? 'Minimum plot size'
-                  : 'Minimum bedrooms'}
-              </label>
-              <Sliders
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A6B3E] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              {isCommercial ? (
-                <select
-                  id="hero-quick-spec"
-                  value={specFilterValue}
-                  onChange={(e) =>
-                    emitSearch(intent, selectedNode, e.target.value, false)
-                  }
-                  className="w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+              {isOverlayExpanded && (
+                <button
+                  type="button"
+                  onClick={collapseOverlay}
+                  aria-label="Collapse filter overlay to view hero media"
+                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#54575F] hover:text-[#141517] hover:bg-[#F2F0EB] rounded-md transition-colors shrink-0"
                 >
-                  <option value="">Any Sq. Ft.</option>
-                  <option value="2000">2,000+ Sq. Ft.</option>
-                  <option value="4000">4,000+ Sq. Ft.</option>
-                  <option value="8000">8,000+ Sq. Ft.</option>
-                  <option value="12000">12,000+ Sq. Ft.</option>
-                </select>
-              ) : isLand ? (
-                <select
-                  id="hero-quick-spec"
-                  value={specFilterValue}
-                  onChange={(e) =>
-                    emitSearch(intent, selectedNode, e.target.value, false)
-                  }
-                  className="w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
-                >
-                  <option value="">Any Plot Size</option>
-                  <option value="0.25">1/4 Acre+</option>
-                  <option value="0.5">0.5 Acre+</option>
-                </select>
-              ) : (
-                <select
-                  id="hero-quick-spec"
-                  value={specFilterValue}
-                  onChange={(e) =>
-                    emitSearch(intent, selectedNode, e.target.value, false)
-                  }
-                  className="w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
-                >
-                  <option value="">Any Beds</option>
-                  <option value="2">2+ Bedrooms</option>
-                  <option value="3">3+ Bedrooms</option>
-                  <option value="4">4+ Bedrooms</option>
-                  <option value="5">5+ Bedrooms</option>
-                </select>
+                  <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Minimize</span>
+                </button>
               )}
             </div>
 
-            <div className="col-span-2 md:col-span-4">
-              <button
-                type="submit"
-                className="w-full h-9 sm:h-10 px-4 text-xs sm:text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C3A]"
-              >
-                Show {resultCount} {resultCount === 1 ? 'Property' : 'Properties'}
-              </button>
+            {/* Corridor + Adaptive Spec + Live Result Jump CTA */}
+            <div className="grid grid-cols-2 md:grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch">
+              <div className="col-span-1 md:col-span-4 relative">
+                <label htmlFor="hero-quick-node" className="sr-only">
+                  Select prime Kenyan corridor
+                </label>
+                <MapPin
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                    isOverlayExpanded ? 'text-[#0F4C3A]' : 'text-[#7FD1B9]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <select
+                  id="hero-quick-node"
+                  value={selectedNode}
+                  onChange={(e) =>
+                    emitSearch(intent, e.target.value, specFilterValue, false)
+                  }
+                  className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
+                >
+                  <option value="">All Kenyan Nodes</option>
+                  {KENYAN_NODES.map((node) => (
+                    <option key={node} value={node}>
+                      {node}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-span-1 md:col-span-4 relative">
+                <label htmlFor="hero-quick-spec" className="sr-only">
+                  {isCommercial
+                    ? 'Minimum floor area'
+                    : isLand
+                    ? 'Minimum plot size'
+                    : 'Minimum bedrooms'}
+                </label>
+                <Sliders
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                    isOverlayExpanded ? 'text-[#9A6B3E]' : 'text-[#E7E3D8]'
+                  }`}
+                  aria-hidden="true"
+                />
+                {isCommercial ? (
+                  <select
+                    id="hero-quick-spec"
+                    value={specFilterValue}
+                    onChange={(e) =>
+                      emitSearch(intent, selectedNode, e.target.value, false)
+                    }
+                    className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
+                  >
+                    <option value="">Any Sq. Ft.</option>
+                    <option value="2000">2,000+ Sq. Ft.</option>
+                    <option value="4000">4,000+ Sq. Ft.</option>
+                    <option value="8000">8,000+ Sq. Ft.</option>
+                    <option value="12000">12,000+ Sq. Ft.</option>
+                  </select>
+                ) : isLand ? (
+                  <select
+                    id="hero-quick-spec"
+                    value={specFilterValue}
+                    onChange={(e) =>
+                      emitSearch(intent, selectedNode, e.target.value, false)
+                    }
+                    className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
+                  >
+                    <option value="">Any Plot Size</option>
+                    <option value="0.25">1/4 Acre+</option>
+                    <option value="0.5">0.5 Acre+</option>
+                  </select>
+                ) : (
+                  <select
+                    id="hero-quick-spec"
+                    value={specFilterValue}
+                    onChange={(e) =>
+                      emitSearch(intent, selectedNode, e.target.value, false)
+                    }
+                    className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
+                  >
+                    <option value="">Any Beds</option>
+                    <option value="2">2+ Bedrooms</option>
+                    <option value="3">3+ Bedrooms</option>
+                    <option value="4">4+ Bedrooms</option>
+                    <option value="5">5+ Bedrooms</option>
+                  </select>
+                )}
+              </div>
+
+              <div className="col-span-2 md:col-span-4">
+                <button
+                  type="submit"
+                  className={`w-full h-9 sm:h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    isOverlayExpanded
+                      ? 'text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] focus-visible:outline-[#0F4C3A]'
+                      : 'text-white bg-[#0F4C3A]/80 hover:bg-[#0F4C3A] border border-white/25 focus-visible:outline-white'
+                  }`}
+                >
+                  Show {resultCount} {resultCount === 1 ? 'Property' : 'Properties'}
+                </button>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </section>
   );

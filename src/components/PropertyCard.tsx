@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   Building2,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   MessageCircle,
   ShieldCheck,
@@ -14,6 +16,7 @@ import {
   formatPropertyPrice,
   formatSpecSummary,
 } from '../utils/propertySearch';
+import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 
 interface PropertyCardProps {
   property: Property;
@@ -34,7 +37,28 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   onHoverChange,
 }) => {
   const location = useLocation();
-  const [imgFailed, setImgFailed] = useState(false);
+  const mediaRef = useRef<HTMLDivElement>(null);
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
+  const galleryImages =
+    property.images.length > 0
+      ? property.images
+      : [{ url: property.imageUrl, caption: property.title }];
+
+  const {
+    activeIndex,
+    isAutoPlaying,
+    goNext,
+    goPrev,
+    containerHandlers,
+  } = useViewportAutoSlider({
+    itemCount: galleryImages.length,
+    containerRef: mediaRef,
+    intervalMs: 4200,
+    resetKey: property.id,
+  });
+
+  const activeImage = galleryImages[activeIndex] ?? galleryImages[0];
+  const imgFailed = Boolean(failedUrls[activeImage.url]);
   const specs = formatSpecSummary(property);
   const priceDisplay = formatPropertyPrice(property, currency);
   const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
@@ -56,15 +80,22 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           : 'border-[#E4E2DD] hover:border-[#C9C5BC] hover:-translate-y-0.5'
       }`}
     >
-      {/* 1. 4:3 Image Frame with Zero-Broken-Image Fallback */}
-      <div className="relative aspect-[4/3] w-full bg-[#F2F0EB] overflow-hidden">
+      {/* 1. Taller Balanced Image Stage with Side Arrow Controls & Viewport-Gated Auto-Slider */}
+      <div
+        ref={mediaRef}
+        {...containerHandlers}
+        data-auto-playing={isAutoPlaying ? 'true' : 'false'}
+        className="relative aspect-[10/11] sm:aspect-square max-h-[300px] sm:max-h-[320px] xl:max-h-[340px] w-full bg-[#F2F0EB] overflow-hidden"
+      >
         {!imgFailed ? (
           <img
-            src={property.imageUrl}
-            alt={`${property.title} in ${property.locationNode}`}
+            src={activeImage.url}
+            alt={`${property.title} in ${property.locationNode} — ${activeImage.caption}`}
             referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            onError={() =>
+              setFailedUrls((prev) => ({ ...prev, [activeImage.url]: true }))
+            }
+            className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F] p-4 text-center">
@@ -88,6 +119,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         <button
           type="button"
           onClick={(e) => {
+            e.preventDefault();
             e.stopPropagation();
             onToggleShortlist(property.id);
           }}
@@ -97,7 +129,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               ? `Remove ${property.title} from saved shortlist`
               : `Save ${property.title} to shortlist`
           }
-          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#141517] transition-colors shadow-xs"
+          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#141517] transition-colors shadow-xs"
         >
           <Heart
             className={`w-4 h-4 ${
@@ -107,8 +139,38 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           />
         </button>
 
+        {/* Inline Side Carousel Controls */}
+        {galleryImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goPrev(true);
+              }}
+              aria-label={`Previous photo of ${property.title}`}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goNext(true);
+              }}
+              aria-label={`Next photo of ${property.title}`}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+            >
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </>
+        )}
+
         <span className="absolute bottom-2.5 right-3 px-2 py-0.5 text-[11px] font-mono tabular-nums bg-[#141517]/75 text-white rounded">
-          {property.refCode} · {property.images.length} photos
+          {property.refCode} · {activeIndex + 1}/{galleryImages.length} photos
         </span>
       </div>
 
