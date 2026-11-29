@@ -1,6 +1,23 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Factory,
+  Home,
+  Landmark,
+  MapPin,
+} from 'lucide-react';
 import { CurrencyCode, Property, PropertyCategory } from '../types/property';
-import { LocationsPage as LocationsView } from '../components/LocationsPage';
+import { LOCATION_HUBS } from '../data/locations';
+import {
+  computeNodeInventoryStats,
+  computeVerticalCounts,
+} from '../utils/propertySearch';
+import {
+  classifyLocationSector,
+  LocationSectorFilter,
+} from '../utils/navigation';
 import { FaqSection } from '../components/FaqSection';
 
 interface LocationsPageProps {
@@ -12,10 +29,257 @@ interface LocationsPageProps {
   onBackToProperties: () => void;
 }
 
-export const LocationsPage: React.FC<LocationsPageProps> = (props) => {
+const SECTOR_TABS: { value: LocationSectorFilter; label: string }[] = [
+  { value: 'all', label: 'All Kenyan Nodes (10)' },
+  { value: 'residential', label: 'Residential Suburbs' },
+  { value: 'commercial', label: 'Offices & Logistics' },
+  { value: 'land_coastal', label: 'Land & Coastal' },
+];
+
+export const LocationsPage: React.FC<LocationsPageProps> = ({
+  properties,
+  activeNodes,
+  currency,
+  onSelectLocationNode,
+  onSelectVertical,
+  onBackToProperties,
+}) => {
+  const [sectorFilter, setSectorFilter] =
+    useState<LocationSectorFilter>('all');
+  const counts = useMemo(() => computeVerticalCounts(properties), [properties]);
+
+  const filteredHubs = useMemo(() => {
+    if (sectorFilter === 'all') return LOCATION_HUBS;
+    return LOCATION_HUBS.filter(
+      (hub) => classifyLocationSector(hub) === sectorFilter
+    );
+  }, [sectorFilter]);
+
+  const verticalCards: {
+    category: Exclude<PropertyCategory, 'all'>;
+    label: string;
+    benchmarkKes: string;
+    benchmarkUsd: string;
+    note: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      category: 'house',
+      label: 'Houses & Villas',
+      benchmarkKes: 'From KES 54M',
+      benchmarkUsd: 'From $ 418K',
+      note: 'Karen, Runda & Diani',
+      icon: <Home className="w-4 h-4 text-[#0F4C3A]" aria-hidden="true" />,
+    },
+    {
+      category: 'apartment',
+      label: 'Apartments',
+      benchmarkKes: 'From KES 165K/mo',
+      benchmarkUsd: 'From $ 1,280/mo',
+      note: 'Kilimani & Westlands',
+      icon: <Building2 className="w-4 h-4 text-[#0F4C3A]" aria-hidden="true" />,
+    },
+    {
+      category: 'office',
+      label: 'Commercial Offices',
+      benchmarkKes: 'From KES 95/psf',
+      benchmarkUsd: 'From $ 0.74/psf',
+      note: 'Westlands & Upper Hill',
+      icon: <Building2 className="w-4 h-4 text-[#9A6B3E]" aria-hidden="true" />,
+    },
+    {
+      category: 'warehouse',
+      label: 'Warehouses & Godowns',
+      benchmarkKes: 'From KES 38/psf',
+      benchmarkUsd: 'From $ 0.29/psf',
+      note: 'Mombasa Rd, Tatu & Ind. Area',
+      icon: <Factory className="w-4 h-4 text-[#9A6B3E]" aria-hidden="true" />,
+    },
+    {
+      category: 'land',
+      label: 'Land & Plots',
+      benchmarkKes: 'From KES 9.5M',
+      benchmarkUsd: 'From $ 73.6K',
+      note: 'Tatu City & Ruiru',
+      icon: <Landmark className="w-4 h-4 text-[#0F4C3A]" aria-hidden="true" />,
+    },
+  ];
+
   return (
     <>
-      <LocationsView {...props} />
+      <main
+        id="locations-page"
+        aria-label="Kenyan Property Locations and Corridors"
+        className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-10 lg:py-14"
+      >
+        <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-10">
+          {/* Page Header */}
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#E4E2DD]">
+            <div className="space-y-2 max-w-3xl">
+              <button
+                type="button"
+                onClick={onBackToProperties}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F4C3A] hover:underline"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Back to Properties Search</span>
+              </button>
+              <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#141517] leading-tight">
+                Prime Kenyan Locations &amp; Corridors
+              </h1>
+              <p className="text-sm sm:text-base text-[#54575F] leading-relaxed">
+                Compare local rate benchmarks, zoning rules, and infrastructure
+                across Nairobi, Kiambu, and the Kenyan Coast—then jump straight
+                into verified listings for any hub.
+              </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filter Kenyan hubs by sector"
+              className="flex flex-wrap items-center gap-1 p-1 bg-[#F2F0EB] rounded-lg border border-[#E4E2DD]"
+            >
+              {SECTOR_TABS.map((tab) => {
+                const active = sectorFilter === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSectorFilter(tab.value)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-white text-[#141517] shadow-xs'
+                        : 'text-[#54575F] hover:text-[#141517]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* All Matching Kenyan Corridor Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {filteredHubs.map((hub) => {
+              const stats = computeNodeInventoryStats(properties, hub.name);
+              const isActiveFilter = activeNodes.includes(hub.name);
+              return (
+                <article
+                  key={hub.id}
+                  className={`p-6 bg-white rounded-xl border transition-colors flex flex-col justify-between gap-5 ${
+                    isActiveFilter
+                      ? 'border-[#0F4C3A] shadow-sm'
+                      : 'border-[#E4E2DD] hover:border-[#0F4C3A]'
+                  }`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F4C3A]">
+                        <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>
+                          {hub.name} · {hub.county} County
+                        </span>
+                      </span>
+                      <span className="font-mono tabular-nums text-[#141517] font-medium">
+                        {hub.benchmarkRate}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h2 className="font-editorial text-2xl font-semibold text-[#141517]">
+                        {hub.name}
+                      </h2>
+                      <p className="text-xs font-medium text-[#9A6B3E] mt-0.5">
+                        {hub.nodeType}
+                      </p>
+                    </div>
+
+                    <p className="text-sm text-[#54575F] leading-relaxed">
+                      {hub.editorialOverview}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#141517] pt-1">
+                      {hub.highlights.map((item, idx) => (
+                        <React.Fragment key={item}>
+                          {idx > 0 && (
+                            <span aria-hidden="true" className="text-[#54575F]">
+                              ·
+                            </span>
+                          )}
+                          <span>{item}</span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#E4E2DD] flex items-center justify-between gap-3">
+                    <span className="text-xs text-[#54575F] tabular-nums">
+                      {stats.count} active{' '}
+                      {stats.count === 1 ? 'listing' : 'listings'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectLocationNode(hub.name)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap"
+                    >
+                      <span>Browse {hub.name} Listings</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Portfolio Verticals Summary Row */}
+          <section
+            aria-label="Browse Kenya Portfolio Verticals"
+            className="pt-4 space-y-4"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <h2 className="font-editorial text-2xl font-semibold text-[#141517]">
+                Explore by Property Category
+              </h2>
+              <p className="text-xs text-[#54575F] tabular-nums">
+                {properties.length} live verified assets across Nairobi, Kiambu
+                &amp; Kwale
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {verticalCards.map((v) => {
+                const count = counts[v.category];
+                return (
+                  <button
+                    key={v.category}
+                    type="button"
+                    onClick={() => onSelectVertical(v.category)}
+                    className="text-left p-4 rounded-xl border border-[#E4E2DD] bg-white text-[#141517] hover:border-[#0F4C3A] transition-colors flex flex-col justify-between gap-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="p-2 rounded-lg bg-[#F2F0EB]">{v.icon}</span>
+                      <span className="text-xs font-mono tabular-nums text-[#54575F]">
+                        {count} {count === 1 ? 'listing' : 'listings'}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold leading-snug">
+                        {v.label}
+                      </p>
+                      <p className="text-xs mt-1 tabular-nums text-[#54575F]">
+                        {currency === 'KES' ? v.benchmarkKes : v.benchmarkUsd} ·{' '}
+                        {v.note}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      </main>
       <FaqSection pageContext="locations" />
     </>
   );

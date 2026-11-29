@@ -35,11 +35,11 @@ interface PropertiesPageProps {
   onSelectProperty: (property: Property) => void;
   onHeroQuickSearch: (params: {
     intent: HeroQuickIntent;
-    query: string;
     locationNode: string;
     minBedrooms?: number | null;
     minSqft?: number | null;
     minAcres?: number | null;
+    scrollToResults?: boolean;
   }) => void;
   onExploreAll: () => void;
   searchAsMapMoves: boolean;
@@ -79,8 +79,9 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   return (
     <>
       <HeroBanner
+        filters={filters}
+        resultCount={properties.length}
         currency={currency}
-        onCurrencyChange={onCurrencyChange}
         onQuickSearch={onHeroQuickSearch}
         onExploreAll={onExploreAll}
         onSelectFeaturedProperty={onSelectProperty}

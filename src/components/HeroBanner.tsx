@@ -7,32 +7,30 @@ import {
   MapPin,
   Pause,
   Play,
-  Search,
   ShieldCheck,
   Sliders,
 } from 'lucide-react';
-import { CurrencyCode, Property } from '../types/property';
+import { CurrencyCode, Property, SearchFilters } from '../types/property';
 import { KENYAN_NODES, PROPERTIES } from '../data/properties';
-import { formatPropertyPrice } from '../utils/propertySearch';
+import {
+  deriveHeroIntentFromFilters,
+  formatPropertyPrice,
+  HeroQuickIntent,
+} from '../utils/propertySearch';
 
-export type HeroQuickIntent =
-  | 'all'
-  | 'sale'
-  | 'rent'
-  | 'office'
-  | 'warehouse'
-  | 'land';
+export type { HeroQuickIntent };
 
 interface HeroBannerProps {
+  filters: SearchFilters;
+  resultCount: number;
   currency: CurrencyCode;
-  onCurrencyChange: (currency: CurrencyCode) => void;
   onQuickSearch: (params: {
     intent: HeroQuickIntent;
-    query: string;
     locationNode: string;
     minBedrooms?: number | null;
     minSqft?: number | null;
     minAcres?: number | null;
+    scrollToResults?: boolean;
   }) => void;
   onExploreAll: () => void;
   onSelectFeaturedProperty: (property: Property) => void;
@@ -84,16 +82,13 @@ const HERO_SLIDES: HeroSlide[] = [
 ];
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
+  filters,
+  resultCount,
   currency,
-  onCurrencyChange,
   onQuickSearch,
   onExploreAll,
   onSelectFeaturedProperty,
 }) => {
-  const [intent, setIntent] = useState<HeroQuickIntent>('all');
-  const [query, setQuery] = useState('');
-  const [locationNode, setLocationNode] = useState('');
-  const [specFilterValue, setSpecFilterValue] = useState('');
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -110,37 +105,56 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const featuredProperty =
     PROPERTIES.find((p) => p.refCode === activeSlide.propertyRef) ?? PROPERTIES[0];
 
-  const handleIntentChange = (nextIntent: HeroQuickIntent) => {
-    setIntent(nextIntent);
-    setSpecFilterValue('');
+  const intent = deriveHeroIntentFromFilters(filters);
+  const selectedNode =
+    filters.locationNodes.length === 1 ? filters.locationNodes[0] : '';
+  const isCommercial = intent === 'office' || intent === 'warehouse';
+  const isLand = intent === 'land';
+
+  const specFilterValue = isCommercial
+    ? filters.minSqft !== null
+      ? String(filters.minSqft)
+      : ''
+    : isLand
+    ? filters.minAcres !== null
+      ? String(filters.minAcres)
+      : ''
+    : filters.minBedrooms !== null
+    ? String(filters.minBedrooms)
+    : '';
+
+  const emitSearch = (
+    nextIntent: HeroQuickIntent,
+    nextNode: string,
+    nextSpec: string,
+    scrollToResults = false
+  ) => {
+    const numericSpec = nextSpec ? Number(nextSpec) : null;
+    const commercial = nextIntent === 'office' || nextIntent === 'warehouse';
+    const land = nextIntent === 'land';
+
+    onQuickSearch({
+      intent: nextIntent,
+      locationNode: nextNode,
+      minBedrooms: !commercial && !land ? numericSpec : null,
+      minSqft: commercial ? numericSpec : null,
+      minAcres: land ? numericSpec : null,
+      scrollToResults,
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numericSpec = specFilterValue ? Number(specFilterValue) : null;
-    const isCommercialIntent = intent === 'office' || intent === 'warehouse';
-    const isLandIntent = intent === 'land';
-
-    onQuickSearch({
-      intent,
-      query,
-      locationNode,
-      minBedrooms: !isCommercialIntent && !isLandIntent ? numericSpec : null,
-      minSqft: isCommercialIntent ? numericSpec : null,
-      minAcres: isLandIntent ? numericSpec : null,
-    });
+    emitSearch(intent, selectedNode, specFilterValue, true);
   };
-
-  const isCommercial = intent === 'office' || intent === 'warehouse';
-  const isLand = intent === 'land';
 
   return (
     <section
       aria-label="Savanna Estates Hero"
-      className="relative w-full bg-[#FAF9F6] pb-2 sm:pb-6"
+      className="relative w-full bg-[#FAF9F6] pb-2 sm:pb-5"
     >
       {/* Full-Width Animated Architectural Backdrop */}
-      <div className="relative w-full min-h-[168px] sm:min-h-[450px] lg:min-h-[530px] bg-[#141517] flex items-center overflow-hidden">
+      <div className="relative w-full min-h-[144px] sm:min-h-[420px] lg:min-h-[500px] bg-[#141517] flex items-center overflow-hidden">
         <AnimatePresence mode="sync">
           <motion.div
             key={activeSlide.id}
@@ -189,7 +203,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         />
 
         {/* Hero Editorial Content + Featured Asset Card */}
-        <div className="relative z-10 max-w-[1600px] mx-auto w-full px-4 lg:px-10 pt-3.5 sm:pt-10 pb-8 sm:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
+        <div className="relative z-10 max-w-[1600px] mx-auto w-full px-4 lg:px-10 pt-3 sm:pt-10 pb-7 sm:pb-20 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -201,12 +215,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7FD1B9] shrink-0"
                 aria-hidden="true"
               />
-              <span>
-                EARB Registered · Zero Viewing Fees
-              </span>
+              <span>EARB Registered · Zero Viewing Fees</span>
             </p>
 
-            <h1 className="font-editorial text-[1.5rem] sm:text-5xl lg:text-[3.75rem] font-semibold text-white leading-[1.08] tracking-tight">
+            <h1 className="font-editorial text-[1.4rem] sm:text-5xl lg:text-[3.5rem] font-semibold text-white leading-[1.08] tracking-tight">
               Curated Homes, Offices &amp; Logistics Spaces Across Kenya.
             </h1>
 
@@ -296,93 +308,42 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
       </div>
 
-      {/* Category-Adaptive Quick-Search Dock Overlaying Bottom of Hero */}
-      <div className="relative z-20 max-w-[1200px] mx-auto px-4 lg:px-6 -mt-5 sm:-mt-16">
+      {/* Unified Intent & Corridor Launcher Dock (synced two-way with search filters; single keyword search lives below in sticky WorkspaceToolbar) */}
+      <div className="relative z-20 max-w-[1200px] mx-auto px-3 sm:px-4 lg:px-6 -mt-4 sm:-mt-12">
         <form
           onSubmit={handleSubmit}
-          aria-label="Quick property search"
-          className="bg-white/95 backdrop-blur-md border border-[#E4E2DD] rounded-xl shadow-xl p-2 sm:p-4"
+          aria-label="Property category and corridor launcher"
+          className="bg-white/95 backdrop-blur-md border border-[#E4E2DD] rounded-xl shadow-lg p-2 sm:p-3.5 space-y-2 sm:space-y-3"
         >
-          {/* Top Row: Intent/Vertical Tabs + Currency Toggle */}
-          <div className="flex items-center justify-between gap-1.5 pb-1.5 sm:pb-3 mb-1.5 sm:mb-3 border-b border-[#E4E2DD]">
-            <div
-              role="group"
-              aria-label="Quick search property vertical"
-              className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0"
-            >
-              {INTENT_TABS.map((tab) => {
-                const active = intent === tab.value;
-                return (
-                  <button
-                    key={tab.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleIntentChange(tab.value)}
-                    className={`px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-[#0F4C3A] text-white'
-                        : 'text-[#54575F] hover:text-[#141517] hover:bg-[#F2F0EB]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              role="group"
-              aria-label="Quick search currency"
-              className="inline-flex items-center p-0.5 bg-[#F2F0EB] rounded-lg border border-[#E4E2DD] shrink-0"
-            >
-              <button
-                type="button"
-                aria-pressed={currency === 'KES'}
-                onClick={() => onCurrencyChange('KES')}
-                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold rounded-md transition-colors ${
-                  currency === 'KES'
-                    ? 'bg-white text-[#141517] shadow-xs'
-                    : 'text-[#54575F] hover:text-[#141517]'
-                }`}
-              >
-                KES
-              </button>
-              <button
-                type="button"
-                aria-pressed={currency === 'USD'}
-                onClick={() => onCurrencyChange('USD')}
-                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold rounded-md transition-colors ${
-                  currency === 'USD'
-                    ? 'bg-white text-[#141517] shadow-xs'
-                    : 'text-[#54575F] hover:text-[#141517]'
-                }`}
-              >
-                USD
-              </button>
-            </div>
+          {/* Intent Tabs — wrap cleanly on 390px so all 6 options stay visible without clipping */}
+          <div
+            role="group"
+            aria-label="Quick search property vertical"
+            className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 pb-2 border-b border-[#E4E2DD]"
+          >
+            {INTENT_TABS.map((tab) => {
+              const active = intent === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => emitSearch(tab.value, selectedNode, '', false)}
+                  className={`px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center ${
+                    active
+                      ? 'bg-[#0F4C3A] text-white'
+                      : 'text-[#54575F] hover:text-[#141517] bg-[#FAF9F6] sm:bg-transparent hover:bg-[#F2F0EB]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Bottom Row: Compact 2-col mobile / 12-col desktop inputs */}
+          {/* Corridor + Adaptive Spec + Live Result Jump CTA */}
           <div className="grid grid-cols-2 md:grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch">
-            <div className="col-span-2 md:col-span-4 relative">
-              <label htmlFor="hero-quick-location" className="sr-only">
-                Search neighborhood, landmark, or Ref code
-              </label>
-              <Search
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                id="hero-quick-location"
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Landmark, road, or Ref (JKIA, Sarit)..."
-                className="w-full h-9 sm:h-11 pl-8 sm:pl-9 pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#0F4C3A]"
-              />
-            </div>
-
-            <div className="col-span-1 md:col-span-3 relative">
+            <div className="col-span-1 md:col-span-4 relative">
               <label htmlFor="hero-quick-node" className="sr-only">
                 Select prime Kenyan corridor
               </label>
@@ -392,11 +353,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               />
               <select
                 id="hero-quick-node"
-                value={locationNode}
-                onChange={(e) => setLocationNode(e.target.value)}
-                className="w-full h-9 sm:h-11 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                value={selectedNode}
+                onChange={(e) =>
+                  emitSearch(intent, e.target.value, specFilterValue, false)
+                }
+                className="w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
               >
-                <option value="">All Nodes</option>
+                <option value="">All Kenyan Nodes</option>
                 {KENYAN_NODES.map((node) => (
                   <option key={node} value={node}>
                     {node}
@@ -405,8 +368,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </select>
             </div>
 
-            {/* Category-Adaptive 3rd Field */}
-            <div className="col-span-1 md:col-span-3 relative">
+            <div className="col-span-1 md:col-span-4 relative">
               <label htmlFor="hero-quick-spec" className="sr-only">
                 {isCommercial
                   ? 'Minimum floor area'
@@ -422,8 +384,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <select
                   id="hero-quick-spec"
                   value={specFilterValue}
-                  onChange={(e) => setSpecFilterValue(e.target.value)}
-                  className="w-full h-9 sm:h-11 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                  onChange={(e) =>
+                    emitSearch(intent, selectedNode, e.target.value, false)
+                  }
+                  className="w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
                 >
                   <option value="">Any Sq. Ft.</option>
                   <option value="2000">2,000+ Sq. Ft.</option>
@@ -435,8 +399,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <select
                   id="hero-quick-spec"
                   value={specFilterValue}
-                  onChange={(e) => setSpecFilterValue(e.target.value)}
-                  className="w-full h-9 sm:h-11 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                  onChange={(e) =>
+                    emitSearch(intent, selectedNode, e.target.value, false)
+                  }
+                  className="w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
                 >
                   <option value="">Any Plot Size</option>
                   <option value="0.25">1/4 Acre+</option>
@@ -446,8 +412,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <select
                   id="hero-quick-spec"
                   value={specFilterValue}
-                  onChange={(e) => setSpecFilterValue(e.target.value)}
-                  className="w-full h-9 sm:h-11 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                  onChange={(e) =>
+                    emitSearch(intent, selectedNode, e.target.value, false)
+                  }
+                  className="w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
                 >
                   <option value="">Any Beds</option>
                   <option value="2">2+ Bedrooms</option>
@@ -458,12 +426,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               )}
             </div>
 
-            <div className="col-span-2 md:col-span-2">
+            <div className="col-span-2 md:col-span-4">
               <button
                 type="submit"
-                className="w-full h-9 sm:h-11 px-4 text-xs sm:text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C3A]"
+                className="w-full h-9 sm:h-10 px-4 text-xs sm:text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C3A]"
               >
-                Search
+                Show {resultCount} {resultCount === 1 ? 'Property' : 'Properties'}
               </button>
             </div>
           </div>

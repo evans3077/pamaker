@@ -1,0 +1,438 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  MessageCircle,
+  PhoneCall,
+  ShieldCheck,
+} from 'lucide-react';
+import { AGENCY_PROFILE } from '../data/agencyContent';
+import {
+  AppPage,
+  Property,
+  PropertyCategory,
+  SearchFilters,
+} from '../types/property';
+import { sanitizeWhatsappNumber } from '../utils/propertySearch';
+import {
+  generateInquiryRef,
+  validateCallbackForm,
+} from '../utils/validation';
+
+export type ConversionPageContext = AppPage | 'property_detail';
+
+interface ContextualConversionBandProps {
+  pageContext: ConversionPageContext;
+  activeProperty?: Property | null;
+  filters?: SearchFilters;
+}
+
+interface ContextPreset {
+  eyebrow: string;
+  heading: string;
+  description: string;
+  ctaLabel: string;
+  messagePlaceholder: string;
+  trustPoints: string[];
+  options: string[];
+  defaultOption: string;
+}
+
+function getCategoryDefaultOption(category?: PropertyCategory): string {
+  switch (category) {
+    case 'office':
+      return 'Commercial Office Lease';
+    case 'warehouse':
+      return 'Warehouse / Industrial Godown';
+    case 'land':
+      return 'Serviced Land / Plot';
+    default:
+      return 'Residential Purchase / Sale';
+  }
+}
+
+function getContextPreset(
+  pageContext: ConversionPageContext,
+  activeProperty?: Property | null,
+  filters?: SearchFilters
+): ContextPreset {
+  if (pageContext === 'property_detail' && activeProperty) {
+    return {
+      eyebrow: `Direct Listing Desk · ${activeProperty.refCode}`,
+      heading: `Request Title Verification or Callback for ${activeProperty.locationNode}`,
+      description: `Connect directly with ${activeProperty.agentName} (${activeProperty.agentEarbNo}) regarding "${activeProperty.title}". Receive the Ardhisasa summary, floor measurements, or schedule an accompanied tour.`,
+      ctaLabel: 'Request Property Callback',
+      messagePlaceholder: `Preferred viewing time or questions for ${activeProperty.refCode}...`,
+      trustPoints: [
+        `${activeProperty.agentName} · ${activeProperty.agentEarbNo}`,
+        activeProperty.locationPrecision === 'approximate_radius'
+          ? 'Gate pin unlocked on confirmation'
+          : 'Exact Google Maps coordinates ready',
+        'Zero viewing or inspection fees',
+      ],
+      options: [
+        `Schedule Inspection (${activeProperty.refCode})`,
+        `Request Ardhisasa Title Search (${activeProperty.refCode})`,
+        `Negotiate Lease / Sale Terms (${activeProperty.refCode})`,
+        `Live Video Walkthrough (${activeProperty.refCode})`,
+      ],
+      defaultOption: `Schedule Inspection (${activeProperty.refCode})`,
+    };
+  }
+
+  switch (pageContext) {
+    case 'locations':
+      return {
+        eyebrow: 'Kenyan Corridor & Zoning Advisory',
+        heading: 'Compare Karen, Westlands, Tatu City or Mombasa Road Benchmarks',
+        description:
+          'Tell us your preferred county, commute radius, or container logistics requirement. We compile a verified corridor shortlist with exact travel-time benchmarks.',
+        ctaLabel: 'Request Corridor Shortlist',
+        messagePlaceholder:
+          'Target estates (e.g. Karen vs. Runda, or Tatu City vs. Mombasa Rd)...',
+        trustPoints: [
+          '10 vetted Kenyan hubs covered',
+          'Zoning & county rates verified',
+          '15-min EAT advisor response',
+        ],
+        options: [
+          'Nairobi Residential (Karen / Runda / Kilimani)',
+          'Commercial Grade-A (Westlands / Upper Hill)',
+          'Industrial & SEZ (Mombasa Rd / Tatu City)',
+          'Coastal Villas & Land (Diani / Nyali)',
+        ],
+        defaultOption: 'Nairobi Residential (Karen / Runda / Kilimani)',
+      };
+
+    case 'services':
+      return {
+        eyebrow: 'EARB Cap 533 Mandate & Advisory Desk',
+        heading: 'Instruct an Advisor or Request a Sale / Lease Proposal',
+        description:
+          'Whether disposing of an estate asset, placing a corporate tenant, or appointing diaspora property management, receive a clear written mandate plan.',
+        ctaLabel: 'Request Advisory Proposal',
+        messagePlaceholder:
+          'Property location, title status, or corporate relocation mandate...',
+        trustPoints: [
+          'EARB Cap 533 regulated brokerage',
+          'Ardhisasa pre-listing screening',
+          'Dedicated UK/US/UAE diaspora desk',
+        ],
+        options: [
+          'List Property for Sale or Lease',
+          'Corporate Office / Warehouse Tenant Rep',
+          'Diaspora End-to-End Asset Management',
+          'Ardhisasa Title & Valuation Due Diligence',
+        ],
+        defaultOption: 'List Property for Sale or Lease',
+      };
+
+    case 'reviews':
+      return {
+        eyebrow: '4.9★ Verified Client Advisory',
+        heading: 'Work With an EARB Advisor Recommended by 140+ Kenyan Clients',
+        description:
+          'Experience transparent KES/USD pricing, vetted Ardhisasa titles, and zero upfront viewing fees across residential, commercial, and diaspora deals.',
+        ctaLabel: 'Connect with an Advisor',
+        messagePlaceholder:
+          'How can our residential, commercial, or diaspora team help you?',
+        trustPoints: [
+          '4.9 / 5.0 verified client rating',
+          'Zero viewing or facilitation fees',
+          'Physical & live-video viewings',
+        ],
+        options: [
+          'Book a Zero-Fee Viewing',
+          'Speak with Diaspora Client Desk',
+          'Commercial Corporate Inspection',
+          'Owner Listing Consultation',
+        ],
+        defaultOption: 'Book a Zero-Fee Viewing',
+      };
+
+    case 'guides':
+      return {
+        eyebrow: '2026 Kenya Rate & Closing Cost Desk',
+        heading: 'Request a Custom Stamp Duty, 16% VAT or Lease Cost Sheet',
+        description:
+          'Turn our 2026 market tables into a tailored acquisition or lease budget—including urban/rural stamp duty, service charge schedules, and closing timelines.',
+        ctaLabel: 'Request Custom Cost Schedule',
+        messagePlaceholder:
+          'Asset type, target price/sqft rate, or financing question...',
+        trustPoints: [
+          '4% urban vs 2% rural stamp duty',
+          'Commercial rent + SC + 16% VAT',
+          'Ardhisasa completion checklist',
+        ],
+        options: [
+          'Custom Commercial Rent + SC + VAT Sheet',
+          'Residential Mortgage & Stamp Duty Model',
+          'Ardhisasa Title & LCB Consent Guide',
+          'Diaspora Power-of-Attorney Closing',
+        ],
+        defaultOption: 'Custom Commercial Rent + SC + VAT Sheet',
+      };
+
+    case 'properties':
+    default: {
+      const nodeContext =
+        filters?.locationNodes && filters.locationNodes.length > 0
+          ? ` in ${filters.locationNodes.join(', ')}`
+          : '';
+      return {
+        eyebrow: 'Bespoke Kenyan Property Match',
+        heading: `Need Curated Options${nodeContext || ' Beyond the Live Grid'}?`,
+        description:
+          'Share your target estate, bedroom or sq. ft. spec, and KES/USD budget. An EARB advisor sends vetted listings—including quiet off-market stock—within 15 minutes.',
+        ctaLabel: 'Request Matched Options',
+        messagePlaceholder:
+          'Preferred estate, sq. ft. / bedrooms, 3-phase power, or move-in date...',
+        trustPoints: [
+          'Off-market Kenyan inventory',
+          'KES & USD benchmark quotes',
+          'Zero viewing fees · Cap 533',
+        ],
+        options: [
+          'Residential Purchase / Sale',
+          'Commercial Office Lease',
+          'Warehouse / Industrial Godown',
+          'Serviced Land / Plot',
+          'Diaspora Property Management',
+        ],
+        defaultOption: getCategoryDefaultOption(filters?.category),
+      };
+    }
+  }
+}
+
+export const ContextualConversionBand: React.FC<ContextualConversionBandProps> = ({
+  pageContext,
+  activeProperty = null,
+  filters,
+}) => {
+  const preset = useMemo(
+    () => getContextPreset(pageContext, activeProperty, filters),
+    [pageContext, activeProperty, filters]
+  );
+
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [interest, setInterest] = useState(preset.defaultOption);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [confirmedPhone, setConfirmedPhone] = useState<string>('');
+
+  useEffect(() => {
+    setInterest(preset.defaultOption);
+    setSubmittedRef(null);
+    setError(null);
+  }, [pageContext, activeProperty?.id, preset.defaultOption]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validation = validateCallbackForm({ name, phone });
+    if (!validation.valid) {
+      setError(
+        validation.error ?? 'Please provide your name and valid phone number.'
+      );
+      return;
+    }
+    setError(null);
+    setConfirmedPhone(validation.normalizedPhone ?? phone.trim());
+    setSubmittedRef(generateInquiryRef('CB'));
+  };
+
+  const resetForm = () => {
+    setName('');
+    setPhone('');
+    setMessage('');
+    setSubmittedRef(null);
+    setError(null);
+  };
+
+  const targetWhatsapp = sanitizeWhatsappNumber(
+    activeProperty?.agentWhatsapp ?? AGENCY_PROFILE.localWhatsapp
+  );
+
+  const callbackWhatsappHref = submittedRef
+    ? `https://wa.me/${targetWhatsapp}?text=${encodeURIComponent(
+        `Hello Savanna Estates, I submitted callback request ${submittedRef} from the ${pageContext.replace(
+          '_',
+          ' '
+        )} page regarding "${interest}". Name: ${name.trim()} (${confirmedPhone}).${
+          message.trim() ? ` Notes: ${message.trim()}` : ''
+        }`
+      )}`
+    : '#';
+
+  return (
+    <section
+      id="conversion-band"
+      aria-label="Advisor callback and inquiry form"
+      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-12 lg:py-14"
+    >
+      <div className="max-w-[1200px] mx-auto px-4 lg:px-6">
+        <div className="bg-white border border-[#E4E2DD] rounded-2xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Context Column */}
+          <div className="lg:col-span-6 space-y-4">
+            <p className="text-xs font-semibold text-[#0F4C3A] inline-flex items-center gap-1.5">
+              <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{preset.eyebrow}</span>
+            </p>
+            <h2 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#141517] leading-tight">
+              {preset.heading}
+            </h2>
+            <p className="text-sm text-[#54575F] leading-relaxed">
+              {preset.description}
+            </p>
+
+            <ul className="pt-2 space-y-2 text-xs text-[#141517]">
+              {preset.trustPoints.map((pt) => (
+                <li key={pt} className="flex items-center gap-2">
+                  <ShieldCheck
+                    className="w-4 h-4 text-[#0F4C3A] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Right Form Column */}
+          <div className="lg:col-span-6">
+            <div className="p-5 sm:p-6 bg-[#FAF9F6] border border-[#E4E2DD] rounded-xl">
+              {submittedRef ? (
+                <div className="py-4 text-center space-y-3">
+                  <CheckCircle2
+                    className="w-9 h-9 text-[#0F4C3A] mx-auto"
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#0F4C3A]">
+                      Callback Ref: {submittedRef}
+                    </p>
+                    <p className="text-base font-semibold text-[#141517]">
+                      Advisory Callback Confirmed
+                    </p>
+                    <p className="text-xs text-[#54575F]">
+                      Thank you, {name}. Our advisor for{' '}
+                      <strong className="text-[#141517]">{interest}</strong> will
+                      reach out on {confirmedPhone} shortly.
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
+                    <a
+                      href={callbackWhatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Chat Now on WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="px-4 py-2 text-xs font-medium text-[#141517] bg-white border border-[#E4E2DD] rounded-lg hover:bg-[#F2F0EB]"
+                    >
+                      Send Another Inquiry
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form noValidate onSubmit={handleSubmit} className="space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor="conv-name"
+                        className="block text-[11px] font-medium text-[#54575F] mb-1"
+                      >
+                        Full Name
+                      </label>
+                      <input
+                        id="conv-name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="e.g. Grace Mwangi"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#8E929B] focus:outline-none focus:border-[#0F4C3A]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="conv-phone"
+                        className="block text-[11px] font-medium text-[#54575F] mb-1"
+                      >
+                        Phone or WhatsApp Number
+                      </label>
+                      <input
+                        id="conv-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+254 7... / WhatsApp"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#8E929B] focus:outline-none focus:border-[#0F4C3A]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="conv-interest"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Inquiry Focus
+                    </label>
+                    <select
+                      id="conv-interest"
+                      value={interest}
+                      onChange={(e) => setInterest(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                    >
+                      {preset.options.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="conv-message"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Brief Requirement or Notes (Optional)
+                    </label>
+                    <textarea
+                      id="conv-message"
+                      rows={2}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder={preset.messagePlaceholder}
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#8E929B] focus:outline-none focus:border-[#0F4C3A]"
+                    />
+                  </div>
+
+                  {error && (
+                    <p role="alert" className="text-xs text-[#B91C1C]">
+                      {error}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+                  >
+                    {preset.ctaLabel}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

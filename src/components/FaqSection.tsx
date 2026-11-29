@@ -88,6 +88,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${faq.id}`}
                   onClick={() => setOpenId(isOpen ? '' : faq.id)}
                   className="w-full flex items-center justify-between gap-4 text-left py-1 group"
                 >
@@ -102,7 +103,10 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
                   />
                 </button>
                 {isOpen && (
-                  <p className="mt-2.5 text-sm text-[#54575F] leading-relaxed max-w-3xl">
+                  <p
+                    id={`faq-panel-${faq.id}`}
+                    className="mt-2.5 text-sm text-[#54575F] leading-relaxed max-w-3xl"
+                  >
                     {faq.answer}
                   </p>
                 )}

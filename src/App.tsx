@@ -1,6 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { MotionConfig } from 'motion/react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
+import { motion, MotionConfig } from 'motion/react';
 import { PROPERTIES } from './data/properties';
 import {
   AGENCY_PROFILE,
@@ -22,40 +29,89 @@ import {
   buildAgencyJsonLd,
   DEFAULT_FILTERS,
   filterProperties,
+  HeroQuickIntent,
   sortProperties,
 } from './utils/propertySearch';
 import { pageToPath, parseAppPage } from './utils/navigation';
+import {
+  loadPersistedCurrency,
+  loadPersistedShortlist,
+  parseHashPropertyRef,
+  parseSavedShortlistFromParams,
+  savePersistedCurrency,
+  savePersistedShortlist,
+  searchParamsFromState,
+  stateFromSearchParams,
+  syncDocumentMeta,
+} from './utils/urlState';
 import { TopNavHeader } from './components/SearchHeader';
-import { HeroQuickIntent } from './components/HeroBanner';
 import { PropertiesPage } from './pages/PropertiesPage';
+import { PropertyDetailPage } from './pages/PropertyDetailPage';
 import { LocationsPage } from './pages/LocationsPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ReviewsPage } from './pages/ReviewsPage';
 import { GuidesPage } from './pages/GuidesPage';
 import { ConversionFooter } from './components/ConversionFooter';
+import { ContextualConversionBand } from './components/ContextualConversionBand';
 import { ShortlistDrawer } from './components/ShortlistDrawer';
 import { ViewingBookingModal } from './components/ViewingBookingModal';
 import { PropertyDetailModal } from './components/PropertyDetailModal';
 import { ListPropertyModal } from './components/ListPropertyModal';
 
+const VALID_PROPERTY_IDS = new Set(PROPERTIES.map((p) => p.id));
+
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  const isPropertyDetailRoute = location.pathname.startsWith('/property/');
+  const activeDetailProperty = useMemo(() => {
+    if (!isPropertyDetailRoute) return null;
+    const slug = location.pathname.replace(/^\/property\//, '').split('/')[0];
+    return PROPERTIES.find((p) => p.slug === slug) ?? null;
+  }, [isPropertyDetailRoute, location.pathname]);
   const activePage: AppPage = useMemo(
     () => parseAppPage(location.pathname),
     [location.pathname]
   );
 
-  const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
-  const [sort, setSort] = useState<SortOption>('newest');
-  const [currency, setCurrency] = useState<CurrencyCode>('KES');
-  const [viewMode, setViewMode] = useState<ViewMode>('split');
+  // Hydrate initial workspace state from URL query string + persisted currency fallback
+  const initialWorkspace = useMemo(() => {
+    const persistedCurrency = loadPersistedCurrency() ?? 'KES';
+    return stateFromSearchParams(searchParams, persistedCurrency);
+    // Only compute on initial mount; subsequent URL syncs happen via setters/listeners
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const initialSavedFromUrl = useMemo(
+    () => parseSavedShortlistFromParams(searchParams, VALID_PROPERTY_IDS),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const [filters, setFilters] = useState<SearchFilters>(
+    initialWorkspace.filters
+  );
+  const [sort, setSort] = useState<SortOption>(initialWorkspace.sort);
+  const [currency, setCurrency] = useState<CurrencyCode>(
+    initialWorkspace.currency
+  );
+  const [viewMode, setViewMode] = useState<ViewMode>(initialWorkspace.viewMode);
   const [showDesktopSidebar, setShowDesktopSidebar] = useState(true);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
-  const [shortlistIds, setShortlistIds] = useState<string[]>([]);
-  const [isShortlistOpen, setIsShortlistOpen] = useState(false);
+  const [shortlistIds, setShortlistIds] = useState<string[]>(() =>
+    Array.from(
+      new Set([
+        ...loadPersistedShortlist(VALID_PROPERTY_IDS),
+        ...initialSavedFromUrl,
+      ])
+    )
+  );
+  const [isShortlistOpen, setIsShortlistOpen] = useState(
+    () => initialSavedFromUrl.length > 0
+  );
 
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(
     null
@@ -67,24 +123,74 @@ export default function App() {
   const [searchAsMapMoves, setSearchAsMapMoves] = useState(false);
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
 
-  // Support legacy hash routes like #/locations by redirecting to real path /locations
+  // Sync workspace state to URL search params on property search routes
+  useEffect(() => {
+    if (isPropertyDetailRoute || activePage !== 'properties') return;
+    const nextParams = searchParamsFromState({
+      filters,
+      sort,
+      currency,
+      viewMode,
+    });
+    const nextStr = nextParams.toString();
+    const currStr = searchParams.toString();
+    if (nextStr !== currStr) {
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [
+    activePage,
+    isPropertyDetailRoute,
+    filters,
+    sort,
+    currency,
+    viewMode,
+    searchParams,
+    setSearchParams,
+  ]);
+
+  // Persist currency & shortlist across sessions
+  useEffect(() => {
+    savePersistedCurrency(currency);
+  }, [currency]);
+
+  useEffect(() => {
+    savePersistedShortlist(shortlistIds);
+  }, [shortlistIds]);
+
+  // Handle legacy hash routes (#/locations) AND deep-link property refs (#ref=KE-WH-104)
   useEffect(() => {
     if (location.hash.startsWith('#/')) {
       const targetPage = parseAppPage(location.hash);
       navigate(pageToPath(targetPage), { replace: true });
+      return;
+    }
+
+    const refCode = parseHashPropertyRef(location.hash);
+    if (refCode) {
+      const matched = PROPERTIES.find(
+        (p) => p.refCode.toUpperCase() === refCode
+      );
+      if (matched) {
+        setSelectedProperty(matched);
+      }
     }
   }, [location.hash, navigate]);
 
-  // Scroll to top on page route transitions when no explicit hash target is set
+  // Update document <title> & <meta description> per route and reset mobile drawers
   useEffect(() => {
     setIsMobileFilterOpen(false);
+    if (!location.pathname.startsWith('/property/')) {
+      syncDocumentMeta(location.pathname);
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [location.pathname]);
 
   // Inject Schema.org RealEstateAgent + AggregateRating + FAQPage JSON-LD
   useEffect(() => {
     const scriptId = 'savanna-jsonld-graph';
-    let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
+    let scriptEl = document.getElementById(
+      scriptId
+    ) as HTMLScriptElement | null;
     if (!scriptEl) {
       scriptEl = document.createElement('script');
       scriptEl.id = scriptId;
@@ -134,23 +240,39 @@ export default function App() {
     return count;
   }, [filters]);
 
-  const navigateToPage = (page: AppPage, scrollTargetId?: string) => {
-    const targetPath = pageToPath(page);
-    setIsMobileFilterOpen(false);
-    if (location.pathname !== targetPath) {
-      navigate(targetPath);
-    }
-    if (scrollTargetId) {
-      setTimeout(() => {
-        const el = document.getElementById(scrollTargetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 60);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  };
+  const navigateToPage = useCallback(
+    (
+      page: AppPage,
+      scrollTargetId?: string,
+      explicitFilters?: SearchFilters
+    ) => {
+      const targetPath = pageToPath(page);
+      setIsMobileFilterOpen(false);
+      if (page === 'properties' && explicitFilters) {
+        const nextParams = searchParamsFromState({
+          filters: explicitFilters,
+          sort,
+          currency,
+          viewMode,
+        });
+        const qs = nextParams.toString();
+        navigate(qs ? `${targetPath}?${qs}` : targetPath);
+      } else if (location.pathname !== targetPath) {
+        navigate(targetPath);
+      }
+      if (scrollTargetId) {
+        setTimeout(() => {
+          const el = document.getElementById(scrollTargetId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    },
+    [currency, location.pathname, navigate, sort, viewMode]
+  );
 
   const scrollToWorkspace = () => {
     if (activePage !== 'properties') {
@@ -172,28 +294,32 @@ export default function App() {
   };
 
   const handleSelectVertical = (category: PropertyCategory) => {
-    setFilters({ ...DEFAULT_FILTERS, category });
+    const nextFilters = { ...DEFAULT_FILTERS, category };
+    setFilters(nextFilters);
     setMapBounds(null);
-    navigateToPage('properties', 'search-workspace');
+    navigateToPage('properties', 'search-workspace', nextFilters);
   };
 
   const handleSelectLocationNode = (nodeName: string) => {
-    setFilters({ ...DEFAULT_FILTERS, locationNodes: [nodeName] });
+    const nextFilters = { ...DEFAULT_FILTERS, locationNodes: [nodeName] };
+    setFilters(nextFilters);
     setMapBounds(null);
-    navigateToPage('properties', 'search-workspace');
+    navigateToPage('properties', 'search-workspace', nextFilters);
   };
 
   const handleHeroQuickSearch = (params: {
     intent: HeroQuickIntent;
-    query: string;
     locationNode: string;
     minBedrooms?: number | null;
     minSqft?: number | null;
     minAcres?: number | null;
+    scrollToResults?: boolean;
   }) => {
     setFilters((prev) => applyHeroQuickSearch(prev, params));
     setMapBounds(null);
-    scrollToWorkspace();
+    if (params.scrollToResults) {
+      scrollToWorkspace();
+    }
   };
 
   const handleToggleShortlist = (id: string) => {
@@ -250,54 +376,84 @@ export default function App() {
           onOpenListProperty={() => setIsListPropertyOpen(true)}
         />
 
-        <Routes>
-          <Route path="/" element={propertiesPageElement} />
-          <Route path="/properties" element={propertiesPageElement} />
-          <Route
-            path="/locations"
-            element={
-              <LocationsPage
-                properties={PROPERTIES}
-                activeNodes={filters.locationNodes}
-                currency={currency}
-                onSelectLocationNode={handleSelectLocationNode}
-                onSelectVertical={handleSelectVertical}
-                onBackToProperties={() => navigateToPage('properties')}
-              />
-            }
-          />
-          <Route
-            path="/services"
-            element={
-              <ServicesPage
-                onOpenListProperty={() => setIsListPropertyOpen(true)}
-                onOpenBooking={() => {
-                  setBookingProperty(null);
-                  setIsBookingOpen(true);
-                }}
-                onBackToProperties={() => navigateToPage('properties')}
-              />
-            }
-          />
-          <Route
-            path="/reviews"
-            element={
-              <ReviewsPage
-                onBackToProperties={() => navigateToPage('properties')}
-              />
-            }
-          />
-          <Route
-            path="/guides"
-            element={
-              <GuidesPage
-                onSelectVertical={handleSelectVertical}
-                onBackToProperties={() => navigateToPage('properties')}
-              />
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <motion.div
+          key={isPropertyDetailRoute ? 'property-detail' : activePage}
+          initial={{ opacity: 0.92 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          className="flex-1 flex flex-col"
+        >
+          <Routes>
+            <Route path="/" element={propertiesPageElement} />
+            <Route path="/properties" element={propertiesPageElement} />
+            <Route
+              path="/property/:slug"
+              element={
+                <PropertyDetailPage
+                  properties={PROPERTIES}
+                  currency={currency}
+                  shortlistIds={shortlistIds}
+                  onToggleShortlist={handleToggleShortlist}
+                  onBookViewing={(prop) => {
+                    setBookingProperty(prop);
+                    setIsBookingOpen(true);
+                  }}
+                  onSelectProperty={setSelectedProperty}
+                />
+              }
+            />
+            <Route
+              path="/locations"
+              element={
+                <LocationsPage
+                  properties={PROPERTIES}
+                  activeNodes={filters.locationNodes}
+                  currency={currency}
+                  onSelectLocationNode={handleSelectLocationNode}
+                  onSelectVertical={handleSelectVertical}
+                  onBackToProperties={() => navigateToPage('properties')}
+                />
+              }
+            />
+            <Route
+              path="/services"
+              element={
+                <ServicesPage
+                  onOpenListProperty={() => setIsListPropertyOpen(true)}
+                  onOpenBooking={() => {
+                    setBookingProperty(null);
+                    setIsBookingOpen(true);
+                  }}
+                  onBackToProperties={() => navigateToPage('properties')}
+                />
+              }
+            />
+            <Route
+              path="/reviews"
+              element={
+                <ReviewsPage
+                  onBackToProperties={() => navigateToPage('properties')}
+                />
+              }
+            />
+            <Route
+              path="/guides"
+              element={
+                <GuidesPage
+                  onSelectVertical={handleSelectVertical}
+                  onBackToProperties={() => navigateToPage('properties')}
+                />
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </motion.div>
+
+        <ContextualConversionBand
+          pageContext={isPropertyDetailRoute ? 'property_detail' : activePage}
+          activeProperty={activeDetailProperty}
+          filters={filters}
+        />
 
         <ConversionFooter
           onSelectVertical={handleSelectVertical}
@@ -312,6 +468,7 @@ export default function App() {
           properties={shortlistedProperties}
           currency={currency}
           onRemove={handleToggleShortlist}
+          onClearAll={() => setShortlistIds([])}
           onSelectProperty={setSelectedProperty}
         />
 
@@ -329,6 +486,7 @@ export default function App() {
           isOpen={isBookingOpen}
           onClose={() => setIsBookingOpen(false)}
           property={bookingProperty}
+          currency={currency}
         />
 
         <ListPropertyModal

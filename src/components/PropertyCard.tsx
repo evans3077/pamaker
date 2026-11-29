@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   Building2,
@@ -7,6 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CurrencyCode, Property } from '../types/property';
+import { KENYAN_TRUST_SIGNALS } from '../data/trustSignals';
 import {
   buildWhatsAppInquiryUrl,
   formatPropertyPrice,
@@ -30,12 +32,19 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   isHighlighted,
   onToggleShortlist,
   onHoverChange,
-  onSelectProperty,
 }) => {
+  const location = useLocation();
   const [imgFailed, setImgFailed] = useState(false);
   const specs = formatSpecSummary(property);
   const priceDisplay = formatPropertyPrice(property, currency);
   const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
+  const detailPath = `/property/${property.slug}`;
+  const returnSearch = `${location.pathname}${location.search}`;
+  const statusTooltip = property.statusLabel?.toLowerCase().includes('sectional')
+    ? KENYAN_TRUST_SIGNALS.sectional.explanation
+    : property.verifiedTitle
+    ? KENYAN_TRUST_SIGNALS.ardhisasa.explanation
+    : KENYAN_TRUST_SIGNALS.earb.explanation;
 
   return (
     <article
@@ -66,7 +75,10 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
         {/* Single subtle status text marker */}
         {property.statusLabel && (
-          <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#141517]/80 text-white rounded">
+          <span
+            title={statusTooltip}
+            className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#141517]/80 text-white rounded"
+          >
             <ShieldCheck className="w-3 h-3 text-[#7FD1B9]" aria-hidden="true" />
             <span>{property.statusLabel}</span>
           </span>
@@ -96,13 +108,13 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         </button>
 
         <span className="absolute bottom-2.5 right-3 px-2 py-0.5 text-[11px] font-mono tabular-nums bg-[#141517]/75 text-white rounded">
-          {property.refCode} · {property.photoCount} photos
+          {property.refCode} · {property.images.length} photos
         </span>
       </div>
 
       {/* 2–5. Clean 5-Row Editorial Content */}
-      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-        <div className="space-y-1.5">
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
+        <div className="space-y-1.5 min-w-0">
           {/* Row 2: Unboxed Location & Landmark Kicker */}
           <p className="text-xs text-[#54575F] truncate">
             <span>{property.locationNode}</span>
@@ -112,13 +124,13 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
           {/* Row 3: Property Title */}
           <h3 className="text-[15px] font-semibold text-[#141517] leading-snug line-clamp-2">
-            <button
-              type="button"
-              onClick={() => onSelectProperty(property)}
-              className="text-left hover:text-[#0F4C3A] transition-colors focus-visible:outline-2 focus-visible:outline-[#0F4C3A] rounded"
+            <Link
+              to={detailPath}
+              state={{ returnSearch }}
+              className="text-left hover:text-[#0F4C3A] transition-colors focus-visible:outline-2 focus-visible:outline-[#0F4C3A] rounded block"
             >
               {property.title}
-            </button>
+            </Link>
           </h3>
 
           {/* Row 4: Price + Unit / Service Charge Note */}
@@ -145,24 +157,24 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
 
         {/* Dual Card Footer Actions */}
-        <div className="pt-3 border-t border-[#E4E2DD] flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => onSelectProperty(property)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141517] hover:text-[#0F4C3A] transition-colors whitespace-nowrap py-1"
+        <div className="pt-3 border-t border-[#E4E2DD] flex items-center justify-between gap-1 min-w-0">
+          <Link
+            to={detailPath}
+            state={{ returnSearch }}
+            className="inline-flex items-center gap-1 text-[11px] 2xl:text-xs font-semibold text-[#141517] hover:text-[#0F4C3A] transition-colors whitespace-nowrap py-1 shrink-0"
           >
             <span>View Details</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
+            <ArrowRight className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" aria-hidden="true" />
+          </Link>
 
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Inquire about ${property.refCode} on WhatsApp`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#0F4C3A] hover:text-white rounded-md transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] 2xl:text-xs font-medium text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#0F4C3A] hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
           >
-            <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <MessageCircle className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" aria-hidden="true" />
             <span>WhatsApp</span>
           </a>
         </div>

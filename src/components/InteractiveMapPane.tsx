@@ -1,8 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   Compass,
   Layers,
-  MapPin,
+  Lock,
   MessageCircle,
   Minus,
   Navigation,
@@ -12,11 +17,17 @@ import {
 } from 'lucide-react';
 import { CurrencyCode, MapBounds, Property } from '../types/property';
 import { LANDMARK_ANCHORS } from '../data/properties';
+import { KENYAN_TRUST_SIGNALS } from '../data/trustSignals';
 import {
   buildGoogleMapsDirectionsUrl,
   buildWhatsAppInquiryUrl,
   formatPropertyPrice,
 } from '../utils/propertySearch';
+import {
+  computeSeparatedPinPositions,
+  MAP_BOUNDS_FRAME,
+  projectCoordinate,
+} from '../utils/mapProjection';
 
 interface InteractiveMapPaneProps {
   properties: Property[];
@@ -29,11 +40,7 @@ interface InteractiveMapPaneProps {
   onBoundsChange: (bounds: MapBounds | null) => void;
 }
 
-// Nairobi & Kiambu spatial projection frame
-const BASE_LAT_MIN = -1.365;
-const BASE_LAT_MAX = -1.12;
-const BASE_LNG_MIN = 36.705;
-const BASE_LNG_MAX = 36.965;
+const clampPan = (value: number) => Math.max(-35, Math.min(35, value));
 
 export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   properties,
@@ -45,6 +52,8 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   onToggleSearchAsMapMoves,
   onBoundsChange,
 }) => {
+  const location = useLocation();
+  const returnSearch = `${location.pathname}${location.search}`;
   const [basemap, setBasemap] = useState<'map' | 'satellite'>('map');
   const [showLandmarks, setShowLandmarks] = useState(false);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
@@ -52,6 +61,22 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({
     x: 0,
     y: 0,
+  });
+  const [isDragging, setIsDragging] = useState(false);
+
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    originPanX: number;
+    originPanY: number;
+  }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    originPanX: 0,
+    originPanY: 0,
   });
 
   const { nairobiProperties, coastalProperties } = useMemo(() => {
@@ -67,41 +92,59 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
     return { nairobiProperties: nairobi, coastalProperties: coastal };
   }, [properties]);
 
+  const separatedPins = useMemo(
+    () => computeSeparatedPinPositions(nairobiProperties, zoom, panOffset),
+    [nairobiProperties, zoom, panOffset]
+  );
+
   const selectedProperty = useMemo(
     () => properties.find((p) => p.id === selectedPinId) ?? null,
     [properties, selectedPinId]
   );
 
-  const projectCoord = (lat: number, lng: number) => {
-    const rawX = ((lng - BASE_LNG_MIN) / (BASE_LNG_MAX - BASE_LNG_MIN)) * 100;
-    const rawY =
-      (1 - (lat - BASE_LAT_MIN) / (BASE_LAT_MAX - BASE_LAT_MIN)) * 100;
-    const cx = 50 + (rawX - 50) * zoom + panOffset.x;
-    const cy = 50 + (rawY - 50) * zoom + panOffset.y;
-    return { x: cx, y: cy };
-  };
+  const emitVisibleBounds = useCallback(
+    (nextZoom: number, nextPan: { x: number; y: number }) => {
+      if (!searchAsMapMoves) return;
+      const invLng = (screenX: number) =>
+        MAP_BOUNDS_FRAME.lngMin +
+        (((screenX - 50 - nextPan.x) / nextZoom + 50) / 100) *
+          (MAP_BOUNDS_FRAME.lngMax - MAP_BOUNDS_FRAME.lngMin);
+      const invLat = (screenY: number) =>
+        MAP_BOUNDS_FRAME.latMin +
+        (1 - ((screenY - 50 - nextPan.y) / nextZoom + 50) / 100) *
+          (MAP_BOUNDS_FRAME.latMax - MAP_BOUNDS_FRAME.latMin);
 
-  const emitVisibleBounds = (
-    nextZoom: number,
-    nextPan: { x: number; y: number }
-  ) => {
-    if (!searchAsMapMoves) return;
-    const invLng = (screenX: number) =>
-      BASE_LNG_MIN +
-      (((screenX - 50 - nextPan.x) / nextZoom + 50) / 100) *
-        (BASE_LNG_MAX - BASE_LNG_MIN);
-    const invLat = (screenY: number) =>
-      BASE_LAT_MIN +
-      (1 - ((screenY - 50 - nextPan.y) / nextZoom + 50) / 100) *
-        (BASE_LAT_MAX - BASE_LAT_MIN);
+      onBoundsChange({
+        west: invLng(0),
+        east: invLng(100),
+        north: invLat(0),
+        south: invLat(100),
+      });
+    },
+    [onBoundsChange, searchAsMapMoves]
+  );
 
-    onBoundsChange({
-      west: invLng(0),
-      east: invLng(100),
-      north: invLat(0),
-      south: invLat(100),
-    });
-  };
+  // Two-way card-hover sync: smoothly bring off-center highlighted pins into comfortable view
+  useEffect(() => {
+    if (!highlightedPropertyId || isDragging || searchAsMapMoves) return;
+    const target = nairobiProperties.find((p) => p.id === highlightedPropertyId);
+    if (!target) return;
+
+    const currentPos = projectCoordinate(target.lat, target.lng, zoom, panOffset);
+    if (
+      currentPos.x < 14 ||
+      currentPos.x > 86 ||
+      currentPos.y < 14 ||
+      currentPos.y > 86
+    ) {
+      const shiftX = 50 - currentPos.x;
+      const shiftY = 50 - currentPos.y;
+      setPanOffset((prev) => ({
+        x: clampPan(prev.x + shiftX * 0.65),
+        y: clampPan(prev.y + shiftY * 0.65),
+      }));
+    }
+  }, [highlightedPropertyId, nairobiProperties, isDragging, searchAsMapMoves, zoom, panOffset]);
 
   const handleZoom = (delta: number) => {
     const nextZoom = Math.min(2.2, Math.max(0.85, +(zoom + delta).toFixed(2)));
@@ -111,8 +154,8 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
 
   const handlePan = (dx: number, dy: number) => {
     const nextPan = {
-      x: Math.max(-30, Math.min(30, panOffset.x + dx)),
-      y: Math.max(-30, Math.min(30, panOffset.y + dy)),
+      x: clampPan(panOffset.x + dx),
+      y: clampPan(panOffset.y + dy),
     };
     setPanOffset(nextPan);
     emitVisibleBounds(zoom, nextPan);
@@ -122,6 +165,46 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
     setZoom(1);
     setPanOffset({ x: 0, y: 0 });
     onBoundsChange(null);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, input, label, [role="dialog"]')) {
+      return;
+    }
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      originPanX: panOffset.x,
+      originPanY: panOffset.y,
+    };
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active || !mapContainerRef.current) return;
+    const rect = mapContainerRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const dxPct = ((e.clientX - dragStateRef.current.startX) / rect.width) * 100;
+    const dyPct = ((e.clientY - dragStateRef.current.startY) / rect.height) * 100;
+
+    setPanOffset({
+      x: clampPan(dragStateRef.current.originPanX + dxPct),
+      y: clampPan(dragStateRef.current.originPanY + dyPct),
+    });
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.active = false;
+    setIsDragging(false);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    emitVisibleBounds(zoom, panOffset);
   };
 
   const isSatellite = basemap === 'satellite';
@@ -138,10 +221,15 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
 
   return (
     <div
+      ref={mapContainerRef}
       data-testid="interactive-map-pane"
-      className={`relative w-full h-full min-h-[440px] overflow-hidden select-none ${
-        isSatellite ? 'bg-[#1D2621]' : 'bg-[#ECE9DF]'
-      }`}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      className={`relative w-full h-full min-h-[440px] overflow-hidden select-none touch-none ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+      } ${isSatellite ? 'bg-[#1D2621]' : 'bg-[#ECE9DF]'}`}
     >
       {/* Cartographic Arterial Corridors SVG (Nairobi / Kiambu) */}
       <svg
@@ -210,7 +298,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
 
       {/* Undistorted HTML Zone Labels */}
       {zoneLabels.map((z) => {
-        const pos = projectCoord(z.lat, z.lng);
+        const pos = projectCoordinate(z.lat, z.lng, zoom, panOffset);
         if (pos.x < 4 || pos.x > 96 || pos.y < 8 || pos.y > 96) return null;
         return (
           <span
@@ -297,7 +385,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
       {/* Kenyan Landmark Anchor Markers */}
       {showLandmarks &&
         LANDMARK_ANCHORS.map((lm) => {
-          const pos = projectCoord(lm.lat, lm.lng);
+          const pos = projectCoordinate(lm.lat, lm.lng, zoom, panOffset);
           if (pos.x < -5 || pos.x > 105 || pos.y < -5 || pos.y > 105) {
             return null;
           }
@@ -325,10 +413,10 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           );
         })}
 
-      {/* Nairobi & Kiambu Property Price Pins */}
+      {/* Nairobi & Kiambu Property Price Pins (with Overlap Separation) */}
       {nairobiProperties.map((property) => {
-        const pos = projectCoord(property.lat, property.lng);
-        if (pos.x < -5 || pos.x > 105 || pos.y < -5 || pos.y > 105) {
+        const pos = separatedPins[property.id];
+        if (!pos || pos.x < -5 || pos.x > 105 || pos.y < -5 || pos.y > 105) {
           return null;
         }
         const isActive =
@@ -339,6 +427,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           <div
             key={property.id}
             style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+            data-pin-id={property.id}
             className={`absolute -translate-x-1/2 -translate-y-1/2 ${
               isActive ? 'z-30' : 'z-20'
             }`}
@@ -364,9 +453,14 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 )
               }
               aria-label={`${property.title}, ${pinLabel}`}
-              className={`relative px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shadow-sm border transition-transform duration-150 whitespace-nowrap ${
+              title={
+                property.locationPrecision === 'approximate_radius'
+                  ? KENYAN_TRUST_SIGNALS.privacy_zone.shortNote
+                  : `${property.locationNode} — Exact verified location pin`
+              }
+              className={`relative px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shadow-sm border transition-all duration-150 whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#0F4C3A] text-white border-[#0F4C3A] scale-110'
+                  ? 'bg-[#0F4C3A] text-white border-[#0F4C3A] scale-110 ring-4 ring-[#0F4C3A]/25'
                   : 'bg-white text-[#141517] border-[#D5D2CA] hover:border-[#0F4C3A]'
               }`}
             >
@@ -407,9 +501,9 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                     )
                   }
                   aria-label={`${property.title}, ${pinLabel}`}
-                  className={`px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border transition-colors whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
+                      ? 'bg-[#0F4C3A] text-white border-[#0F4C3A] ring-4 ring-[#0F4C3A]/25'
                       : 'bg-[#FAF9F6] text-[#141517] border-[#D5D2CA] hover:border-[#0F4C3A]'
                   }`}
                 >
@@ -421,8 +515,61 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         </div>
       )}
 
-      {/* Right-Bottom Map Zoom & Pan Controls */}
-      <div className="absolute bottom-4 right-3 z-20 flex flex-col gap-1.5">
+      {/* Right-Bottom Map 4-Way Pan & Zoom Controls */}
+      <div className="absolute bottom-4 right-3 z-20 flex flex-col items-end gap-1.5">
+        {/* 4-Way Directional Pan Pad */}
+        <div
+          role="group"
+          aria-label="Pan map directions"
+          className="bg-white/95 border border-[#E4E2DD] rounded-lg shadow-xs p-1 grid grid-cols-3 gap-0.5"
+        >
+          <span aria-hidden="true" />
+          <button
+            type="button"
+            aria-label="Pan map north"
+            onClick={() => handlePan(0, 10)}
+            className="p-1.5 text-[#141517] hover:bg-[#F2F0EB] rounded"
+          >
+            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <span aria-hidden="true" />
+          <button
+            type="button"
+            aria-label="Pan map west"
+            onClick={() => handlePan(10, 0)}
+            className="p-1.5 text-[#141517] hover:bg-[#F2F0EB] rounded"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Reset map view"
+            onClick={handleResetView}
+            className="p-1.5 text-[#0F4C3A] hover:bg-[#F2F0EB] rounded"
+          >
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Pan map east"
+            onClick={() => handlePan(-10, 0)}
+            className="p-1.5 text-[#141517] hover:bg-[#F2F0EB] rounded"
+          >
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <span aria-hidden="true" />
+          <button
+            type="button"
+            aria-label="Pan map south"
+            onClick={() => handlePan(0, -10)}
+            className="p-1.5 text-[#141517] hover:bg-[#F2F0EB] rounded"
+          >
+            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <span aria-hidden="true" />
+        </div>
+
+        {/* Zoom Controls */}
         <div className="bg-white/95 border border-[#E4E2DD] rounded-lg shadow-xs overflow-hidden flex flex-col">
           <button
             type="button"
@@ -436,25 +583,9 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             type="button"
             aria-label="Zoom out map"
             onClick={() => handleZoom(-0.25)}
-            className="p-2 text-[#141517] hover:bg-[#F2F0EB] border-b border-[#E4E2DD]"
-          >
-            <Minus className="w-4 h-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Pan map slightly east"
-            onClick={() => handlePan(-8, 0)}
-            className="p-2 text-[#141517] hover:bg-[#F2F0EB] border-b border-[#E4E2DD]"
-          >
-            <MapPin className="w-4 h-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Reset map view"
-            onClick={handleResetView}
             className="p-2 text-[#141517] hover:bg-[#F2F0EB]"
           >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            <Minus className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -464,7 +595,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         <div
           role="dialog"
           aria-label={`Map preview for ${selectedProperty.title}`}
-          className="absolute bottom-4 left-3 right-14 sm:right-auto sm:w-80 bg-white border border-[#E4E2DD] rounded-xl shadow-lg overflow-hidden z-30"
+          className="absolute bottom-4 left-3 right-20 sm:right-auto sm:w-80 bg-white border border-[#E4E2DD] rounded-xl shadow-lg overflow-hidden z-30"
         >
           <div className="flex gap-3 p-3">
             <img
@@ -475,11 +606,16 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             />
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-1">
-                <p className="text-[11px] text-[#54575F] truncate">
-                  {selectedProperty.locationNode} ·{' '}
-                  {selectedProperty.locationPrecision === 'approximate_radius'
-                    ? 'Privacy Zone'
-                    : 'Exact Pin'}
+                <p className="text-[11px] text-[#54575F] truncate inline-flex items-center gap-1">
+                  {selectedProperty.locationPrecision === 'approximate_radius' && (
+                    <Lock className="w-3 h-3 text-[#0F4C3A] shrink-0" aria-hidden="true" />
+                  )}
+                  <span>
+                    {selectedProperty.locationNode} ·{' '}
+                    {selectedProperty.locationPrecision === 'approximate_radius'
+                      ? '400m Privacy Zone'
+                      : 'Exact Pin'}
+                  </span>
                 </p>
                 <button
                   type="button"
@@ -502,13 +638,22 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             </div>
           </div>
           <div className="px-3 py-2 bg-[#FAF9F6] border-t border-[#E4E2DD] flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => onSelectProperty(selectedProperty)}
-              className="text-xs font-semibold text-[#141517] hover:text-[#0F4C3A]"
-            >
-              View Details
-            </button>
+            <div className="flex items-center gap-2.5">
+              <Link
+                to={`/property/${selectedProperty.slug}`}
+                state={{ returnSearch }}
+                className="text-xs font-semibold text-[#0F4C3A] hover:underline"
+              >
+                Full Dossier
+              </Link>
+              <button
+                type="button"
+                onClick={() => onSelectProperty(selectedProperty)}
+                className="text-xs font-medium text-[#54575F] hover:text-[#141517]"
+              >
+                Quick View
+              </button>
+            </div>
             <div className="flex items-center gap-2">
               <a
                 href={buildWhatsAppInquiryUrl(selectedProperty, currency)}

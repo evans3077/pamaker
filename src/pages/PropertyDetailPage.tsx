@@ -1,0 +1,475 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Building2,
+  Calendar,
+  Check,
+  Expand,
+  Heart,
+  Images,
+  Lock,
+  MessageCircle,
+  Navigation,
+  Share2,
+  ShieldCheck,
+} from 'lucide-react';
+import { CurrencyCode, Property } from '../types/property';
+import {
+  buildGoogleMapsDirectionsUrl,
+  buildWhatsAppInquiryUrl,
+  formatPropertyPrice,
+  formatSpecSummary,
+} from '../utils/propertySearch';
+import { syncDocumentMeta } from '../utils/urlState';
+import { PropertyDossierContent } from '../components/PropertyDossierContent';
+import { PropertyCard } from '../components/PropertyCard';
+import { FaqSection } from '../components/FaqSection';
+import { PropertyGalleryLightbox } from '../components/PropertyGalleryLightbox';
+
+interface PropertyDetailPageProps {
+  properties: Property[];
+  currency: CurrencyCode;
+  shortlistIds: string[];
+  onToggleShortlist: (id: string) => void;
+  onBookViewing: (property: Property) => void;
+  onSelectProperty: (property: Property) => void;
+}
+
+interface LocationState {
+  returnSearch?: string;
+}
+
+export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
+  properties,
+  currency,
+  shortlistIds,
+  onToggleShortlist,
+  onBookViewing,
+  onSelectProperty,
+}) => {
+  const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
+  const [imgFailed, setImgFailed] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  const property = useMemo(
+    () => properties.find((p) => p.slug === slug) ?? null,
+    [properties, slug]
+  );
+
+  const returnSearch = (location.state as LocationState | null)?.returnSearch;
+  const backTarget =
+    returnSearch && returnSearch.startsWith('/') ? returnSearch : '/';
+
+  useEffect(() => {
+    setImgFailed(false);
+    setCopiedLink(false);
+    setActiveImageIndex(0);
+    setIsLightboxOpen(false);
+
+    if (property) {
+      syncDocumentMeta(location.pathname, {
+        title: `${property.title} · ${property.locationNode} — Savanna Estates`,
+        description: property.description,
+      });
+    } else {
+      syncDocumentMeta(location.pathname, {
+        title: 'Property Not Found — Savanna Estates',
+        description:
+          'This Kenyan property listing may have been leased or sold. Explore active verified listings across Nairobi, Kiambu, and the Coast.',
+      });
+    }
+  }, [location.pathname, property]);
+
+  if (!property) {
+    return (
+      <main className="flex-1 bg-[#FAF9F6] py-16 px-4">
+        <div className="max-w-xl mx-auto bg-white border border-[#E4E2DD] rounded-xl p-8 text-center space-y-4">
+          <Building2
+            className="w-10 h-10 text-[#0F4C3A] mx-auto"
+            aria-hidden="true"
+          />
+          <h1 className="font-editorial text-3xl font-semibold text-[#141517]">
+            Property Listing Not Found
+          </h1>
+          <p className="text-sm text-[#54575F]">
+            The property reference you followed may have been sold, leased, or
+            moved. Browse active verified inventory across Kenya below.
+          </p>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to Property Search</span>
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const isShortlisted = shortlistIds.includes(property.id);
+  const specs = formatSpecSummary(property);
+  const priceDisplay = formatPropertyPrice(property, currency);
+  const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
+  const directionsUrl = buildGoogleMapsDirectionsUrl(property);
+  const galleryImages =
+    property.images.length > 0
+      ? property.images
+      : [{ url: property.imageUrl, caption: property.title }];
+  const currentHero = galleryImages[activeImageIndex] ?? galleryImages[0];
+
+  const relatedProperties = properties
+    .filter(
+      (p) =>
+        p.id !== property.id &&
+        (p.category === property.category ||
+          p.locationNode === property.locationNode)
+    )
+    .slice(0, 3);
+
+  const handleCopyShareLink = () => {
+    const shareUrl = `${window.location.origin}/property/${property.slug}`;
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  return (
+    <main className="flex-1 bg-[#FAF9F6] pb-16 lg:pb-12">
+      {/* Top Breadcrumb & Action Bar */}
+      <div className="bg-white border-b border-[#E4E2DD]">
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          <Link
+            to={backTarget}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141517] hover:text-[#0F4C3A] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to Search Results</span>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onToggleShortlist(property.id)}
+              aria-pressed={isShortlisted}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                isShortlisted
+                  ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
+                  : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
+              }`}
+            >
+              <Heart
+                className={`w-3.5 h-3.5 ${isShortlisted ? 'fill-white' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{isShortlisted ? 'Saved' : 'Save'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white text-[#141517] border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"
+            >
+              {copiedLink ? (
+                <>
+                  <Check
+                    className="w-3.5 h-3.5 text-[#0F4C3A]"
+                    aria-hidden="true"
+                  />
+                  <span>Link Copied</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Share Link</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Dossier Layout */}
+      <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pt-6 space-y-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 8 Columns: Media + Title + Modular Dossier Tabs */}
+          <div className="lg:col-span-8 space-y-6">
+            {/* Hero Image Frame + Multi-Photo Thumbnail Strip */}
+            <div className="space-y-2.5">
+              <div className="relative aspect-[16/9] max-h-[460px] w-full rounded-xl overflow-hidden bg-[#F2F0EB] border border-[#E4E2DD] group">
+                {!imgFailed ? (
+                  <img
+                    src={currentHero.url}
+                    alt={`${property.title} — ${currentHero.caption}`}
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgFailed(true)}
+                    className="w-full h-full object-cover cursor-pointer transition-transform duration-300 group-hover:scale-[1.01]"
+                    onClick={() => setIsLightboxOpen(true)}
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F]">
+                    <Building2
+                      className="w-10 h-10 mb-2 text-[#0F4C3A]"
+                      aria-hidden="true"
+                    />
+                    <span className="text-sm font-medium">
+                      {property.locationNode}, {property.county}
+                    </span>
+                  </div>
+                )}
+
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141517]/75 to-transparent pointer-events-none"
+                />
+                <div className="absolute bottom-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-white">
+                  <span className="text-xs font-mono tabular-nums">
+                    {property.refCode} · {currentHero.caption}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsLightboxOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono tabular-nums bg-[#141517]/80 hover:bg-[#0F4C3A] text-white rounded border border-white/20 transition-colors"
+                  >
+                    <Expand className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>View all {galleryImages.length} photos</span>
+                  </button>
+                </div>
+              </div>
+
+              {galleryImages.length > 1 && (
+                <div
+                  role="group"
+                  aria-label="Property gallery thumbnails"
+                  className="grid grid-cols-4 gap-2.5"
+                >
+                  {galleryImages.map((img, idx) => {
+                    const isSelected = idx === activeImageIndex;
+                    return (
+                      <button
+                        key={`${img.url}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          setImgFailed(false);
+                          setActiveImageIndex(idx);
+                        }}
+                        aria-label={`Preview photo ${idx + 1}: ${img.caption}`}
+                        aria-pressed={isSelected}
+                        className={`relative aspect-[16/10] rounded-lg overflow-hidden border transition-all text-left ${
+                          isSelected
+                            ? 'border-[#0F4C3A] ring-2 ring-[#0F4C3A]/35'
+                            : 'border-[#E4E2DD] opacity-80 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={img.url}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover bg-[#F2F0EB]"
+                        />
+                        <span className="sr-only">{img.caption}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between text-xs text-[#54575F] px-0.5">
+                <span className="inline-flex items-center gap-1.5">
+                  <Images className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
+                  <span>
+                    Photo {activeImageIndex + 1} of {galleryImages.length} ·{' '}
+                    {property.locationNode}, {property.county}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsLightboxOpen(true)}
+                  className="font-medium text-[#0F4C3A] hover:underline"
+                >
+                  Open Full-Screen Lightbox
+                </button>
+              </div>
+            </div>
+
+            {/* Title, Price (Mobile/Tablet) & Unboxed Specs */}
+            <div className="bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-5">
+              <div className="border-b border-[#E4E2DD] pb-4 flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1.5 max-w-2xl">
+                  <p className="text-xs font-medium text-[#0F4C3A] flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>
+                      {property.statusLabel ?? 'Verified Listing'} ·{' '}
+                      {property.landmarkSummary}
+                    </span>
+                  </p>
+                  <h1 className="font-editorial text-2xl sm:text-4xl font-semibold text-[#141517] leading-tight">
+                    {property.title}
+                  </h1>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#54575F] tabular-nums">
+                    {specs.map((s, idx) => (
+                      <React.Fragment key={s}>
+                        {idx > 0 && <span aria-hidden="true">·</span>}
+                        <span>{s}</span>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="lg:hidden text-left">
+                  <p className="text-2xl font-bold text-[#0F4C3A] tabular-nums">
+                    {priceDisplay}
+                  </p>
+                  {property.serviceChargeNote && (
+                    <p className="text-xs text-[#54575F] tabular-nums">
+                      {property.serviceChargeNote}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <PropertyDossierContent property={property} />
+            </div>
+          </div>
+
+          {/* Right 4 Columns: Sticky Advisory & Booking Conversion Card */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+            <div className="bg-white border border-[#E4E2DD] rounded-xl p-5 space-y-4">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-[#54575F]">
+                  {property.purpose === 'sale'
+                    ? 'Asking Sale Price'
+                    : property.purpose === 'lease'
+                    ? 'Commercial Lease Rate'
+                    : 'Monthly Rental Rate'}
+                </p>
+                <p className="text-2xl sm:text-3xl font-bold text-[#0F4C3A] tabular-nums mt-1">
+                  {priceDisplay}
+                </p>
+                {property.serviceChargeNote && (
+                  <p className="text-xs text-[#54575F] tabular-nums mt-0.5">
+                    {property.serviceChargeNote}
+                  </p>
+                )}
+              </div>
+
+              {property.locationPrecision === 'approximate_radius' && (
+                <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg flex items-start gap-2 text-xs text-[#54575F]">
+                  <Lock
+                    className="w-4 h-4 text-[#0F4C3A] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <strong className="text-[#141517]">400m Privacy Zone:</strong>{' '}
+                    Book a viewing to unlock exact gate pin &amp; estate entry.
+                  </span>
+                </div>
+              )}
+
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onBookViewing(property)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+                >
+                  <Calendar className="w-4 h-4" aria-hidden="true" />
+                  <span>Schedule Viewing</span>
+                </button>
+
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>WhatsApp Agent</span>
+                </a>
+
+                <a
+                  href={directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-[#141517] bg-white border border-[#E4E2DD] hover:bg-[#FAF9F6] rounded-lg transition-colors"
+                >
+                  <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {property.locationPrecision === 'approximate_radius'
+                      ? 'Navigate to Zone Pin'
+                      : 'Open Google Maps Directions'}
+                  </span>
+                </a>
+              </div>
+
+              <div className="pt-3 border-t border-[#E4E2DD] text-xs text-[#54575F] space-y-1">
+                <p className="font-semibold text-[#141517]">
+                  {property.agentName} · {property.agentTitle}
+                </p>
+                <p>
+                  {property.agentEarbNo} · Ardhisasa Title Screened · Zero
+                  Viewing Fees
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        {/* Related Kenyan Properties */}
+        {relatedProperties.length > 0 && (
+          <section aria-label="Comparable verified Kenyan properties" className="space-y-4">
+            <div className="flex items-end justify-between border-b border-[#E4E2DD] pb-3">
+              <div>
+                <h2 className="font-editorial text-2xl font-semibold text-[#141517]">
+                  Comparable Properties Nearby
+                </h2>
+                <p className="text-xs text-[#54575F]">
+                  Similar vetted inventory in {property.locationNode} or matching
+                  asset class
+                </p>
+              </div>
+              <Link
+                to="/"
+                className="text-xs font-semibold text-[#0F4C3A] hover:underline"
+              >
+                Explore All Inventory
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {relatedProperties.map((rel) => (
+                <PropertyCard
+                  key={rel.id}
+                  property={rel}
+                  currency={currency}
+                  isShortlisted={shortlistIds.includes(rel.id)}
+                  isHighlighted={false}
+                  onToggleShortlist={onToggleShortlist}
+                  onHoverChange={() => {}}
+                  onSelectProperty={onSelectProperty}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <div className="mt-12">
+        <FaqSection pageContext="properties" />
+      </div>
+
+      <PropertyGalleryLightbox
+        images={galleryImages}
+        title={property.title}
+        refCode={property.refCode}
+        initialIndex={activeImageIndex}
+        isOpen={isLightboxOpen}
+        onClose={() => setIsLightboxOpen(false)}
+      />
+    </main>
+  );
+};

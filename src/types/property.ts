@@ -24,6 +24,11 @@ export interface NearbyLandmark {
   distanceKm: number;
 }
 
+export interface PropertyGalleryImage {
+  url: string;
+  caption: string;
+}
+
 export interface Property {
   id: string;
   refCode: string;
@@ -51,6 +56,7 @@ export interface Property {
   locationPrecision: LocationPrecision;
   roadAccess: string;
   imageUrl: string;
+  images: PropertyGalleryImage[];
   photoCount: number;
   // Adaptive category specs
   bedrooms?: number;

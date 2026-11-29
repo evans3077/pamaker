@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, Check } from 'lucide-react';
+import { MARKET_GUIDES } from '../data/agencyContent';
 import { PropertyCategory } from '../types/property';
-import { GuidesPage as GuidesView } from '../components/GuidesPage';
 import { FaqSection } from '../components/FaqSection';
 
 interface GuidesPageProps {
@@ -8,10 +9,217 @@ interface GuidesPageProps {
   onBackToProperties: () => void;
 }
 
-export const GuidesPage: React.FC<GuidesPageProps> = (props) => {
+type GuideFilter =
+  | 'all'
+  | 'Industrial & Logistics'
+  | 'Commercial Offices'
+  | 'Legal & Diaspora Advisory';
+
+const GUIDE_TABS: { value: GuideFilter; label: string }[] = [
+  { value: 'all', label: 'All Guides (3)' },
+  { value: 'Industrial & Logistics', label: 'Industrial & Logistics' },
+  { value: 'Commercial Offices', label: 'Commercial Offices' },
+  { value: 'Legal & Diaspora Advisory', label: 'Legal & Diaspora' },
+];
+
+export const GuidesPage: React.FC<GuidesPageProps> = ({
+  onSelectVertical,
+  onBackToProperties,
+}) => {
+  const [filter, setFilter] = useState<GuideFilter>('all');
+
+  const visibleGuides = useMemo(() => {
+    if (filter === 'all') return MARKET_GUIDES;
+    return MARKET_GUIDES.filter((g) => g.category === filter);
+  }, [filter]);
+
+  const mapGuideToCategory = (category: string): PropertyCategory => {
+    if (category.includes('Industrial')) return 'warehouse';
+    if (category.includes('Office')) return 'office';
+    return 'all';
+  };
+
   return (
     <>
-      <GuidesView {...props} />
+      <main
+        id="guides-page"
+        aria-label="Kenyan Market Intelligence and Rate Guides"
+        className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-10 lg:py-14"
+      >
+        <div className="max-w-[1400px] mx-auto px-4 lg:px-6 space-y-10">
+          {/* Page Header */}
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#E4E2DD]">
+            <div className="space-y-2 max-w-3xl">
+              <button
+                type="button"
+                onClick={onBackToProperties}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F4C3A] hover:underline"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Back to Properties Search</span>
+              </button>
+              <p className="text-xs font-medium text-[#54575F]">
+                Market Intelligence · 2026 Kenya Benchmarks
+              </p>
+              <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#141517] leading-tight">
+                Kenyan Real Estate Guides, Rate Tables &amp; Due Diligence
+              </h1>
+              <p className="text-sm sm:text-base text-[#54575F] leading-relaxed">
+                Structured Nairobi and Kiambu rental benchmarks, 16% VAT &amp;
+                service charge schedules, and Ardhisasa closing cost breakdowns.
+              </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filter market guides by topic"
+              className="flex flex-wrap items-center gap-1 p-1 bg-[#F2F0EB] rounded-lg border border-[#E4E2DD]"
+            >
+              {GUIDE_TABS.map((tab) => {
+                const active = filter === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(tab.value)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-white text-[#141517] shadow-xs'
+                        : 'text-[#54575F] hover:text-[#141517]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Full Inline Browsable Dossiers & Benchmark Tables */}
+          <div className="space-y-8">
+            {visibleGuides.map((guide) => {
+              const targetCategory = mapGuideToCategory(guide.category);
+              return (
+                <article
+                  key={guide.id}
+                  className="bg-white border border-[#E4E2DD] rounded-xl p-6 lg:p-8 space-y-6"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-2 max-w-3xl">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#54575F]">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F4C3A]">
+                          <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                          {guide.category}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{guide.publishedAt}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{guide.readTime}</span>
+                      </div>
+                      <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#141517] leading-snug">
+                        {guide.title}
+                      </h2>
+                      <p className="text-sm text-[#54575F] leading-relaxed">
+                        {guide.summary}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectVertical(targetCategory)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>
+                        {targetCategory === 'warehouse'
+                          ? 'Browse Warehouses'
+                          : targetCategory === 'office'
+                          ? 'Browse Offices'
+                          : 'Browse All Listings'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {/* Executive Answer */}
+                  <div className="p-4 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
+                    <p className="text-xs font-semibold text-[#0F4C3A] mb-1">
+                      2026 Market Summary
+                    </p>
+                    <p className="text-sm text-[#141517] leading-relaxed">
+                      {guide.directAnswer}
+                    </p>
+                  </div>
+
+                  {/* Benchmark Rate Table + Key Takeaways */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div className="lg:col-span-7 space-y-2">
+                      <h3 className="text-sm font-semibold text-[#141517]">
+                        {guide.tableTitle}
+                      </h3>
+                      <div className="overflow-x-auto border border-[#E4E2DD] rounded-lg">
+                        <table className="w-full text-left border-collapse text-xs tabular-nums">
+                          <thead className="bg-[#F2F0EB] text-[#141517]">
+                            <tr>
+                              {guide.tableHeaders.map((header) => (
+                                <th
+                                  key={header}
+                                  scope="col"
+                                  className="px-3.5 py-2.5 font-semibold border-b border-[#E4E2DD] whitespace-nowrap"
+                                >
+                                  {header}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E4E2DD]">
+                            {guide.tableRows.map((row, idx) => (
+                              <tr key={idx} className="bg-white">
+                                {row.map((cell, cIdx) => (
+                                  <td
+                                    key={cIdx}
+                                    className={`px-3.5 py-2.5 ${
+                                      cIdx === 0
+                                        ? 'font-semibold text-[#141517]'
+                                        : 'text-[#54575F]'
+                                    }`}
+                                  >
+                                    {cell}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5 space-y-2.5">
+                      <h3 className="text-sm font-semibold text-[#141517]">
+                        Key Transaction Takeaways
+                      </h3>
+                      <ul className="space-y-2.5">
+                        {guide.keyTakeaways.map((point) => (
+                          <li
+                            key={point}
+                            className="flex items-start gap-2 text-sm text-[#54575F]"
+                          >
+                            <Check
+                              className="w-4 h-4 text-[#0F4C3A] shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </main>
       <FaqSection pageContext="guides" />
     </>
   );

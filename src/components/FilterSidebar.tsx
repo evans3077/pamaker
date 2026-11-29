@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 import {
   CurrencyCode,
@@ -7,6 +7,7 @@ import {
   SearchFilters,
 } from '../types/property';
 import { KENYAN_NODES, KES_PER_USD } from '../data/properties';
+import { useModalAccessibility } from '../utils/useModalAccessibility';
 
 interface FilterSidebarProps {
   filters: SearchFilters;
@@ -45,6 +46,14 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   onCloseMobileDrawer,
   isDesktopVisible,
 }) => {
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
+
+  useModalAccessibility({
+    isOpen: isMobileDrawerOpen,
+    onClose: onCloseMobileDrawer,
+    containerRef: mobileDrawerRef,
+  });
+
   const toggleNode = (node: string) => {
     const exists = filters.locationNodes.includes(node);
     const nextNodes = exists
@@ -467,7 +476,11 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             className="fixed inset-0 bg-black/45"
             onClick={onCloseMobileDrawer}
           />
-          <div className="relative w-full max-w-xs bg-white h-full overflow-y-auto px-5 py-4 shadow-xl z-10 flex flex-col justify-between">
+          <div
+            ref={mobileDrawerRef}
+            tabIndex={-1}
+            className="relative w-full max-w-xs bg-white h-full overflow-y-auto px-5 py-4 shadow-xl z-10 flex flex-col justify-between focus:outline-none"
+          >
             <div>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-sm font-semibold text-[#141517]">

@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { PROPERTIES } from '../data/properties';
 import { FAQ_ITEMS } from '../data/agencyContent';
@@ -19,15 +19,18 @@ import {
   calculateMortgageEstimate,
   formatSpecSummary,
   buildWhatsAppInquiryUrl,
+  buildBatchShortlistWhatsAppUrl,
+  buildBookingWhatsAppUrl,
   buildSharePinWhatsAppUrl,
   buildGoogleMapsDirectionsUrl,
   applyHeroQuickSearch,
+  deriveHeroIntentFromFilters,
   computeVerticalCounts,
   computeNodeInventoryStats,
   buildAgencyJsonLd,
 } from './propertySearch';
 
-test('applyHeroQuickSearch maps warehouse intent, location node, and minSqft cleanly', () => {
+test('applyHeroQuickSearch and deriveHeroIntentFromFilters keep two-way sync', () => {
   const result = applyHeroQuickSearch(DEFAULT_FILTERS, {
     intent: 'warehouse',
     query: 'JKIA',
@@ -39,6 +42,15 @@ test('applyHeroQuickSearch maps warehouse intent, location node, and minSqft cle
   assert.equal(result.query, 'JKIA');
   assert.equal(result.minSqft, 8000);
   assert.deepEqual(result.locationNodes, ['Mombasa Road']);
+  assert.equal(deriveHeroIntentFromFilters(result), 'warehouse');
+  assert.equal(
+    deriveHeroIntentFromFilters({ ...DEFAULT_FILTERS, purpose: 'sale' }),
+    'sale'
+  );
+  assert.equal(
+    deriveHeroIntentFromFilters({ ...DEFAULT_FILTERS, purpose: 'lease' }),
+    'rent'
+  );
 });
 
 test('filterProperties filters by warehouse category and 3-phase power', () => {
@@ -137,10 +149,33 @@ test('formatSpecSummary returns category-specific metrics without residential bl
   assert.ok(!warehouseSpecs.some((s) => s.includes('Bed')));
 });
 
-test('buildWhatsAppInquiryUrl, buildSharePinWhatsAppUrl, and buildGoogleMapsDirectionsUrl encode details', () => {
+test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhatsAppUrl, buildSharePinWhatsAppUrl, and buildGoogleMapsDirectionsUrl encode details', () => {
   const url = buildWhatsAppInquiryUrl(PROPERTIES[0], 'KES');
   assert.ok(url.includes('KE-WH-104'));
   assert.ok(url.includes('https://wa.me/254712345678'));
+
+  const batchUrl = buildBatchShortlistWhatsAppUrl(
+    [PROPERTIES[0], PROPERTIES[1]],
+    'USD',
+    '+254 712 345 678'
+  );
+  assert.ok(batchUrl.startsWith('https://wa.me/254712345678?text='));
+  assert.ok(decodeURIComponent(batchUrl).includes('KE-WH-104'));
+  assert.ok(decodeURIComponent(batchUrl).includes('KE-RES-208'));
+  assert.ok(decodeURIComponent(batchUrl).includes('759,690'));
+
+  const bookingUrl = buildBookingWhatsAppUrl({
+    property: PROPERTIES[1],
+    currency: 'KES',
+    deskWhatsapp: '254712345678',
+    bookingRef: 'SE-VW-1024',
+    fullName: 'Grace Mwangi',
+    preferredDate: '2026-12-20',
+    tourMode: 'in_person',
+  });
+  assert.ok(bookingUrl.startsWith('https://wa.me/254722112233?text='));
+  assert.ok(decodeURIComponent(bookingUrl).includes('SE-VW-1024'));
+  assert.ok(decodeURIComponent(bookingUrl).includes('KE-RES-208'));
 
   const sharePin = buildSharePinWhatsAppUrl(PROPERTIES[0]);
   assert.ok(sharePin.includes('KE-WH-104'));

@@ -54,7 +54,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: 'Cabro industrial park · 40ft container access',
     imageUrl: '/src/assets/images/prop_mombasa_warehouse_1795884992770.jpg',
-    photoCount: 14,
+    images: [
+      {
+        url: '/src/assets/images/prop_mombasa_warehouse_1795884992770.jpg',
+        caption: 'High-clearance loading bays and cabro marshaling apron',
+      },
+      {
+        url: '/src/assets/images/prop_industrial_godown_1795886447599.jpg',
+        caption: '40ft container articulation court & Logistics Gate B',
+      },
+      {
+        url: '/src/assets/images/prop_westlands_office_1795884992187.jpg',
+        caption: 'Carpeted executive mezzanine office wing',
+      },
+      {
+        url: '/src/assets/images/prop_tatu_land_1795884994871.jpg',
+        caption: 'Industrial corridor approach off Airport North Road',
+      },
+    ],
+    photoCount: 4,
     floorAreaSqft: 10000,
     eaveHeightM: 9,
     threePhasePower: true,
@@ -101,7 +119,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'approximate_radius',
     roadAccess: 'Tarmac estate lane · Electric perimeter',
     imageUrl: '/src/assets/images/prop_karen_villa_1795884991581.jpg',
-    photoCount: 22,
+    images: [
+      {
+        url: '/src/assets/images/prop_karen_villa_1795884991581.jpg',
+        caption: 'South elevation dressed stone & cedar veranda',
+      },
+      {
+        url: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
+        caption: 'Evening garden lounge and indigenous canopy lawn',
+      },
+      {
+        url: '/src/assets/images/prop_runda_townhouse_1795886446738.jpg',
+        caption: 'Gated stone driveway & double-bay arrival court',
+      },
+      {
+        url: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
+        caption: 'Double-height reception & dining interior',
+      },
+    ],
+    photoCount: 4,
     bedrooms: 5,
     bathrooms: 5,
     hasDsq: true,
@@ -149,7 +185,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: 'Tarmac highway frontage · Expressway access',
     imageUrl: '/src/assets/images/prop_westlands_office_1795884992187.jpg',
-    photoCount: 11,
+    images: [
+      {
+        url: '/src/assets/images/prop_westlands_office_1795884992187.jpg',
+        caption: 'Fitted executive boardroom & acoustic glazing',
+      },
+      {
+        url: '/src/assets/images/prop_upperhill_tower_1795886446595.jpg',
+        caption: 'Glass curtain-wall Grade-A commercial tower facade',
+      },
+      {
+        url: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
+        caption: 'Open-plan lounge & reception kitchenette zone',
+      },
+      {
+        url: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
+        caption: 'Westlands skyline outlook at dusk',
+      },
+    ],
+    photoCount: 4,
     floorAreaSqft: 4200,
     parkingBays: 10,
     grade: 'A',
@@ -193,7 +247,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: 'Tarmac avenue · 24/7 manned gate',
     imageUrl: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
-    photoCount: 16,
+    images: [
+      {
+        url: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
+        caption: 'Sunlit corner living room opening to leafy balcony',
+      },
+      {
+        url: '/src/assets/images/prop_karen_villa_1795884991581.jpg',
+        caption: 'Landscaped resident courtyard & garden terrace',
+      },
+      {
+        url: '/src/assets/images/prop_runda_townhouse_1795886446738.jpg',
+        caption: 'Gated tarmac entrance with 24/7 manned security',
+      },
+      {
+        url: '/src/assets/images/prop_westlands_office_1795884992187.jpg',
+        caption: 'Contemporary kitchen & utility corridor finish',
+      },
+    ],
+    photoCount: 4,
     bedrooms: 3,
     bathrooms: 3,
     hasDsq: true,
@@ -237,7 +309,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: 'Tarmac spine road · Underground power & water',
     imageUrl: '/src/assets/images/prop_tatu_land_1795884994871.jpg',
-    photoCount: 8,
+    images: [
+      {
+        url: '/src/assets/images/prop_tatu_land_1795884994871.jpg',
+        caption: 'Level red-soil commercial parcel in Tatu SEZ',
+      },
+      {
+        url: '/src/assets/images/prop_industrial_godown_1795886447599.jpg',
+        caption: 'Adjacent completed SEZ logistics park along spine road',
+      },
+      {
+        url: '/src/assets/images/prop_upperhill_tower_1795886446595.jpg',
+        caption: 'Permitted mixed-use commercial zoning benchmark',
+      },
+      {
+        url: '/src/assets/images/prop_mombasa_warehouse_1795884992770.jpg',
+        caption: '3-phase underground power & cabro tarmac frontage',
+      },
+    ],
+    photoCount: 4,
     landAcres: 0.5,
     plotDimensions: '100 x 217 ft',
     tenure: '99-yr Leasehold',
@@ -284,7 +374,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: 'Heavy-duty cabro yard · 40ft container bay',
     imageUrl: '/src/assets/images/prop_industrial_godown_1795886447599.jpg',
-    photoCount: 15,
+    images: [
+      {
+        url: '/src/assets/images/prop_industrial_godown_1795886447599.jpg',
+        caption: 'Hydraulic dock levelers & 35m container apron',
+      },
+      {
+        url: '/src/assets/images/prop_mombasa_warehouse_1795884992770.jpg',
+        caption: '10.5m clear-span warehouse interior for 5-tier racking',
+      },
+      {
+        url: '/src/assets/images/prop_westlands_office_1795884992187.jpg',
+        caption: 'Mezzanine administration & dispatch suite',
+      },
+      {
+        url: '/src/assets/images/prop_tatu_land_1795884994871.jpg',
+        caption: 'Tatu Industrial Park access & weighbridge corridor',
+      },
+    ],
+    photoCount: 4,
     floorAreaSqft: 18500,
     eaveHeightM: 10.5,
     threePhasePower: true,
@@ -336,7 +444,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: 'Tarmac frontage · High-speed lifts',
     imageUrl: '/src/assets/images/prop_upperhill_tower_1795886446595.jpg',
-    photoCount: 9,
+    images: [
+      {
+        url: '/src/assets/images/prop_upperhill_tower_1795886446595.jpg',
+        caption: 'Green-Star commercial tower on Hospital Road',
+      },
+      {
+        url: '/src/assets/images/prop_westlands_office_1795884992187.jpg',
+        caption: 'Column-free executive corner suite interior',
+      },
+      {
+        url: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
+        caption: 'Panoramic Upper Hill & Nairobi National Park horizon',
+      },
+      {
+        url: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
+        caption: 'Visitor lobby & dual high-speed elevator core',
+      },
+    ],
+    photoCount: 4,
     floorAreaSqft: 2600,
     parkingBays: 5,
     grade: 'A',
@@ -378,7 +504,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'approximate_radius',
     roadAccess: 'Cabro gated court · Tarmac approach',
     imageUrl: '/src/assets/images/prop_runda_townhouse_1795886446738.jpg',
-    photoCount: 18,
+    images: [
+      {
+        url: '/src/assets/images/prop_runda_townhouse_1795886446738.jpg',
+        caption: 'Showhouse stone-and-cedar elevation in Runda Grove',
+      },
+      {
+        url: '/src/assets/images/prop_karen_villa_1795884991581.jpg',
+        caption: 'Private garden patio & mature perimeter trees',
+      },
+      {
+        url: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
+        caption: 'Open-plan living room & bespoke timber joinery',
+      },
+      {
+        url: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
+        caption: 'Evening architectural lighting & gated courtyard',
+      },
+    ],
+    photoCount: 4,
     bedrooms: 4,
     bathrooms: 4,
     hasDsq: true,
@@ -428,7 +572,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: 'Tarmac & cabro yard · Rigid & semi-trailer access',
     imageUrl: '/src/assets/images/prop_mombasa_warehouse_1795884992770.jpg',
-    photoCount: 10,
+    images: [
+      {
+        url: '/src/assets/images/prop_mombasa_warehouse_1795884992770.jpg',
+        caption: 'Likoni Road industrial bay & reinforced concrete slab',
+      },
+      {
+        url: '/src/assets/images/prop_industrial_godown_1795886447599.jpg',
+        caption: 'Shared cabro turning yard for rigid & semi-trailers',
+      },
+      {
+        url: '/src/assets/images/prop_westlands_office_1795884992187.jpg',
+        caption: 'Partitioned accounts & logistics dispatch office',
+      },
+      {
+        url: '/src/assets/images/prop_tatu_land_1795884994871.jpg',
+        caption: 'Enterprise Road & Southern Bypass arterial link',
+      },
+    ],
+    photoCount: 4,
     floorAreaSqft: 6800,
     eaveHeightM: 7.5,
     threePhasePower: true,
@@ -475,7 +637,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'approximate_radius',
     roadAccess: 'Tarmac beach road · 180m ocean walk',
     imageUrl: '/src/assets/images/prop_diani_coastal_villa_1795886446292.jpg',
-    photoCount: 20,
+    images: [
+      {
+        url: '/src/assets/images/prop_diani_coastal_villa_1795886446292.jpg',
+        caption: 'Coral stone pool terrace & mvule timber pergola',
+      },
+      {
+        url: '/src/assets/images/prop_karen_villa_1795884991581.jpg',
+        caption: 'Breezy indoor-outdoor Swahili veranda living zone',
+      },
+      {
+        url: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
+        caption: 'Sunset architectural facade & coastal palms',
+      },
+      {
+        url: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
+        caption: 'Furnished master bedroom suite & teak finishes',
+      },
+    ],
+    photoCount: 4,
     bedrooms: 4,
     bathrooms: 4,
     hasDsq: true,
@@ -519,7 +699,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: '350m compacted murram to Eastern Bypass tarmac',
     imageUrl: '/src/assets/images/prop_tatu_land_1795884994871.jpg',
-    photoCount: 7,
+    images: [
+      {
+        url: '/src/assets/images/prop_tatu_land_1795884994871.jpg',
+        caption: 'Beaconed 1/4-acre residential plot off Eastern Bypass',
+      },
+      {
+        url: '/src/assets/images/prop_runda_townhouse_1795886446738.jpg',
+        caption: 'Adjacent controlled gated residence typology',
+      },
+      {
+        url: '/src/assets/images/prop_karen_villa_1795884991581.jpg',
+        caption: 'Residential development concept for 100 x 108 ft parcel',
+      },
+      {
+        url: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
+        caption: 'Perimeter masonry boundary & piped water zone',
+      },
+    ],
+    photoCount: 4,
     landAcres: 0.25,
     plotDimensions: '100 x 108 ft',
     tenure: 'Freehold',
@@ -563,7 +761,25 @@ export const PROPERTIES: Property[] = [
     locationPrecision: 'exact',
     roadAccess: 'Tarmac cul-de-sac · 24/7 diplomatic guard',
     imageUrl: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
-    photoCount: 14,
+    images: [
+      {
+        url: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
+        caption: 'Turnkey furnished living & dining diplomatic suite',
+      },
+      {
+        url: '/src/assets/images/prop_westlands_office_1795884992187.jpg',
+        caption: 'High-speed fibre study & work-from-home desk corner',
+      },
+      {
+        url: '/src/assets/images/prop_diani_coastal_villa_1795886446292.jpg',
+        caption: 'Heated pool deck & resident leisure terrace',
+      },
+      {
+        url: '/src/assets/images/prop_upperhill_tower_1795886446595.jpg',
+        caption: 'Peponi / Westlands high-rise skyline views',
+      },
+    ],
+    photoCount: 4,
     bedrooms: 2,
     bathrooms: 2,
     hasDsq: false,

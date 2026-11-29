@@ -11,7 +11,11 @@ import {
 import { FilterSidebar } from './FilterSidebar';
 import { PropertyGrid } from './PropertyGrid';
 import { InteractiveMapPane } from './InteractiveMapPane';
-import { formatPropertyPrice } from '../utils/propertySearch';
+import { AGENCY_PROFILE } from '../data/agencyContent';
+import {
+  formatPropertyPrice,
+  sanitizeWhatsappNumber,
+} from '../utils/propertySearch';
 
 interface SplitSearchLayoutProps {
   properties: Property[];
@@ -61,9 +65,14 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
 
   const showGridDesktop = viewMode !== 'map';
   const showMapDesktop = viewMode !== 'grid';
+  const mobileWhatsappHref = `https://wa.me/${sanitizeWhatsappNumber(
+    AGENCY_PROFILE.localWhatsapp
+  )}?text=${encodeURIComponent(
+    'Hello Savanna Estates, I would like assistance finding a verified property in Kenya.'
+  )}`;
 
   return (
-    <main className="max-w-[1600px] mx-auto w-full lg:flex-none lg:h-[calc(100vh-128px)] flex flex-col lg:flex-row overflow-hidden relative border-b border-[#E4E2DD]">
+    <main className="max-w-[1600px] mx-auto w-full lg:flex-none lg:h-[clamp(560px,calc(100vh-128px),820px)] flex flex-col lg:flex-row overflow-hidden relative border-b border-[#E4E2DD]">
       {/* Zone A: Advanced Filtering Sidebar */}
       <FilterSidebar
         filters={filters}
@@ -75,6 +84,46 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         onCloseMobileDrawer={onCloseMobileFilter}
         isDesktopVisible={showDesktopSidebar}
       />
+
+      {/* Tablet View Switcher Bar (768px - 1023px) */}
+      <div className="hidden md:flex lg:hidden items-center justify-between gap-3 px-4 py-2.5 bg-[#FAF9F6] border-b border-[#E4E2DD] shrink-0">
+        <p className="text-xs font-medium text-[#54575F] tabular-nums">
+          <span className="font-semibold text-[#141517]">{properties.length}</span>{' '}
+          verified Kenyan properties
+        </p>
+        <div
+          role="group"
+          aria-label="Tablet list and map switcher"
+          className="inline-flex items-center p-0.5 bg-white border border-[#E4E2DD] rounded-lg"
+        >
+          <button
+            type="button"
+            onClick={() => setMobileView('list')}
+            aria-pressed={mobileView === 'list'}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+              mobileView === 'list'
+                ? 'bg-[#141517] text-white'
+                : 'text-[#54575F] hover:text-[#141517]'
+            }`}
+          >
+            <List className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>List View</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView('map')}
+            aria-pressed={mobileView === 'map'}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+              mobileView === 'map'
+                ? 'bg-[#141517] text-white'
+                : 'text-[#54575F] hover:text-[#141517]'
+            }`}
+          >
+            <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Map View</span>
+          </button>
+        </div>
+      </div>
 
       {/* Zone B: Grid-Based Property Listing Cards */}
       <div
@@ -111,7 +160,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         aria-label="Interactive property map"
         className={`${
           mobileView === 'map'
-            ? 'flex flex-col h-[calc(100vh-185px)]'
+            ? 'flex flex-col h-[calc(100vh-185px)] md:h-[calc(100vh-160px)] md:min-h-[480px]'
             : 'hidden'
         } ${
           showMapDesktop ? 'lg:flex' : 'lg:hidden'
@@ -165,8 +214,8 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         )}
       </aside>
 
-      {/* Mobile Sticky Bottom Switcher (<= 12% viewport height) */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-[#E4E2DD] px-4 py-2.5 flex items-center justify-between gap-3">
+      {/* Mobile Sticky Bottom Switcher (<= 12% viewport height, phones only) */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-[#E4E2DD] px-4 py-2.5 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() =>
@@ -188,7 +237,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         </button>
 
         <a
-          href="https://wa.me/254712345678?text=Hello%20Savanna%20Estates%2C%20I%20would%20like%20assistance%20finding%20a%20property%20in%20Kenya."
+          href={mobileWhatsappHref}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] rounded-lg"

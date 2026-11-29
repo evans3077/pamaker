@@ -333,15 +333,69 @@ export function formatSpecSummary(property: Property): string[] {
   }
 }
 
+export function sanitizeWhatsappNumber(phone: string): string {
+  const digits = phone.replace(/[^\d]/g, '');
+  if (/^0[17]\d{8}$/.test(digits)) {
+    return `254${digits.slice(1)}`;
+  }
+  return digits;
+}
+
 export function buildWhatsAppInquiryUrl(
   property: Property,
   currency: CurrencyCode
 ): string {
   const priceText = formatPropertyPrice(property, currency);
   const message = `Hello ${property.agentName}, I'm interested in ${property.title} (Ref: ${property.refCode}) in ${property.locationNode} listed at ${priceText}. Is it available for viewing?`;
-  return `https://wa.me/${property.agentWhatsapp}?text=${encodeURIComponent(
+  return `https://wa.me/${sanitizeWhatsappNumber(property.agentWhatsapp)}?text=${encodeURIComponent(
     message
   )}`;
+}
+
+export function buildBatchShortlistWhatsAppUrl(
+  properties: Property[],
+  currency: CurrencyCode,
+  deskWhatsapp: string
+): string {
+  const lines = properties.map(
+    (p) =>
+      `- ${p.title} (Ref: ${p.refCode} · ${p.locationNode} · ${formatPropertyPrice(
+        p,
+        currency
+      )})`
+  );
+  const message = `Hello Savanna Estates, I saved these properties and would like to arrange viewings:\n${lines.join(
+    '\n'
+  )}`;
+  return `https://wa.me/${sanitizeWhatsappNumber(deskWhatsapp)}?text=${encodeURIComponent(
+    message
+  )}`;
+}
+
+export function buildBookingWhatsAppUrl(params: {
+  property: Property | null;
+  currency: CurrencyCode;
+  deskWhatsapp: string;
+  bookingRef: string;
+  fullName: string;
+  preferredDate: string;
+  tourMode: 'in_person' | 'live_video';
+}): string {
+  const recipient = sanitizeWhatsappNumber(
+    params.property?.agentWhatsapp ?? params.deskWhatsapp
+  );
+  const targetText = params.property
+    ? `${params.property.title} (Ref: ${params.property.refCode}, ${formatPropertyPrice(
+        params.property,
+        params.currency
+      )})`
+    : 'a curated Kenyan property tour';
+  const modeLabel =
+    params.tourMode === 'live_video' ? 'Live Video Tour' : 'In-Person Viewing';
+  const message = `Hello${
+    params.property ? ` ${params.property.agentName}` : ' Savanna Estates'
+  }, I just logged viewing booking ${params.bookingRef} (${modeLabel}) for ${params.preferredDate} on ${targetText}. Name: ${params.fullName}.`;
+  return `https://wa.me/${recipient}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildSharePinWhatsAppUrl(property: Property): string {
@@ -358,11 +412,30 @@ export function buildGoogleMapsDirectionsUrl(property: Property): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${property.lat},${property.lng}&travelmode=driving`;
 }
 
+export type HeroQuickIntent =
+  | 'all'
+  | 'sale'
+  | 'rent'
+  | 'office'
+  | 'warehouse'
+  | 'land';
+
+export function deriveHeroIntentFromFilters(
+  filters: SearchFilters
+): HeroQuickIntent {
+  if (filters.category === 'office') return 'office';
+  if (filters.category === 'warehouse') return 'warehouse';
+  if (filters.category === 'land') return 'land';
+  if (filters.purpose === 'sale') return 'sale';
+  if (filters.purpose === 'rent' || filters.purpose === 'lease') return 'rent';
+  return 'all';
+}
+
 export function applyHeroQuickSearch(
   base: SearchFilters,
   params: {
-    intent: 'all' | 'sale' | 'rent' | 'office' | 'warehouse' | 'land';
-    query: string;
+    intent: HeroQuickIntent;
+    query?: string;
     locationNode: string;
     minBedrooms?: number | null;
     minSqft?: number | null;
@@ -371,7 +444,7 @@ export function applyHeroQuickSearch(
 ): SearchFilters {
   const next: SearchFilters = {
     ...DEFAULT_FILTERS,
-    query: params.query.trim(),
+    query: params.query !== undefined ? params.query.trim() : base.query,
     locationNodes: params.locationNode ? [params.locationNode] : [],
     minBedrooms: params.minBedrooms ?? null,
     minSqft: params.minSqft ?? null,
@@ -396,7 +469,7 @@ export function applyHeroQuickSearch(
       break;
     case 'all':
     default:
-      next.purpose = base.purpose === 'all' ? 'all' : 'all';
+      next.purpose = 'all';
       break;
   }
 
