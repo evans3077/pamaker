@@ -164,7 +164,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
   };
 
   return (
-    <main className="flex-1 bg-[#FAF9F6] pb-16 lg:pb-12">
+    <main className="flex-1 bg-[#FAF9F6] pb-24 lg:pb-12">
       {/* Top Breadcrumb & Action Bar */}
       <div className="bg-white border-b border-[#E4E2DD]">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -530,6 +530,38 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
         isOpen={isLightboxOpen}
         onClose={() => setIsLightboxOpen(false)}
       />
+
+      {/* Mobile Sticky Conversion Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E2DD] px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+        <div className="min-w-0">
+          <p className="text-[10px] font-mono text-[#54575F] truncate">
+            {property.refCode} · {property.locationNode}
+          </p>
+          <p className="text-sm font-bold text-[#0F4C3A] tabular-nums truncate">
+            {priceDisplay}
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`WhatsApp agent about ${property.refCode}`}
+            className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg whitespace-nowrap"
+          >
+            <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => onBookViewing(property)}
+            className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg whitespace-nowrap"
+          >
+            <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Book Viewing</span>
+          </button>
+        </div>
+      </div>
     </main>
   );
 };

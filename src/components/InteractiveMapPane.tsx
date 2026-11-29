@@ -595,7 +595,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         <div
           role="dialog"
           aria-label={`Map preview for ${selectedProperty.title}`}
-          className="absolute bottom-4 left-3 right-20 sm:right-auto sm:w-80 bg-white border border-[#E4E2DD] rounded-xl shadow-lg overflow-hidden z-30"
+          className="absolute bottom-4 left-3 right-20 sm:right-auto sm:w-[344px] bg-white border border-[#E4E2DD] rounded-xl shadow-lg overflow-hidden z-30"
         >
           <div className="flex gap-3 p-3">
             <img
@@ -638,28 +638,28 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             </div>
           </div>
           <div className="px-3 py-2 bg-[#FAF9F6] border-t border-[#E4E2DD] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 shrink-0">
               <Link
                 to={`/property/${selectedProperty.slug}`}
                 state={{ returnSearch }}
-                className="text-xs font-semibold text-[#0F4C3A] hover:underline"
+                className="text-xs font-semibold text-[#0F4C3A] hover:underline whitespace-nowrap"
               >
                 Full Dossier
               </Link>
               <button
                 type="button"
                 onClick={() => onSelectProperty(selectedProperty)}
-                className="text-xs font-medium text-[#54575F] hover:text-[#141517]"
+                className="text-xs font-medium text-[#54575F] hover:text-[#141517] whitespace-nowrap"
               >
                 Quick View
               </button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <a
                 href={buildWhatsAppInquiryUrl(selectedProperty, currency)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#0F4C3A] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#0F4C3A] hover:underline whitespace-nowrap"
               >
                 <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>WhatsApp</span>
@@ -668,7 +668,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 href={buildGoogleMapsDirectionsUrl(selectedProperty)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[#141517] text-white rounded hover:bg-[#0F4C3A] transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[#141517] text-white rounded hover:bg-[#0F4C3A] transition-colors whitespace-nowrap"
               >
                 <Navigation className="w-3 h-3" aria-hidden="true" />
                 <span>Navigate</span>

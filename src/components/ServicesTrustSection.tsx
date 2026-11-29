@@ -58,7 +58,7 @@ export const ServicesTrustSection: React.FC<ServicesTrustSectionProps> = ({
                 className="p-4 bg-white border border-[#E4E2DD] rounded-xl flex flex-col justify-between gap-2"
               >
                 <div>
-                  <p className="font-editorial text-2xl sm:text-3xl font-semibold text-[#0F4C3A] tabular-nums leading-none">
+                  <p className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[#0F4C3A] tabular-nums leading-tight">
                     {metric.value}
                   </p>
                   <p className="text-[11px] font-mono text-[#9A6B3E] mt-1">

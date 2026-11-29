@@ -46,7 +46,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Back to Properties Search</span>
             </button>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#54575F]">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#54575F]">
               <span className="inline-flex items-center gap-1 font-semibold text-[#141517]">
                 <Star
                   className="w-3.5 h-3.5 fill-[#9A6B3E] text-[#9A6B3E]"
@@ -58,12 +58,11 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               <span className="tabular-nums">
                 {GOOGLE_REVIEW_SUMMARY.reviewCount} Verified Google Reviews
               </span>
-              <span aria-hidden="true">·</span>
               <a
                 href={GOOGLE_REVIEW_SUMMARY.googlePlaceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#0F4C3A] font-medium hover:underline"
+                className="inline-flex items-center gap-1 text-[#0F4C3A] font-medium hover:underline whitespace-nowrap"
               >
                 <span>View on Google Maps</span>
                 <ExternalLink className="w-3 h-3" aria-hidden="true" />

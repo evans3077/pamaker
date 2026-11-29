@@ -216,15 +216,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         <AnimatePresence mode="sync">
           <motion.div
             key={activeSlide.id}
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.04 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.02 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, transition: { duration: 0.25 } }}
             transition={
               prefersReducedMotion
                 ? { duration: 0 }
                 : {
-                    opacity: { duration: 1.0, ease: [0.16, 1, 0.3, 1] },
-                    scale: { duration: 7.5, ease: 'linear' },
+                    opacity: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
+                    scale: { duration: 5.5, ease: 'linear' },
                   }
             }
             className="absolute inset-0"
