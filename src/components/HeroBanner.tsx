@@ -204,7 +204,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   const glassSelectClass = isOverlayExpanded
     ? 'bg-[#FAF9F6] border-[#E4E2DD] text-[#141517] focus:border-[#0F4C3A]'
-    : 'bg-white/12 border-white/25 text-white hover:bg-white/20 focus:bg-white focus:text-[#141517] [&_option]:text-[#141517] [&_option]:bg-white';
+    : 'bg-white/[0.08] border-white/25 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] hover:bg-white/15 focus:bg-white focus:text-[#141517] [&_option]:text-[#141517] [&_option]:bg-white';
 
   return (
     <section
@@ -265,14 +265,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </motion.div>
         </AnimatePresence>
 
-        {/* Measured Contrast Scrims preserving rich center/right media clarity */}
+        {/* Measured Contrast Scrims: protect upper-left editorial copy while leaving lower hero photography luminous behind the resting glass bar */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#141517]/60 via-[#141517]/28 to-[#141517]/88 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-b from-[#141517]/55 via-[#141517]/10 to-[#141517]/18 pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#141517]/80 via-[#141517]/40 to-[#141517]/15 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-r from-[#141517]/65 via-[#141517]/22 to-transparent pointer-events-none"
         />
 
         {/* Upper Editorial Focal Zone */}
@@ -413,16 +413,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             }}
             data-glass-state={isOverlayExpanded ? 'expanded' : 'resting'}
             aria-label="Property category and corridor launcher"
-            className={`rounded-xl border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] p-2.5 sm:p-3.5 space-y-2 sm:space-y-3 ${
+            className={`rounded-xl border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isOverlayExpanded
-                ? 'bg-white/95 backdrop-blur-xl border-[#E4E2DD] text-[#141517] shadow-2xl'
-                : 'bg-[#141517]/28 backdrop-blur-md border-white/25 text-white shadow-md hover:border-white/40'
+                ? 'bg-white/95 backdrop-blur-xl border-[#E4E2DD] text-[#141517] shadow-2xl p-2.5 sm:p-3.5 space-y-2 sm:space-y-3'
+                : 'bg-white/[0.08] backdrop-blur-[5px] border-white/25 text-white shadow-[0_4px_20px_rgba(0,0,0,0.08)] p-2 sm:p-2.5 space-y-1.5 sm:space-y-2 hover:border-white/45'
             }`}
           >
-            {/* Intent Tabs + Collapse Handle */}
+            {/* Intent Tabs + Expand/Collapse Handle */}
             <div
-              className={`flex items-start sm:items-center justify-between gap-2 pb-2 border-b transition-colors duration-200 ${
-                isOverlayExpanded ? 'border-[#E4E2DD]' : 'border-white/20'
+              className={`flex items-start sm:items-center justify-between gap-2 pb-1.5 sm:pb-2 border-b transition-colors duration-200 ${
+                isOverlayExpanded ? 'border-[#E4E2DD]' : 'border-white/15'
               }`}
             >
               <div
@@ -438,14 +438,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => emitSearch(tab.value, selectedNode, '', false)}
-                      className={`px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center focus-visible:outline-2 focus-visible:outline-offset-1 ${
+                      className={`px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center focus-visible:outline-2 focus-visible:outline-offset-1 ${
                         active
                           ? isOverlayExpanded
                             ? 'bg-[#0F4C3A] text-white focus-visible:outline-[#0F4C3A]'
-                            : 'bg-white/28 text-white border border-white/40 focus-visible:outline-white'
+                            : 'bg-white/22 text-white border border-white/40 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)] focus-visible:outline-white'
                           : isOverlayExpanded
                           ? 'text-[#54575F] hover:text-[#141517] bg-[#FAF9F6] sm:bg-transparent hover:bg-[#F2F0EB] focus-visible:outline-[#0F4C3A]'
-                          : 'text-white/90 hover:text-white bg-white/8 sm:bg-transparent hover:bg-white/15 focus-visible:outline-white'
+                          : 'text-white/95 hover:text-white bg-transparent hover:bg-white/15 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] focus-visible:outline-white'
                       }`}
                     >
                       {tab.label}
@@ -454,7 +454,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 })}
               </div>
 
-              {isOverlayExpanded && (
+              {isOverlayExpanded ? (
                 <button
                   type="button"
                   onClick={collapseOverlay}
@@ -463,6 +463,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 >
                   <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Minimize</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHoverSuppressed(false);
+                    setIsTappedOpen(true);
+                  }}
+                  aria-label="Expand filter overlay"
+                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 rounded-md transition-colors shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+                >
+                  <Sliders className="w-3 h-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">Expand</span>
                 </button>
               )}
             </div>
@@ -562,7 +576,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   className={`w-full h-9 sm:h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     isOverlayExpanded
                       ? 'text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] focus-visible:outline-[#0F4C3A]'
-                      : 'text-white bg-[#0F4C3A]/80 hover:bg-[#0F4C3A] border border-white/25 focus-visible:outline-white'
+                      : 'text-white bg-white/15 hover:bg-white/25 border border-white/35 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] focus-visible:outline-white'
                   }`}
                 >
                   Show {resultCount} {resultCount === 1 ? 'Property' : 'Properties'}

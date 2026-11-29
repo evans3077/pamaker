@@ -59,10 +59,13 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     });
     expect(form).toHaveAttribute('data-glass-state', 'resting');
     expect(
+      screen.getByRole('button', { name: /Expand filter overlay/i })
+    ).toBeInTheDocument();
+    expect(
       screen.queryByRole('button', { name: /Collapse filter overlay/i })
     ).toBeNull();
 
-    // Hover expands overlay and shows Minimize control
+    // Hover expands overlay and swaps Expand -> Minimize control
     fireEvent.mouseEnter(form);
     expect(form).toHaveAttribute('data-glass-state', 'expanded');
     expect(
@@ -80,8 +83,8 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     fireEvent.keyDown(form, { key: 'Escape' });
     expect(form).toHaveAttribute('data-glass-state', 'resting');
 
-    // Tap/click expands, Minimize collapses
-    fireEvent.click(form);
+    // Explicit Expand button click expands, Minimize collapses
+    fireEvent.click(screen.getByRole('button', { name: /Expand filter overlay/i }));
     expect(form).toHaveAttribute('data-glass-state', 'expanded');
     const minimizeBtn = within(form).getByRole('button', {
       name: /Collapse filter overlay/i,
@@ -89,7 +92,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     fireEvent.click(minimizeBtn);
     expect(form).toHaveAttribute('data-glass-state', 'resting');
 
-    // Tap expands again, outside pointerdown collapses
+    // Tap form expands again, outside pointerdown collapses
     fireEvent.click(form);
     expect(form).toHaveAttribute('data-glass-state', 'expanded');
     fireEvent.pointerDown(document.body);
