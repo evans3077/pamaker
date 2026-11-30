@@ -132,12 +132,15 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-[#E4E2DD]">
+              <div className="pt-3 border-t border-[#E4E2DD] space-y-1">
                 <p className="text-xs font-semibold text-[#141517]">
                   {rev.authorName}
                 </p>
                 <p className="text-[11px] text-[#54575F]">
                   {rev.authorRole} · {rev.locationOrOrigin}
+                </p>
+                <p className="text-[11px] font-medium text-[#0F4C3A]">
+                  {rev.dealAttribution}
                 </p>
               </div>
             </article>

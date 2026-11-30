@@ -66,6 +66,24 @@ describe('Kenyan & international conversion form validation', () => {
       askingPrice: 'negotiable',
     });
     expect(badListing.valid).toBe(false);
+    expect(badListing.field).toBe('askingPrice');
+
+    const badBookingPhone = validateViewingBookingForm({
+      fullName: 'Grace Mwangi',
+      phone: 'abc',
+      email: 'grace@savanna.co.ke',
+      preferredDate: '2026-12-02',
+      todayIso: '2026-11-29',
+    });
+    expect(badBookingPhone.valid).toBe(false);
+    expect(badBookingPhone.field).toBe('phone');
+
+    const badCallbackName = validateCallbackForm({
+      name: 'D',
+      phone: '+254722112233',
+    });
+    expect(badCallbackName.valid).toBe(false);
+    expect(badCallbackName.field).toBe('name');
 
     const okCallback = validateCallbackForm({
       name: 'David',

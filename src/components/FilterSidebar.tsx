@@ -86,6 +86,23 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     return currency === 'KES' ? parsed : Math.round(parsed * KES_PER_USD);
   };
 
+  const activeFilterCount =
+    (filters.purpose !== 'all' ? 1 : 0) +
+    (filters.category !== 'all' ? 1 : 0) +
+    filters.locationNodes.length +
+    (filters.minPriceKes !== null ? 1 : 0) +
+    (filters.maxPriceKes !== null ? 1 : 0) +
+    (filters.minBedrooms !== null ? 1 : 0) +
+    (filters.minSqft !== null ? 1 : 0) +
+    (filters.minAcres !== null ? 1 : 0) +
+    (filters.hasDsq ? 1 : 0) +
+    (filters.threePhasePower ? 1 : 0) +
+    (filters.truckAccess40ft ? 1 : 0) +
+    (filters.borehole ? 1 : 0) +
+    (filters.backupGenerator ? 1 : 0) +
+    (filters.readyTitleOnly ? 1 : 0) +
+    (filters.offPlanOnly ? 1 : 0);
+
   const sidebarContent = (
     <div className="space-y-6 pb-8">
       {/* Header inside sidebar */}
@@ -96,6 +113,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           </h2>
           <p className="text-xs text-[#54575F] tabular-nums">
             {resultCount} matching {resultCount === 1 ? 'listing' : 'listings'}
+            {activeFilterCount > 0 ? ` · ${activeFilterCount} active` : ''}
           </p>
         </div>
         <button
@@ -479,9 +497,9 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           <div
             ref={mobileDrawerRef}
             tabIndex={-1}
-            className="relative w-full max-w-xs bg-white h-full overflow-y-auto px-5 py-4 shadow-xl z-10 flex flex-col justify-between focus:outline-none"
+            className="relative w-full max-w-xs bg-white h-full overflow-hidden shadow-xl z-10 flex flex-col focus:outline-none"
           >
-            <div>
+            <div className="flex-1 overflow-y-auto px-5 pt-4 pb-5 pane-scroll">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-sm font-semibold text-[#141517]">
                   Search Filters
@@ -497,13 +515,22 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </div>
               {sidebarContent}
             </div>
-            <div className="sticky bottom-0 bg-white pt-3 pb-2 border-t border-[#E4E2DD]">
+            <div className="shrink-0 bg-white px-5 py-3 border-t border-[#E4E2DD] flex items-center gap-2">
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={onReset}
+                  className="px-3.5 py-2.5 text-xs font-semibold text-[#141517] bg-[#FAF9F6] border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors whitespace-nowrap"
+                >
+                  Reset ({activeFilterCount})
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onCloseMobileDrawer}
-                className="w-full py-2.5 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+                className="flex-1 py-2.5 px-3 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors tabular-nums"
               >
-                Show {resultCount}{' '}
+                Apply · Show {resultCount}{' '}
                 {resultCount === 1 ? 'Property' : 'Properties'}
               </button>
             </div>

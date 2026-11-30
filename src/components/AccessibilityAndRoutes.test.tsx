@@ -171,7 +171,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     expect(document.activeElement).toBe(listBtn);
   });
 
-  test('PropertyGrid exposes polite aria-live result count and status empty state', () => {
+  test('PropertyGrid exposes polite aria-live pagination count, Show More expansion, and corridor recovery in empty state', () => {
     render(
       <MemoryRouter initialEntries={['/?q=nonexistentkenyacountyz']}>
         <App />
@@ -184,8 +184,18 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     const emptyStatus = screen.getByRole('status');
     expect(emptyStatus).toHaveTextContent(/no matching properties/i);
 
-    fireEvent.click(within(emptyStatus).getByRole('button', { name: /reset all filters/i }));
-    expect(screen.getByText(/12 verified listings/i)).toBeInTheDocument();
+    // Click Karen recovery suggestion -> restores Karen result
+    fireEvent.click(within(emptyStatus).getByRole('button', { name: 'Karen' }));
+    expect(screen.getByText(/Showing 1–1 of 1 verified listing/i)).toBeInTheDocument();
+
+    // Reset via Clear all chip -> renders first 6 of 12 and expands to 12 on Show More
+    fireEvent.click(screen.getByRole('button', { name: /Clear all/i }));
+    expect(screen.getByText(/Showing 1–6 of 12 verified listings/i)).toBeInTheDocument();
+    const showMoreBtn = screen.getByRole('button', {
+      name: /Show 6 More Properties/i,
+    });
+    fireEvent.click(showMoreBtn);
+    expect(screen.getByText(/Showing 1–12 of 12 verified listings/i)).toBeInTheDocument();
   });
 
   test('FaqSection toggles disclosure panels with valid aria-controls and topic scope', () => {
@@ -241,5 +251,78 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
 
       unmount();
     }
+  });
+
+  test('Semantic corridor landing routes pre-apply filters and display corridor context banner', () => {
+    render(
+      <MemoryRouter initialEntries={['/warehouses/mombasa-road']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByRole('heading', {
+        name: /Mombasa Road Warehouses & 40ft Logistics Godowns/i,
+      })
+    ).toBeInTheDocument();
+    expect(document.title).toMatch(/Mombasa Road Warehouses/i);
+    expect(screen.getByText(/KE-WH-104/i)).toBeInTheDocument();
+  });
+
+  test('Phase C upgrades appear cleanly across Locations, Services, Guides, Reviews, Footer, and Property Detail print view', () => {
+    const locations = render(
+      <MemoryRouter initialEntries={['/locations']}>
+        <App />
+      </MemoryRouter>
+    );
+    expect(screen.getAllByText(/Best For:/i).length).toBeGreaterThanOrEqual(8);
+    expect(
+      screen.getByText(/Licensed EARB Advisory Principals/i)
+    ).toBeInTheDocument();
+    locations.unmount();
+
+    const services = render(
+      <MemoryRouter initialEntries={['/services']}>
+        <App />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('button', { name: /Request Landlord Mandate Pack/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Request Corporate Tenant Brief/i })
+    ).toBeInTheDocument();
+    services.unmount();
+
+    const guides = render(
+      <MemoryRouter initialEntries={['/guides']}>
+        <App />
+      </MemoryRouter>
+    );
+    expect(screen.getByText(/Updated 18 Nov 2026/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Browse Mombasa Rd Godowns/i })
+    ).toHaveAttribute('href', '/warehouses/mombasa-road');
+    guides.unmount();
+
+    const reviews = render(
+      <MemoryRouter initialEntries={['/reviews']}>
+        <App />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByText(/Industrial Lease · 3-Phase Power & Yard Audited/i)
+    ).toBeInTheDocument();
+    reviews.unmount();
+
+    const detail = render(
+      <MemoryRouter initialEntries={['/property/5-bedroom-architectural-villa-karen']}>
+        <App />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('button', { name: /Print \/ Save PDF Dossier/i })
+    ).toBeInTheDocument();
+    detail.unmount();
   });
 });

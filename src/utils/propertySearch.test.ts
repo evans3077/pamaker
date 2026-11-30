@@ -21,6 +21,7 @@ import {
   buildWhatsAppInquiryUrl,
   buildBatchShortlistWhatsAppUrl,
   buildBookingWhatsAppUrl,
+  buildViewingCalendarUrl,
   buildSharePinWhatsAppUrl,
   buildGoogleMapsDirectionsUrl,
   applyHeroQuickSearch,
@@ -114,19 +115,22 @@ test('calculateCommercialMonthlyTotalKes computes rent + service charge + 16% VA
   assert.equal(calc.totalMonthly, 580000);
 });
 
-test('calculateCommercialSpaceEstimate computes custom subdivision and deposit', () => {
+test('calculateCommercialSpaceEstimate computes custom subdivision, deposit, move-in outlay, and escalation', () => {
   const est = calculateCommercialSpaceEstimate({
     sqft: 5000,
     rateKesPerSqft: 100,
     serviceChargePerSqft: 20,
     vatApplicable: true,
     depositMonths: 3,
+    annualEscalationPct: 10,
   });
   assert.equal(est.baseRent, 500000);
   assert.equal(est.serviceCharge, 100000);
   assert.equal(est.vat, 96000);
   assert.equal(est.totalMonthly, 696000);
   assert.equal(est.depositRequired, 2088000);
+  assert.equal(est.totalMoveInOutlay, 2784000);
+  assert.equal(est.year2Monthly, 765600);
 });
 
 test('calculateMortgageEstimate computes principal, monthly payment, and 4% urban stamp duty', () => {
@@ -149,20 +153,28 @@ test('formatSpecSummary returns category-specific metrics without residential bl
   assert.ok(!warehouseSpecs.some((s) => s.includes('Bed')));
 });
 
-test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhatsAppUrl, buildSharePinWhatsAppUrl, and buildGoogleMapsDirectionsUrl encode details', () => {
-  const url = buildWhatsAppInquiryUrl(PROPERTIES[0], 'KES');
+test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhatsAppUrl, buildViewingCalendarUrl, buildSharePinWhatsAppUrl, and buildGoogleMapsDirectionsUrl encode details and canonical listing links', () => {
+  const url = buildWhatsAppInquiryUrl(PROPERTIES[0], 'KES', 'https://savannaestates.co.ke');
   assert.ok(url.includes('KE-WH-104'));
   assert.ok(url.includes('https://wa.me/254712345678'));
+  assert.ok(
+    decodeURIComponent(url).includes(
+      `https://savannaestates.co.ke/property/${PROPERTIES[0].slug}`
+    )
+  );
 
   const batchUrl = buildBatchShortlistWhatsAppUrl(
     [PROPERTIES[0], PROPERTIES[1]],
     'USD',
-    '+254 712 345 678'
+    '+254 712 345 678',
+    'https://savannaestates.co.ke'
   );
   assert.ok(batchUrl.startsWith('https://wa.me/254712345678?text='));
   assert.ok(decodeURIComponent(batchUrl).includes('KE-WH-104'));
   assert.ok(decodeURIComponent(batchUrl).includes('KE-RES-208'));
   assert.ok(decodeURIComponent(batchUrl).includes('759,690'));
+  assert.ok(decodeURIComponent(batchUrl).includes(`/property/${PROPERTIES[0].slug}`));
+  assert.ok(decodeURIComponent(batchUrl).includes(`/property/${PROPERTIES[1].slug}`));
 
   const bookingUrl = buildBookingWhatsAppUrl({
     property: PROPERTIES[1],
@@ -172,14 +184,27 @@ test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhats
     fullName: 'Grace Mwangi',
     preferredDate: '2026-12-20',
     tourMode: 'in_person',
+    siteOrigin: 'https://savannaestates.co.ke',
   });
   assert.ok(bookingUrl.startsWith('https://wa.me/254722112233?text='));
   assert.ok(decodeURIComponent(bookingUrl).includes('SE-VW-1024'));
   assert.ok(decodeURIComponent(bookingUrl).includes('KE-RES-208'));
+  assert.ok(decodeURIComponent(bookingUrl).includes(`/property/${PROPERTIES[1].slug}`));
 
-  const sharePin = buildSharePinWhatsAppUrl(PROPERTIES[0]);
+  const calendarUrl = buildViewingCalendarUrl({
+    property: PROPERTIES[1],
+    preferredDate: '2026-12-20',
+    tourMode: 'in_person',
+    bookingRef: 'SE-VW-1024',
+  });
+  assert.ok(calendarUrl.startsWith('https://calendar.google.com/calendar/render?'));
+  assert.ok(calendarUrl.includes('20261220T070000Z'));
+  assert.ok(decodeURIComponent(calendarUrl).includes('SE-VW-1024'));
+
+  const sharePin = buildSharePinWhatsAppUrl(PROPERTIES[0], 'https://savannaestates.co.ke');
   assert.ok(sharePin.includes('KE-WH-104'));
   assert.ok(sharePin.includes('Airport%20North%20Road'));
+  assert.ok(decodeURIComponent(sharePin).includes(`/property/${PROPERTIES[0].slug}`));
 
   const dirUrl = buildGoogleMapsDirectionsUrl(PROPERTIES[0]);
   assert.ok(dirUrl.includes('destination=-1.325,36.898'));

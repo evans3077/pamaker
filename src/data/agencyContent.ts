@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from '../config/siteConfig';
 import {
   AgencyServiceItem,
   FaqItem,
@@ -6,17 +7,19 @@ import {
 } from '../types/property';
 
 export const AGENCY_PROFILE = {
-  brandName: 'Savanna Estates',
-  legalName: 'Savanna Estates Kenya Ltd.',
-  earbRegistrationNo: 'EARB Reg. P/2026/0419',
-  policyBadge: 'No Viewing Fees · Cap 533 Licensed',
-  officeAddress: '4th Floor, Westlands Commercial Centre, Ring Rd Westlands, Nairobi',
-  officeLat: -1.2647,
-  officeLng: 36.8019,
-  localPhone: '+254 712 345 678',
-  localWhatsapp: '254712345678',
-  diasporaWhatsapp: '254722908811',
-  email: 'advisory@savannaestates.co.ke',
+  brandName: SITE_CONFIG.brandName,
+  legalName: SITE_CONFIG.legalName,
+  earbRegistrationNo: SITE_CONFIG.earbRegistrationNo,
+  policyBadge: SITE_CONFIG.policyBadge,
+  officeAddress: SITE_CONFIG.officeAddress,
+  officeLat: SITE_CONFIG.officeLat,
+  officeLng: SITE_CONFIG.officeLng,
+  localPhone: SITE_CONFIG.localPhone,
+  localWhatsapp: SITE_CONFIG.localWhatsapp,
+  diasporaWhatsapp: SITE_CONFIG.diasporaWhatsapp,
+  email: SITE_CONFIG.email,
+  responseSlaText: SITE_CONFIG.responseSlaText,
+  licensedAdvisors: SITE_CONFIG.licensedAdvisors,
 };
 
 export const AGENCY_PROOF_METRICS = [
@@ -54,6 +57,8 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
       'Lease agreement & deposit inventory protection',
     ],
     outcomeStat: '18-day avg. time to qualified offer',
+    ctaLabel: 'Request Landlord Mandate Pack',
+    ctaKind: 'list',
   },
   {
     number: '02',
@@ -66,6 +71,8 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
       '6-year commercial lease & escalation negotiation',
     ],
     outcomeStat: '420,000+ sq. ft. placed in 2025–2026',
+    ctaLabel: 'Request Corporate Tenant Brief',
+    ctaKind: 'booking',
   },
   {
     number: '03',
@@ -78,6 +85,8 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
       'M-Pesa / bank rent reconciliation & maintenance log',
     ],
     outcomeStat: '97.8% annual rent collection rate',
+    ctaLabel: 'Book Diaspora Audit',
+    ctaKind: 'booking',
   },
   {
     number: '04',
@@ -90,6 +99,8 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
       'Bank-panel valuation introductions (KCB, Stanbic, NCBA)',
     ],
     outcomeStat: 'Zero disputed title completions',
+    ctaLabel: 'Request Title Valuation Pack',
+    ctaKind: 'list',
   },
 ];
 
@@ -107,6 +118,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     locationOrOrigin: 'Mombasa Road Corridor',
     rating: 5,
     transactionTag: 'Leased 10,000 Sq. Ft. Godown',
+    dealAttribution: 'Industrial Lease · 3-Phase Power & Yard Audited',
     vertical: 'commercial',
     relativeTime: '2 weeks ago',
     text: 'We needed a 3-phase godown within 10 minutes of JKIA with clear 40ft container access. David sent exact pin directions, a transparent KES/psf + service charge + VAT breakdown, and got us keys in 11 days.',
@@ -118,6 +130,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     locationOrOrigin: 'London, UK (Diaspora Desk)',
     rating: 5,
     transactionTag: 'Purchased 4-Bed Townhouse, Runda',
+    dealAttribution: 'Diaspora Purchase · Live Video + Ardhisasa Search',
     vertical: 'diaspora',
     relativeTime: '1 month ago',
     text: 'Buying from London felt risky until Savanna Estates ran a live 45-minute video walkthrough, shared the Ardhisasa title search with our Nairobi advocate, and coordinated the developer milestone schedule cleanly.',
@@ -129,6 +142,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     locationOrOrigin: 'Westlands, Nairobi',
     rating: 5,
     transactionTag: 'Leased 4,200 Sq. Ft. Grade-A Office',
+    dealAttribution: 'Corporate Office Lease · SC & Fibre Audited',
     vertical: 'commercial',
     relativeTime: '1 month ago',
     text: 'Unlike informal brokers who quoted random monthly totals, Brian broke down base rent, service charge, parking bays, and fibre redundancy on day one. Zero viewing fees and crisp paperwork.',
@@ -140,6 +154,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     locationOrOrigin: 'Karen, Nairobi',
     rating: 5,
     transactionTag: 'Purchased 0.5-Acre Villa, Karen',
+    dealAttribution: 'Freehold Residential · Utility & Privacy Protocol',
     vertical: 'residential',
     relativeTime: '2 months ago',
     text: 'I appreciated their privacy protocol—we met Wanjiku at Galleria Mall first before viewing the Karen home, and every utility claim (borehole yield, solar inverter capacity) was verified before offer.',
@@ -151,6 +166,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     locationOrOrigin: 'Seattle, USA (Diaspora Desk)',
     rating: 5,
     transactionTag: 'Managed 3-Bed Apartment, Kilimani',
+    dealAttribution: 'Diaspora Management · Monthly Remittance Log',
     vertical: 'diaspora',
     relativeTime: '3 months ago',
     text: 'Savanna manages my Kilimani apartment while I work in the US. Tenants were vetted properly, rent statements land on the 5th every month, and small plumbing repairs are quoted with receipts.',
@@ -162,6 +178,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     locationOrOrigin: 'Diani Beach, Kwale',
     rating: 5,
     transactionTag: 'Acquired Coral Villa, Diani',
+    dealAttribution: 'Coastal Freehold · Beacon & Occupancy Verified',
     vertical: 'residential',
     relativeTime: '3 months ago',
     text: 'From Ukunda Airstrip timing to checking freehold coastal boundary beacons, the wayfinding and historical occupancy data made our investment committee decision effortless.',
@@ -175,6 +192,11 @@ export const MARKET_GUIDES: MarketGuide[] = [
     category: 'Industrial & Logistics',
     readTime: '4 min read',
     publishedAt: 'November 2026',
+    lastUpdated: '18 Nov 2026',
+    methodologyNote:
+      'Compiled from Q3–Q4 2026 executed Mombasa Rd, Tatu City & Industrial Area leases (excl. 16% VAT).',
+    deepLinkPath: '/warehouses/mombasa-road',
+    deepLinkLabel: 'Browse Mombasa Rd Godowns',
     title: '2026 Warehouse & Godown Leasing Rates: Mombasa Rd vs. Tatu City vs. Industrial Area',
     summary:
       'Compare base KES/sq. ft. rates, service charge bands, 16% VAT rules, and JKIA / ICD travel times across Nairobi’s top industrial corridors.',
@@ -200,6 +222,11 @@ export const MARKET_GUIDES: MarketGuide[] = [
     category: 'Commercial Offices',
     readTime: '3 min read',
     publishedAt: 'November 2026',
+    lastUpdated: '12 Nov 2026',
+    methodologyNote:
+      'Benchmarked across 18 Grade-A commercial towers in Westlands, Upper Hill & Kilimani.',
+    deepLinkPath: '/offices/westlands',
+    deepLinkLabel: 'Browse Westlands Offices',
     title: 'Understanding Commercial Office Service Charge, Parking Ratios & 16% VAT in Nairobi',
     summary:
       'How Westlands and Upper Hill corporate landlords calculate net effective occupancy cost—and how to audit annual service charge reconciliations.',
@@ -224,6 +251,11 @@ export const MARKET_GUIDES: MarketGuide[] = [
     category: 'Legal & Diaspora Advisory',
     readTime: '5 min read',
     publishedAt: 'October 2026',
+    lastUpdated: '05 Nov 2026',
+    methodologyNote:
+      'Reviewed against Ministry of Lands Ardhisasa workflows & Finance Act 2025/2026 closing schedules.',
+    deepLinkPath: '/villas/karen',
+    deepLinkLabel: 'Browse Karen Ready-Title Villas',
     title: 'Kenya Title Verification (Ardhisasa), Stamp Duty (4% vs 2%) & Diaspora Buying Guide',
     summary:
       'Step-by-step due diligence checklist for local and diaspora buyers purchasing houses, apartments, or serviced land across Kenya.',

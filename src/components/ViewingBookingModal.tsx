@@ -13,11 +13,13 @@ import { CurrencyCode, Property } from '../types/property';
 import {
   buildBookingWhatsAppUrl,
   buildGoogleMapsDirectionsUrl,
+  buildViewingCalendarUrl,
 } from '../utils/propertySearch';
 import {
   generateInquiryRef,
   getTodayIsoDate,
   validateViewingBookingForm,
+  ValidationFieldKey,
 } from '../utils/validation';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
 
@@ -42,9 +44,11 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
   );
   const [preferredDate, setPreferredDate] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<ValidationFieldKey | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [confirmedPhone, setConfirmedPhone] = useState<string>('');
   const panelRef = useRef<HTMLDivElement>(null);
+  const errorId = 'booking-form-error';
 
   const minDate = getTodayIsoDate();
 
@@ -53,6 +57,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
     onClose: () => {
       setSubmittedRef(null);
       setError(null);
+      setErrorField(null);
       onClose();
     },
     containerRef: panelRef,
@@ -61,6 +66,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       setError(null);
+      setErrorField(null);
       setSubmittedRef(null);
     }
   }, [isOpen]);
@@ -78,9 +84,11 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
     });
     if (!validation.valid) {
       setError(validation.error ?? 'Please check your viewing request details.');
+      setErrorField(validation.field ?? null);
       return;
     }
     setError(null);
+    setErrorField(null);
     setConfirmedPhone(validation.normalizedPhone ?? phone.trim());
     setSubmittedRef(generateInquiryRef('VW'));
   };
@@ -88,6 +96,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
   const resetAndClose = () => {
     setSubmittedRef(null);
     setError(null);
+    setErrorField(null);
     onClose();
   };
 
@@ -143,7 +152,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
               className="w-10 h-10 text-[#0F4C3A] mx-auto"
               aria-hidden="true"
             />
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <p className="text-xs font-mono uppercase tracking-wider text-[#0F4C3A]">
                 Booking Ref: {submittedRef}
               </p>
@@ -152,9 +161,19 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
               </h3>
               <p className="text-sm text-[#54575F]">
                 {tourMode === 'in_person'
-                  ? `Confirmed for ${preferredDate}. Our EARB advisor will message ${confirmedPhone} on WhatsApp shortly.`
-                  : `Live WhatsApp/Zoom walkthrough scheduled for ${preferredDate} on ${confirmedPhone}.`}
+                  ? `Confirmed for ${preferredDate}. Your EARB advisor will reach out on ${confirmedPhone} within 14 minutes during business hours (Mon–Sat, 8am–6pm EAT).`
+                  : `Live WhatsApp/Zoom walkthrough logged for ${preferredDate} on ${confirmedPhone}. Your advisor responds within 14 minutes during business hours (EAT).`}
               </p>
+              <ol className="text-xs text-[#54575F] bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg p-3 text-left space-y-1">
+                <li>
+                  <strong className="text-[#141517]">1. Availability &amp; Docket:</strong>{' '}
+                  Advisor confirms caretaker slot and brings the Ardhisasa summary.
+                </li>
+                <li>
+                  <strong className="text-[#141517]">2. Pin &amp; Entry Code:</strong>{' '}
+                  Exact WhatsApp drop pin sent ahead of your viewing — zero viewing fees.
+                </li>
+              </ol>
             </div>
 
             {property?.locationPrecision === 'approximate_radius' && (
@@ -187,6 +206,19 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 <span>Continue on WhatsApp</span>
+              </a>
+              <a
+                href={buildViewingCalendarUrl({
+                  property,
+                  preferredDate,
+                  tourMode,
+                  bookingRef: submittedRef,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#141517] bg-white border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"
+              >
+                <span>Add to Calendar</span>
               </a>
               <button
                 type="button"
@@ -249,6 +281,8 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                 id="booking-name"
                 type="text"
                 value={fullName}
+                aria-invalid={Boolean(error && errorField === 'fullName')}
+                aria-describedby={error && errorField === 'fullName' ? errorId : undefined}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Grace Mwangi"
                 className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
@@ -267,6 +301,8 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                   id="booking-phone"
                   type="tel"
                   value={phone}
+                  aria-invalid={Boolean(error && errorField === 'phone')}
+                  aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+254 712 345 678"
                   className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
@@ -284,6 +320,8 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                   type="date"
                   min={minDate}
                   value={preferredDate}
+                  aria-invalid={Boolean(error && errorField === 'preferredDate')}
+                  aria-describedby={error && errorField === 'preferredDate' ? errorId : undefined}
                   onChange={(e) => setPreferredDate(e.target.value)}
                   className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
                 />
@@ -301,6 +339,8 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                 id="booking-email"
                 type="email"
                 value={email}
+                aria-invalid={Boolean(error && errorField === 'email')}
+                aria-describedby={error && errorField === 'email' ? errorId : undefined}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.co.ke"
                 className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
@@ -308,7 +348,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
             </div>
 
             {error && (
-              <p role="alert" className="text-xs text-red-700 font-medium">
+              <p id={errorId} role="alert" className="text-xs text-red-700 font-medium">
                 {error}
               </p>
             )}

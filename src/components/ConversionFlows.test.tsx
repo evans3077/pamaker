@@ -33,6 +33,16 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     fireEvent.click(calcTab);
     expect(screen.getByText(/Total Monthly Payable/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Total Initial Move-In Outlay/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Year 2 Escalated Monthly/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Annual Lease Escalation/i), {
+      target: { value: '10' },
+    });
+    expect(
+      screen.getByText(/Year 2 Escalated Monthly \(\+10%\)/i)
+    ).toBeInTheDocument();
 
     // Switch to Wayfinding tab
     const wayfindingTab = screen.getByRole('tab', {
@@ -103,6 +113,26 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     expect(decodeURIComponent(href)).toContain('KE-WH-104');
     expect(decodeURIComponent(href)).toContain('KE-RES-208');
 
+    // Book Combined Viewing Tour inside drawer
+    fireEvent.click(
+      within(drawer).getByRole('button', { name: /Book Combined Viewing Tour/i })
+    );
+    fireEvent.change(within(drawer).getByLabelText(/Your Name/i), {
+      target: { value: 'Grace Mwangi' },
+    });
+    fireEvent.change(within(drawer).getByLabelText(/Phone \/ WhatsApp/i), {
+      target: { value: '0712345678' },
+    });
+    fireEvent.click(
+      within(drawer).getByRole('button', {
+        name: /Confirm Combined Viewing Request/i,
+      })
+    );
+    expect(within(drawer).getByText(/Group Tour Ref: SE-GRP-/i)).toBeInTheDocument();
+    expect(
+      within(drawer).getByText(/within 14 minutes during business hours/i)
+    ).toBeInTheDocument();
+
     fireEvent.click(within(drawer).getByRole('button', { name: 'Clear All' }));
     fireEvent.click(
       within(drawer).getByRole('button', { name: 'Confirm Clear' })
@@ -119,6 +149,13 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       </MemoryRouter>
     );
 
+    expect(
+      screen.getByText(/Kenyan Estate & Lifestyle Profile/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Water & Power Resilience/i)
+    ).toBeInTheDocument();
+
     fireEvent.click(
       screen.getByRole('button', { name: /Schedule Viewing/i })
     );
@@ -130,7 +167,8 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.change(within(modal).getByLabelText(/Full Name/i), {
       target: { value: 'Grace Mwangi' },
     });
-    fireEvent.change(within(modal).getByLabelText(/Phone \/ WhatsApp/i), {
+    const phoneInput = within(modal).getByLabelText(/Phone \/ WhatsApp/i);
+    fireEvent.change(phoneInput, {
       target: { value: 'abc' },
     });
     fireEvent.change(within(modal).getByLabelText(/Email Address/i), {
@@ -142,12 +180,13 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(
       within(modal).getByRole('button', { name: /Confirm Viewing Request/i })
     );
-    expect(within(modal).getByRole('alert')).toHaveTextContent(
-      /cannot contain letters/i
-    );
+    const bookingAlert = within(modal).getByRole('alert');
+    expect(bookingAlert).toHaveTextContent(/cannot contain letters/i);
+    expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+    expect(phoneInput).toHaveAttribute('aria-describedby', bookingAlert.id);
 
-    // Fix phone & date -> confirm booking + privacy zone unlock
-    fireEvent.change(within(modal).getByLabelText(/Phone \/ WhatsApp/i), {
+    // Fix phone & date -> confirm booking + SLA + calendar + privacy zone unlock
+    fireEvent.change(phoneInput, {
       target: { value: '0712 345 678' },
     });
     fireEvent.change(within(modal).getByLabelText(/Preferred Date/i), {
@@ -160,6 +199,12 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     expect(
       within(modal).getByText(/Booking Ref: SE-VW-/i)
     ).toBeInTheDocument();
+    expect(
+      within(modal).getByText(/within 14 minutes during business hours/i)
+    ).toBeInTheDocument();
+    expect(
+      within(modal).getByRole('link', { name: /Add to Calendar/i })
+    ).toHaveAttribute('href', expect.stringContaining('calendar.google.com'));
     expect(
       within(modal).getByText(/Privacy Zone Unlocked — Gate Pin & Directions/i)
     ).toBeInTheDocument();
@@ -192,25 +237,26 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.change(within(listModal).getByLabelText(/Phone \/ WhatsApp/i), {
       target: { value: '0712345678' },
     });
-    fireEvent.change(
-      within(listModal).getByLabelText(/Target Price \/ Monthly Rate/i),
-      { target: { value: 'negotiable' } }
+    const priceInput = within(listModal).getByLabelText(
+      /Target Price \/ Monthly Rate/i
     );
+    fireEvent.change(priceInput, { target: { value: 'negotiable' } });
     fireEvent.click(
       within(listModal).getByRole('button', { name: /Submit Listing Inquiry/i })
     );
-    expect(within(listModal).getByRole('alert')).toHaveTextContent(
-      /numeric target price/i
-    );
+    const listAlert = within(listModal).getByRole('alert');
+    expect(listAlert).toHaveTextContent(/numeric target price/i);
+    expect(priceInput).toHaveAttribute('aria-invalid', 'true');
+    expect(priceInput).toHaveAttribute('aria-describedby', listAlert.id);
 
-    fireEvent.change(
-      within(listModal).getByLabelText(/Target Price \/ Monthly Rate/i),
-      { target: { value: 'KES 65M' } }
-    );
+    fireEvent.change(priceInput, { target: { value: 'KES 65M' } });
     fireEvent.click(
       within(listModal).getByRole('button', { name: /Submit Listing Inquiry/i })
     );
     expect(within(listModal).getByText(/Mandate Ref: SE-LST-/i)).toBeInTheDocument();
+    expect(
+      within(listModal).getByText(/within 14 minutes during business hours/i)
+    ).toBeInTheDocument();
     fireEvent.click(within(listModal).getByRole('button', { name: 'Done' }));
 
     // Test ContextualConversionBand sits BEFORE footer (never inside <footer>)
@@ -222,16 +268,28 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       within(footer).queryByRole('button', { name: /Request Callback/i })
     ).not.toBeInTheDocument();
 
-    fireEvent.change(within(band).getByLabelText(/Full Name/i), {
-      target: { value: 'David Kiprop' },
-    });
+    const convNameInput = within(band).getByLabelText(/Full Name/i);
+    fireEvent.change(convNameInput, { target: { value: 'D' } });
     fireEvent.change(within(band).getByLabelText(/Phone or WhatsApp Number/i), {
       target: { value: '+254722112233' },
     });
     fireEvent.click(
       within(band).getByRole('button', { name: /Request Matched Options/i })
     );
+    const convAlert = within(band).getByRole('alert');
+    expect(convNameInput).toHaveAttribute('aria-invalid', 'true');
+    expect(convNameInput).toHaveAttribute('aria-describedby', convAlert.id);
+
+    fireEvent.change(convNameInput, {
+      target: { value: 'David Kiprop' },
+    });
+    fireEvent.click(
+      within(band).getByRole('button', { name: /Request Matched Options/i })
+    );
     expect(within(band).getByText(/Callback Ref: SE-CB-/i)).toBeInTheDocument();
+    expect(
+      within(band).getByText(/within 14 minutes during business hours/i)
+    ).toBeInTheDocument();
     expect(
       within(band).getByRole('link', { name: /Chat Now on WhatsApp/i })
     ).toHaveAttribute('href', expect.stringContaining('SE-CB-'));

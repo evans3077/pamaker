@@ -91,6 +91,10 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <img
             src={activeImage.url}
             alt={`${property.title} in ${property.locationNode} — ${activeImage.caption}`}
+            width={800}
+            height={800}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() =>
               setFailedUrls((prev) => ({ ...prev, [activeImage.url]: true }))

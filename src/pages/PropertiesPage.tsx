@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, MapPin, ShieldCheck } from 'lucide-react';
 import {
   CurrencyCode,
   MapBounds,
@@ -7,6 +9,10 @@ import {
   SortOption,
   ViewMode,
 } from '../types/property';
+import {
+  CORRIDOR_LANDING_PRESETS,
+  CorridorLandingPreset,
+} from '../utils/navigation';
 import { HeroBanner, HeroQuickIntent } from '../components/HeroBanner';
 import { WorkspaceToolbar } from '../components/SearchHeader';
 import { SplitSearchLayout } from '../components/SplitSearchLayout';
@@ -46,6 +52,7 @@ interface PropertiesPageProps {
   onToggleSearchAsMapMoves: (enabled: boolean) => void;
   mapBounds: MapBounds | null;
   onBoundsChange: (bounds: MapBounds | null) => void;
+  corridorLanding?: CorridorLandingPreset | null;
 }
 
 export const PropertiesPage: React.FC<PropertiesPageProps> = ({
@@ -75,17 +82,96 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   onToggleSearchAsMapMoves,
   mapBounds,
   onBoundsChange,
+  corridorLanding = null,
 }) => {
   return (
     <>
-      <HeroBanner
-        filters={filters}
-        resultCount={properties.length}
-        currency={currency}
-        onQuickSearch={onHeroQuickSearch}
-        onExploreAll={onExploreAll}
-        onSelectFeaturedProperty={onSelectProperty}
-      />
+      {corridorLanding ? (
+        <section
+          aria-label={corridorLanding.heading}
+          className="bg-[#141517] text-white border-b border-[#E4E2DD] py-10 lg:py-12"
+        >
+          <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7FD1B9] hover:underline"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>All Kenyan Properties</span>
+              </Link>
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#E7E3D8]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#7FD1B9]" aria-hidden="true" />
+                <span>EARB Cap 533 · Ardhisasa Title Screened</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+              <div className="lg:col-span-8 space-y-2.5">
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7FD1B9]">
+                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{corridorLanding.eyebrow}</span>
+                </p>
+                <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold text-white leading-tight">
+                  {corridorLanding.heading}
+                </h1>
+                <p className="text-sm sm:text-base text-[#E7E3D8] leading-relaxed max-w-3xl">
+                  {corridorLanding.summary}
+                </p>
+              </div>
+
+              <div className="lg:col-span-4 bg-white/5 border border-white/15 rounded-xl p-4 space-y-1.5">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-[#9BB0A3]">
+                  Corridor Benchmark &amp; Live Match
+                </p>
+                <p className="text-sm font-semibold text-white tabular-nums">
+                  {properties.length} verified{' '}
+                  {properties.length === 1 ? 'listing' : 'listings'} in{' '}
+                  {corridorLanding.locationNode}
+                </p>
+                <p className="text-xs text-[#E7E3D8] font-mono tabular-nums">
+                  {corridorLanding.benchmarkNote}
+                </p>
+              </div>
+            </div>
+
+            <nav
+              aria-label="Curated Kenyan corridor landing pages"
+              className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10"
+            >
+              <span className="text-[11px] text-[#9BB0A3] mr-1">
+                Corridor Hubs:
+              </span>
+              {CORRIDOR_LANDING_PRESETS.map((preset) => {
+                const isCurrent = preset.path === corridorLanding.path;
+                return (
+                  <Link
+                    key={preset.path}
+                    to={preset.path}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors ${
+                      isCurrent
+                        ? 'bg-[#0F4C3A] text-white border-[#7FD1B9]/50'
+                        : 'bg-white/5 text-[#E7E3D8] border-white/15 hover:bg-white/15'
+                    }`}
+                  >
+                    {preset.locationNode}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        </section>
+      ) : (
+        <HeroBanner
+          filters={filters}
+          resultCount={properties.length}
+          currency={currency}
+          onQuickSearch={onHeroQuickSearch}
+          onExploreAll={onExploreAll}
+          onSelectFeaturedProperty={onSelectProperty}
+        />
+      )}
 
       <div id="search-workspace" className="scroll-mt-16 flex flex-col">
         <WorkspaceToolbar

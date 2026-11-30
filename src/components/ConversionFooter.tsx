@@ -29,7 +29,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
   return (
     <footer
       id="contact-footer"
-      className="bg-[#141517] text-[#E7E3D8] pt-14 pb-24 md:pb-12"
+      className="bg-[#141517] text-[#E7E3D8] pt-14 pb-24 md:pb-12 no-print"
     >
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -85,7 +85,11 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
             <div className="flex flex-wrap gap-2 pt-1">
               <a
                 href={`https://wa.me/${localWa}?text=${encodeURIComponent(
-                  'Hello Savanna Estates, I would like to speak with an EARB advisor.'
+                  `Hello Savanna Estates, I would like to speak with an EARB advisor. Page: ${
+                    typeof window !== 'undefined' && window.location?.href
+                      ? window.location.href
+                      : 'https://savannaestates.co.ke'
+                  }`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -96,7 +100,11 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
               </a>
               <a
                 href={`https://wa.me/${diasporaWa}?text=${encodeURIComponent(
-                  'Hello Savanna Diaspora Desk, I am inquiring from abroad regarding a Kenyan property.'
+                  `Hello Savanna Diaspora Desk, I am inquiring from abroad regarding a Kenyan property. Page: ${
+                    typeof window !== 'undefined' && window.location?.href
+                      ? window.location.href
+                      : 'https://savannaestates.co.ke'
+                  }`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -105,6 +113,25 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 <MessageCircle className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
                 <span>Diaspora Desk (UK/US/UAE)</span>
               </a>
+            </div>
+
+            <div className="pt-3 border-t border-white/10 space-y-2">
+              <p className="text-[11px] font-mono uppercase tracking-wider text-[#9BB0A3]">
+                Licensed EARB Advisory Principals
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5 text-xs">
+                {AGENCY_PROFILE.licensedAdvisors.map((advisor) => (
+                  <p key={advisor.earbNo} className="text-[#B8B4AA]">
+                    <span className="font-semibold text-white">
+                      {advisor.name}
+                    </span>{' '}
+                    · {advisor.role} ·{' '}
+                    <span className="font-mono text-[#7FD1B9]">
+                      {advisor.earbNo}
+                    </span>
+                  </p>
+                ))}
+              </div>
             </div>
           </div>
 

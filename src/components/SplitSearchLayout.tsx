@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { List, Map as MapIcon, MessageCircle } from 'lucide-react';
 import {
   CurrencyCode,
@@ -10,12 +10,31 @@ import {
 } from '../types/property';
 import { FilterSidebar } from './FilterSidebar';
 import { PropertyGrid } from './PropertyGrid';
-import { InteractiveMapPane } from './InteractiveMapPane';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import {
   formatPropertyPrice,
   sanitizeWhatsappNumber,
 } from '../utils/propertySearch';
+
+const LazyInteractiveMapPane = React.lazy(() =>
+  import('./InteractiveMapPane').then((m) => ({
+    default: m.InteractiveMapPane,
+  }))
+);
+
+const MapPaneSkeleton: React.FC = () => (
+  <div
+    aria-label="Loading Kenyan corridor map"
+    className="w-full h-full min-h-[440px] bg-[#ECE9DF] flex flex-col items-center justify-center p-6 text-center border-l border-[#E4E2DD]"
+  >
+    <p className="text-xs font-semibold text-[#141517]">
+      Loading Nairobi, Kiambu &amp; Coast Corridor Map…
+    </p>
+    <p className="text-[11px] text-[#54575F] mt-1">
+      Interactive price pins and last-mile landmarks are preparing.
+    </p>
+  </div>
+);
 
 interface SplitSearchLayoutProps {
   properties: Property[];
@@ -61,14 +80,63 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   const [highlightedPropertyId, setHighlightedPropertyId] = useState<
     string | null
   >(null);
-  const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+  const [mobileView, setMobileView] = useState<'list' | 'map'>(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const stored = window.localStorage.getItem('savanna_mobile_view_v1');
+        if (stored === 'map' || stored === 'list') {
+          return stored;
+        }
+      }
+    } catch {
+      // Ignore storage access failures in restricted frames
+    }
+    return 'list';
+  });
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('savanna_mobile_view_v1', mobileView);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [mobileView]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    setIsDesktopViewport(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsDesktopViewport(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   const showGridDesktop = viewMode !== 'map';
   const showMapDesktop = viewMode !== 'grid';
+  const shouldMountMap =
+    (isDesktopViewport && showMapDesktop) ||
+    (!isDesktopViewport && mobileView === 'map');
+
+  const handleReturnToList = () => {
+    if (!isDesktopViewport) {
+      setMobileView('list');
+    }
+    requestAnimationFrame(() => {
+      document.getElementById('property-results-heading')?.focus();
+    });
+  };
+
+  const currentUrl =
+    typeof window !== 'undefined' && window.location?.href
+      ? window.location.href
+      : 'https://savannaestates.co.ke';
   const mobileWhatsappHref = `https://wa.me/${sanitizeWhatsappNumber(
     AGENCY_PROFILE.localWhatsapp
   )}?text=${encodeURIComponent(
-    'Hello Savanna Estates, I would like assistance finding a verified property in Kenya.'
+    `Hello Savanna Estates, I would like assistance finding a verified property in Kenya. Page: ${currentUrl}`
   )}`;
 
   return (
@@ -155,7 +223,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         />
       </div>
 
-      {/* Zone C: Sticky Interactive Map Container */}
+      {/* Zone C: Lazy-Loaded Interactive Map Container */}
       <aside
         aria-label="Interactive property map"
         className={`${
@@ -169,16 +237,23 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         } lg:h-full shrink-0 border-l border-[#E4E2DD] relative`}
       >
         <div className="flex-1 min-h-0">
-          <InteractiveMapPane
-            properties={properties}
-            currency={currency}
-            highlightedPropertyId={highlightedPropertyId}
-            onHoverProperty={setHighlightedPropertyId}
-            onSelectProperty={onSelectProperty}
-            searchAsMapMoves={searchAsMapMoves}
-            onToggleSearchAsMapMoves={onToggleSearchAsMapMoves}
-            onBoundsChange={onBoundsChange}
-          />
+          {shouldMountMap ? (
+            <Suspense fallback={<MapPaneSkeleton />}>
+              <LazyInteractiveMapPane
+                properties={properties}
+                currency={currency}
+                highlightedPropertyId={highlightedPropertyId}
+                onHoverProperty={setHighlightedPropertyId}
+                onSelectProperty={onSelectProperty}
+                searchAsMapMoves={searchAsMapMoves}
+                onToggleSearchAsMapMoves={onToggleSearchAsMapMoves}
+                onBoundsChange={onBoundsChange}
+                onReturnToList={handleReturnToList}
+              />
+            </Suspense>
+          ) : (
+            <MapPaneSkeleton />
+          )}
         </div>
 
         {/* Mobile Map Horizontal Swipeable Card Deck (per Doc 04 Wireframe) */}
@@ -194,6 +269,10 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
                 <img
                   src={p.imageUrl}
                   alt={p.title}
+                  width={128}
+                  height={112}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-16 h-14 object-cover rounded shrink-0 bg-[#F2F0EB]"
                 />

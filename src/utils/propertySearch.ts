@@ -215,12 +215,15 @@ export function calculateCommercialSpaceEstimate(params: {
   serviceChargePerSqft: number;
   vatApplicable: boolean;
   depositMonths?: number;
+  annualEscalationPct?: number;
 }): {
   baseRent: number;
   serviceCharge: number;
   vat: number;
   totalMonthly: number;
   depositRequired: number;
+  totalMoveInOutlay: number;
+  year2Monthly: number;
 } {
   const safeSqft = Math.max(0, params.sqft);
   const baseRent = Math.round(params.rateKesPerSqft * safeSqft);
@@ -230,6 +233,9 @@ export function calculateCommercialSpaceEstimate(params: {
   const totalMonthly = subtotal + vat;
   const depositMonths = params.depositMonths ?? 3;
   const depositRequired = totalMonthly * depositMonths;
+  const totalMoveInOutlay = totalMonthly + depositRequired;
+  const escalation = Math.max(0, params.annualEscalationPct ?? 7.5);
+  const year2Monthly = Math.round(totalMonthly * (1 + escalation / 100));
 
   return {
     baseRent,
@@ -237,6 +243,8 @@ export function calculateCommercialSpaceEstimate(params: {
     vat,
     totalMonthly,
     depositRequired,
+    totalMoveInOutlay,
+    year2Monthly,
   };
 }
 
@@ -341,12 +349,26 @@ export function sanitizeWhatsappNumber(phone: string): string {
   return digits;
 }
 
+export function buildPropertyCanonicalUrl(
+  property: Property,
+  siteOrigin?: string
+): string {
+  const origin =
+    siteOrigin ??
+    (typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://savannaestates.co.ke');
+  return `${origin.replace(/\/$/, '')}/property/${property.slug}`;
+}
+
 export function buildWhatsAppInquiryUrl(
   property: Property,
-  currency: CurrencyCode
+  currency: CurrencyCode,
+  siteOrigin?: string
 ): string {
   const priceText = formatPropertyPrice(property, currency);
-  const message = `Hello ${property.agentName}, I'm interested in ${property.title} (Ref: ${property.refCode}) in ${property.locationNode} listed at ${priceText}. Is it available for viewing?`;
+  const listingUrl = buildPropertyCanonicalUrl(property, siteOrigin);
+  const message = `Hello ${property.agentName}, I'm interested in ${property.title} (Ref: ${property.refCode}) in ${property.locationNode} listed at ${priceText}. Link: ${listingUrl} — Is it available for viewing?`;
   return `https://wa.me/${sanitizeWhatsappNumber(property.agentWhatsapp)}?text=${encodeURIComponent(
     message
   )}`;
@@ -355,14 +377,15 @@ export function buildWhatsAppInquiryUrl(
 export function buildBatchShortlistWhatsAppUrl(
   properties: Property[],
   currency: CurrencyCode,
-  deskWhatsapp: string
+  deskWhatsapp: string,
+  siteOrigin?: string
 ): string {
   const lines = properties.map(
     (p) =>
       `- ${p.title} (Ref: ${p.refCode} · ${p.locationNode} · ${formatPropertyPrice(
         p,
         currency
-      )})`
+      )} · ${buildPropertyCanonicalUrl(p, siteOrigin)})`
   );
   const message = `Hello Savanna Estates, I saved these properties and would like to arrange viewings:\n${lines.join(
     '\n'
@@ -380,6 +403,7 @@ export function buildBookingWhatsAppUrl(params: {
   fullName: string;
   preferredDate: string;
   tourMode: 'in_person' | 'live_video';
+  siteOrigin?: string;
 }): string {
   const recipient = sanitizeWhatsappNumber(
     params.property?.agentWhatsapp ?? params.deskWhatsapp
@@ -388,7 +412,7 @@ export function buildBookingWhatsAppUrl(params: {
     ? `${params.property.title} (Ref: ${params.property.refCode}, ${formatPropertyPrice(
         params.property,
         params.currency
-      )})`
+      )}, ${buildPropertyCanonicalUrl(params.property, params.siteOrigin)})`
     : 'a curated Kenyan property tour';
   const modeLabel =
     params.tourMode === 'live_video' ? 'Live Video Tour' : 'In-Person Viewing';
@@ -398,13 +422,43 @@ export function buildBookingWhatsAppUrl(params: {
   return `https://wa.me/${recipient}?text=${encodeURIComponent(message)}`;
 }
 
-export function buildSharePinWhatsAppUrl(property: Property): string {
+export function buildViewingCalendarUrl(params: {
+  property: Property | null;
+  preferredDate: string;
+  tourMode: 'in_person' | 'live_video';
+  bookingRef: string;
+}): string {
+  const compactDate = params.preferredDate.replace(/-/g, '');
+  const title = params.property
+    ? `Savanna Estates Viewing: ${params.property.refCode} (${params.property.locationNode})`
+    : `Savanna Estates Curated Property Viewing (${params.bookingRef})`;
+  const modeText =
+    params.tourMode === 'live_video' ? 'Live Video Tour' : 'In-Person Viewing';
+  const details = params.property
+    ? `${modeText} — ${params.property.title} (${params.property.refCode}). Booking Ref: ${params.bookingRef}. Advisor: ${params.property.agentName} (${params.property.agentEarbNo}). Link: ${buildPropertyCanonicalUrl(params.property)}`
+    : `${modeText} coordinated by Savanna Estates (Booking Ref: ${params.bookingRef}). Zero viewing fees.`;
+  const location = params.property
+    ? `${params.property.locationNode}, ${params.property.county}, Kenya`
+    : 'Nairobi, Kenya';
+
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+    title
+  )}&dates=${compactDate}T070000Z/${compactDate}T080000Z&details=${encodeURIComponent(
+    details
+  )}&location=${encodeURIComponent(location)}`;
+}
+
+export function buildSharePinWhatsAppUrl(
+  property: Property,
+  siteOrigin?: string
+): string {
   const pinUrl = buildGoogleMapsDirectionsUrl(property);
+  const listingUrl = buildPropertyCanonicalUrl(property, siteOrigin);
   const precisionNote =
     property.locationPrecision === 'approximate_radius'
       ? 'Meeting Zone Pin (400m privacy radius — exact gate pin shared upon booking)'
       : 'Exact Property Pin';
-  const message = `${property.title} (${property.refCode}) — ${property.locationNode}\n${precisionNote}\nDirections: ${property.lastMileDirections}\nGoogle Maps: ${pinUrl}`;
+  const message = `${property.title} (${property.refCode}) — ${property.locationNode}\n${precisionNote}\nDirections: ${property.lastMileDirections}\nListing: ${listingUrl}\nGoogle Maps: ${pinUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 

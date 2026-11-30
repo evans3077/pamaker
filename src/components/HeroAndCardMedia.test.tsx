@@ -58,6 +58,8 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
       name: /Property category and corridor launcher/i,
     });
     expect(form).toHaveAttribute('data-glass-state', 'resting');
+    expect(form.className).toContain('bg-[#141517]/[0.10]');
+    expect(form.className).toContain('backdrop-blur-[2px]');
     expect(
       screen.getByRole('button', { name: /Expand filter overlay/i })
     ).toBeInTheDocument();

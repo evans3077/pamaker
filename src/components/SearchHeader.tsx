@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { SITE_CONFIG } from '../config/siteConfig';
 import { AppPage, CurrencyCode, ViewMode } from '../types/property';
 import { KENYAN_NODES, LANDMARK_ANCHORS } from '../data/properties';
 import { APP_PAGES } from '../utils/navigation';
@@ -29,7 +30,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E4E2DD]">
+    <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E4E2DD] no-print">
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Single-line Brand Wordmark */}
         <Link
@@ -37,7 +38,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           onClick={() => setMobileMenuOpen(false)}
           className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[#141517] whitespace-nowrap shrink-0"
         >
-          Savanna Estates
+          {SITE_CONFIG.brandName}
         </Link>
 
         {/* Zone 2: Concise single-line multi-page React Router links */}

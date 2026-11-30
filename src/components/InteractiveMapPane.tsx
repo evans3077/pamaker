@@ -5,7 +5,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Briefcase,
+  Building2,
   Compass,
+  Home,
   Layers,
   Lock,
   MessageCircle,
@@ -13,9 +16,16 @@ import {
   Navigation,
   Plus,
   RotateCcw,
+  Trees,
+  Warehouse,
   X,
 } from 'lucide-react';
-import { CurrencyCode, MapBounds, Property } from '../types/property';
+import {
+  CurrencyCode,
+  MapBounds,
+  Property,
+  PropertyCategory,
+} from '../types/property';
 import { LANDMARK_ANCHORS } from '../data/properties';
 import { KENYAN_TRUST_SIGNALS } from '../data/trustSignals';
 import {
@@ -38,9 +48,35 @@ interface InteractiveMapPaneProps {
   searchAsMapMoves: boolean;
   onToggleSearchAsMapMoves: (enabled: boolean) => void;
   onBoundsChange: (bounds: MapBounds | null) => void;
+  onReturnToList?: () => void;
 }
 
 const clampPan = (value: number) => Math.max(-35, Math.min(35, value));
+
+function renderCategoryPinIcon(
+  category: Exclude<PropertyCategory, 'all'>,
+  isActive: boolean
+) {
+  const colorClass = isActive
+    ? 'text-white'
+    : category === 'office' || category === 'warehouse'
+    ? 'text-[#9A6B3E]'
+    : 'text-[#0F4C3A]';
+  const cls = `w-3 h-3 shrink-0 ${colorClass}`;
+  switch (category) {
+    case 'warehouse':
+      return <Warehouse className={cls} aria-hidden="true" />;
+    case 'office':
+      return <Briefcase className={cls} aria-hidden="true" />;
+    case 'apartment':
+      return <Building2 className={cls} aria-hidden="true" />;
+    case 'land':
+      return <Trees className={cls} aria-hidden="true" />;
+    case 'house':
+    default:
+      return <Home className={cls} aria-hidden="true" />;
+  }
+}
 
 export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   properties,
@@ -51,6 +87,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   searchAsMapMoves,
   onToggleSearchAsMapMoves,
   onBoundsChange,
+  onReturnToList,
 }) => {
   const location = useLocation();
   const returnSearch = `${location.pathname}${location.search}`;
@@ -65,6 +102,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   const [isDragging, setIsDragging] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const pinButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const dragStateRef = useRef<{
     active: boolean;
     startX: number;
@@ -101,6 +139,28 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
     () => properties.find((p) => p.id === selectedPinId) ?? null,
     [properties, selectedPinId]
   );
+
+  const closePinPopover = useCallback(() => {
+    const prevId = selectedPinId;
+    setSelectedPinId(null);
+    if (prevId) {
+      requestAnimationFrame(() => {
+        pinButtonRefs.current[prevId]?.focus();
+      });
+    }
+  }, [selectedPinId]);
+
+  useEffect(() => {
+    if (!selectedPinId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePinPopover();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedPinId, closePinPopover]);
 
   const emitVisibleBounds = useCallback(
     (nextZoom: number, nextPan: { x: number; y: number }) => {
@@ -222,6 +282,8 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   return (
     <div
       ref={mapContainerRef}
+      role="region"
+      aria-label="Interactive Kenyan property corridor map"
       data-testid="interactive-map-pane"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -231,6 +293,26 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       } ${isSatellite ? 'bg-[#1D2621]' : 'bg-[#ECE9DF]'}`}
     >
+      {/* Keyboard & Screen-Reader Skip Link + Accessible Inventory Alternative */}
+      <button
+        type="button"
+        onClick={() => {
+          if (onReturnToList) {
+            onReturnToList();
+          } else {
+            document.getElementById('property-results-heading')?.focus();
+          }
+        }}
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-40 focus:px-3 focus:py-1.5 focus:bg-[#141517] focus:text-white focus:text-xs focus:font-semibold focus:rounded-lg focus:shadow-lg"
+      >
+        Skip map to property list ({properties.length})
+      </button>
+      <p className="sr-only">
+        Interactive corridor map showing {nairobiProperties.length} Nairobi and
+        Kiambu pins and {coastalProperties.length} Mombasa and Diani Coast pins.
+        Use the Skip map button or List View at any time to browse every listing
+        in accessible card order.
+      </p>
       {/* Cartographic Arterial Corridors SVG (Nairobi / Kiambu) */}
       <svg
         viewBox="0 0 100 100"
@@ -444,6 +526,9 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             )}
 
             <button
+              ref={(el) => {
+                pinButtonRefs.current[property.id] = el;
+              }}
               type="button"
               onMouseEnter={() => onHoverProperty(property.id)}
               onMouseLeave={() => onHoverProperty(null)}
@@ -452,19 +537,21 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                   prev === property.id ? null : property.id
                 )
               }
+              aria-expanded={selectedPinId === property.id}
               aria-label={`${property.title}, ${pinLabel}`}
               title={
                 property.locationPrecision === 'approximate_radius'
                   ? KENYAN_TRUST_SIGNALS.privacy_zone.shortNote
                   : `${property.locationNode} — Exact verified location pin`
               }
-              className={`relative px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shadow-sm border transition-all duration-150 whitespace-nowrap ${
+              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shadow-sm border transition-all duration-150 whitespace-nowrap ${
                 isActive
                   ? 'bg-[#0F4C3A] text-white border-[#0F4C3A] scale-110 ring-4 ring-[#0F4C3A]/25'
                   : 'bg-white text-[#141517] border-[#D5D2CA] hover:border-[#0F4C3A]'
               }`}
             >
-              {pinLabel}
+              {renderCategoryPinIcon(property.category, isActive)}
+              <span>{pinLabel}</span>
             </button>
           </div>
         );
@@ -492,6 +579,9 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               return (
                 <button
                   key={property.id}
+                  ref={(el) => {
+                    pinButtonRefs.current[property.id] = el;
+                  }}
                   type="button"
                   onMouseEnter={() => onHoverProperty(property.id)}
                   onMouseLeave={() => onHoverProperty(null)}
@@ -500,18 +590,49 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                       prev === property.id ? null : property.id
                     )
                   }
+                  aria-expanded={selectedPinId === property.id}
                   aria-label={`${property.title}, ${pinLabel}`}
-                  className={`px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border transition-all whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border transition-all whitespace-nowrap ${
                     isActive
                       ? 'bg-[#0F4C3A] text-white border-[#0F4C3A] ring-4 ring-[#0F4C3A]/25'
                       : 'bg-[#FAF9F6] text-[#141517] border-[#D5D2CA] hover:border-[#0F4C3A]'
                   }`}
                 >
-                  {pinLabel}
+                  {renderCategoryPinIcon(property.category, isActive)}
+                  <span>{pinLabel}</span>
                 </button>
               );
             })}
           </div>
+        </div>
+      )}
+
+      {/* Compact Pin Category Legend (hidden when preview popover occupies bottom-left) */}
+      {!selectedProperty && (
+        <div
+          aria-label="Map pin category legend"
+          className={`hidden sm:inline-flex items-center gap-3 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium absolute bottom-4 left-3 z-20 backdrop-blur-xs shadow-xs ${
+            isSatellite
+              ? 'bg-[#141517]/85 border-white/20 text-white'
+              : 'bg-white/90 border-[#D5D2CA] text-[#141517]'
+          }`}
+        >
+          <span className="inline-flex items-center gap-1">
+            <Home className="w-3 h-3 text-[#0F4C3A]" aria-hidden="true" />
+            <span>Homes</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Briefcase className="w-3 h-3 text-[#9A6B3E]" aria-hidden="true" />
+            <span>Offices</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Warehouse className="w-3 h-3 text-[#9A6B3E]" aria-hidden="true" />
+            <span>Godowns</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Trees className="w-3 h-3 text-[#0F4C3A]" aria-hidden="true" />
+            <span>Land</span>
+          </span>
         </div>
       )}
 
@@ -620,7 +741,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 <button
                   type="button"
                   aria-label="Close map pin preview"
-                  onClick={() => setSelectedPinId(null)}
+                  onClick={closePinPopover}
                   className="text-[#54575F] hover:text-[#141517] p-0.5"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />

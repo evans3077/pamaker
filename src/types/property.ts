@@ -140,6 +140,11 @@ export interface LocationHub {
   county: string;
   nodeType: string;
   benchmarkRate: string;
+  bestFor: string;
+  arterialRoad: string;
+  anchorLandmark: string;
+  pinPercentX: number;
+  pinPercentY: number;
   editorialOverview: string;
   highlights: string[];
 }
@@ -151,6 +156,7 @@ export interface GoogleReviewItem {
   locationOrOrigin: string;
   rating: number;
   transactionTag: string;
+  dealAttribution: string;
   vertical: 'residential' | 'commercial' | 'diaspora';
   relativeTime: string;
   text: string;
@@ -162,6 +168,10 @@ export interface MarketGuide {
   category: string;
   readTime: string;
   publishedAt: string;
+  lastUpdated: string;
+  methodologyNote: string;
+  deepLinkPath: string;
+  deepLinkLabel: string;
   title: string;
   summary: string;
   directAnswer: string;
@@ -187,4 +197,6 @@ export interface AgencyServiceItem {
   summary: string;
   deliverables: string[];
   outcomeStat: string;
+  ctaLabel: string;
+  ctaKind: 'list' | 'booking';
 }

@@ -1,6 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, MessageCircle, Share2, Trash2, X } from 'lucide-react';
+import {
+  Calendar,
+  Check,
+  CheckCircle2,
+  MessageCircle,
+  Share2,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import { CurrencyCode, Property } from '../types/property';
 import {
@@ -8,6 +16,11 @@ import {
   formatPropertyPrice,
   formatSpecSummary,
 } from '../utils/propertySearch';
+import {
+  generateInquiryRef,
+  validateCallbackForm,
+  ValidationFieldKey,
+} from '../utils/validation';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
 
 interface ShortlistDrawerProps {
@@ -30,7 +43,16 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
 }) => {
   const [copiedShare, setCopiedShare] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [showGroupTourForm, setShowGroupTourForm] = useState(false);
+  const [tourName, setTourName] = useState('');
+  const [tourPhone, setTourPhone] = useState('');
+  const [tourError, setTourError] = useState<string | null>(null);
+  const [tourErrorField, setTourErrorField] =
+    useState<ValidationFieldKey | null>(null);
+  const [tourRef, setTourRef] = useState<string | null>(null);
+  const [confirmedTourPhone, setConfirmedTourPhone] = useState('');
   const panelRef = useRef<HTMLDivElement>(null);
+  const errorId = 'shortlist-group-tour-error';
 
   useModalAccessibility({
     isOpen,
@@ -42,6 +64,10 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
     if (!isOpen) {
       setCopiedShare(false);
       setConfirmClear(false);
+      setShowGroupTourForm(false);
+      setTourError(null);
+      setTourErrorField(null);
+      setTourRef(null);
     }
   }, [isOpen]);
 
@@ -129,6 +155,13 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-3">
+          {properties.length > 0 && (
+            <p className="text-xs text-[#54575F] bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg px-3 py-2">
+              Compare specs side by side, share this curated link with partners,
+              or book a combined single-day tour across these properties — zero
+              viewing fees.
+            </p>
+          )}
           {properties.length === 0 ? (
             <p className="text-sm text-[#54575F] text-center py-12">
               Tap the heart icon on any listing to save properties here for
@@ -184,6 +217,126 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
 
         {properties.length > 0 && (
           <div className="p-5 border-t border-[#E4E2DD] bg-[#FAF9F6] space-y-2.5">
+            {tourRef ? (
+              <div className="p-3.5 bg-white border border-[#E4E2DD] rounded-lg text-xs space-y-1.5">
+                <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#0F4C3A]">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Group Tour Ref: {tourRef}</span>
+                </div>
+                <p className="text-[#141517] font-semibold">
+                  Combined Shortlist Itinerary Logged ({properties.length} properties)
+                </p>
+                <p className="text-[#54575F]">
+                  Your EARB route coordinator will reach out on{' '}
+                  {confirmedTourPhone} within 14 minutes during business hours
+                  (EAT) to sequence all viewings cleanly.
+                </p>
+              </div>
+            ) : showGroupTourForm ? (
+              <form
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const validation = validateCallbackForm({
+                    name: tourName,
+                    phone: tourPhone,
+                  });
+                  if (!validation.valid) {
+                    setTourError(
+                      validation.error ?? 'Please enter your name and valid phone.'
+                    );
+                    setTourErrorField(validation.field ?? null);
+                    return;
+                  }
+                  setTourError(null);
+                  setTourErrorField(null);
+                  setConfirmedTourPhone(
+                    validation.normalizedPhone ?? tourPhone.trim()
+                  );
+                  setTourRef(generateInquiryRef('GRP'));
+                }}
+                className="p-3 bg-white border border-[#E4E2DD] rounded-lg space-y-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#141517]">
+                    Book Combined Viewing Tour ({properties.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowGroupTourForm(false);
+                      setTourError(null);
+                    }}
+                    className="text-[11px] text-[#54575F] hover:text-[#141517]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label
+                      htmlFor="shortlist-tour-name"
+                      className="block text-[11px] font-medium text-[#43464D] mb-0.5"
+                    >
+                      Your Name
+                    </label>
+                    <input
+                      id="shortlist-tour-name"
+                      type="text"
+                      value={tourName}
+                      aria-invalid={Boolean(tourError && tourErrorField === 'name')}
+                      aria-describedby={
+                        tourError && tourErrorField === 'name' ? errorId : undefined
+                      }
+                      onChange={(e) => setTourName(e.target.value)}
+                      placeholder="e.g. Grace Mwangi"
+                      className="w-full px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="shortlist-tour-phone"
+                      className="block text-[11px] font-medium text-[#43464D] mb-0.5"
+                    >
+                      Phone / WhatsApp
+                    </label>
+                    <input
+                      id="shortlist-tour-phone"
+                      type="tel"
+                      value={tourPhone}
+                      aria-invalid={Boolean(tourError && tourErrorField === 'phone')}
+                      aria-describedby={
+                        tourError && tourErrorField === 'phone' ? errorId : undefined
+                      }
+                      onChange={(e) => setTourPhone(e.target.value)}
+                      placeholder="+254 712 345 678"
+                      className="w-full px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md"
+                    />
+                  </div>
+                </div>
+                {tourError && (
+                  <p id={errorId} role="alert" className="text-[11px] text-red-700 font-medium">
+                    {tourError}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  className="w-full py-2 px-3 text-xs font-semibold text-white bg-[#141517] hover:bg-[#0F4C3A] rounded-lg transition-colors"
+                >
+                  Confirm Combined Viewing Request
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowGroupTourForm(true)}
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-xs font-semibold text-white bg-[#141517] hover:bg-[#0F4C3A] rounded-lg transition-colors"
+              >
+                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Book Combined Viewing Tour</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleCopyShareUrl}

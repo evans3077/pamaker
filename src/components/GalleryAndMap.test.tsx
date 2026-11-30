@@ -65,14 +65,20 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     });
   });
 
-  test('InteractiveMapPane separates Westlands pins, exposes 4-way pan controls, and renders Full Dossier link in popover', () => {
+  test('InteractiveMapPane separates Westlands pins, exposes 4-way pan controls, supports Escape focus restore & skip-to-list, and renders Full Dossier link in popover', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <App />
       </MemoryRouter>
     );
 
-    const mapPane = screen.getByTestId('interactive-map-pane');
+    const mapPane = await screen.findByTestId('interactive-map-pane');
+    expect(mapPane).toHaveAttribute('role', 'region');
+    expect(
+      within(mapPane).getByRole('button', {
+        name: /Skip map to property list/i,
+      })
+    ).toBeInTheDocument();
 
     // 4-way pan pad + zoom + reset controls exist
     const panNorth = within(mapPane).getByRole('button', {
@@ -97,11 +103,19 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     fireEvent.click(panWest);
     fireEvent.click(resetBtn);
 
+    // Category legend visible prior to popover open
+    expect(
+      within(mapPane).getByLabelText(/Map pin category legend/i)
+    ).toBeInTheDocument();
+
     // Click separated Westlands pins individually (prop-3 & prop-12)
     const pin3 = within(mapPane).getByRole('button', {
       name: /4,200 Sq\. Ft\. Fitted Grade-A Office Floor Overlooking Skyline/i,
     });
     fireEvent.click(pin3);
+    expect(
+      within(mapPane).queryByLabelText(/Map pin category legend/i)
+    ).not.toBeInTheDocument();
 
     const popover = within(mapPane).getByRole('dialog', {
       name: /Map preview for 4,200 Sq\. Ft\. Fitted Grade-A Office Floor Overlooking Skyline/i,
@@ -123,6 +137,13 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
         name: /Map preview for 2-Bedroom Furnished Diplomatic Suite near Westgate Mall/i,
       })
     ).toBeInTheDocument();
+
+    // Escape closes popover and restores focus to triggering pin
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(within(mapPane).queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(pin12);
+    });
   });
 
   test('SplitSearchLayout renders tablet list/map switcher markup cleanly', () => {
@@ -141,12 +162,14 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     });
     fireEvent.click(mapBtn);
     expect(mapBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(window.localStorage.getItem('savanna_mobile_view_v1')).toBe('map');
 
     const listBtn = within(tabletGroup).getByRole('button', {
       name: /List View/i,
     });
     fireEvent.click(listBtn);
     expect(listBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(window.localStorage.getItem('savanna_mobile_view_v1')).toBe('list');
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
   });

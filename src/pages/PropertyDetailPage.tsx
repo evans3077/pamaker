@@ -13,9 +13,11 @@ import {
   Lock,
   MessageCircle,
   Navigation,
+  Printer,
   Share2,
   ShieldCheck,
 } from 'lucide-react';
+import { SITE_CONFIG } from '../config/siteConfig';
 import { CurrencyCode, Property } from '../types/property';
 import {
   buildGoogleMapsDirectionsUrl,
@@ -165,8 +167,24 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 
   return (
     <main className="flex-1 bg-[#FAF9F6] pb-24 lg:pb-12">
+      {/* Print-Only Client Dossier Letterhead */}
+      <div className="hidden print:flex items-center justify-between border-b-2 border-[#0F4C3A] pb-3 mb-4 px-4">
+        <div>
+          <p className="font-editorial text-2xl font-semibold text-[#141517]">
+            {SITE_CONFIG.brandName} · Client Property Dossier
+          </p>
+          <p className="text-xs text-[#54575F]">
+            {SITE_CONFIG.earbRegistrationNo} · {SITE_CONFIG.officeAddress}
+          </p>
+        </div>
+        <div className="text-right text-xs font-mono tabular-nums">
+          <p className="font-semibold text-[#0F4C3A]">Ref: {property.refCode}</p>
+          <p>{priceDisplay}</p>
+        </div>
+      </div>
+
       {/* Top Breadcrumb & Action Bar */}
-      <div className="bg-white border-b border-[#E4E2DD]">
+      <div className="bg-white border-b border-[#E4E2DD] no-print">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <Link
             to={backTarget}
@@ -176,7 +194,16 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
             <span>Back to Search Results</span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white text-[#141517] border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"
+            >
+              <Printer className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
+              <span>Print / Save PDF Dossier</span>
+            </button>
+
             <button
               type="button"
               onClick={() => onToggleShortlist(property.id)}
@@ -234,6 +261,11 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   <img
                     src={currentHero.url}
                     alt={`${property.title} — ${currentHero.caption}`}
+                    width={1200}
+                    height={800}
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
                     referrerPolicy="no-referrer"
                     onError={() =>
                       setFailedUrls((prev) => ({
@@ -266,7 +298,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         goPrev(true);
                       }}
                       aria-label="Previous property photo"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                      className="no-print absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -278,7 +310,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         goNext(true);
                       }}
                       aria-label="Next property photo"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                      className="no-print absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <ChevronRight className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -308,7 +340,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 <div
                   role="group"
                   aria-label="Property gallery thumbnails"
-                  className="grid grid-cols-4 gap-2.5"
+                  className="grid grid-cols-4 gap-2.5 no-print"
                 >
                   {galleryImages.map((img, idx) => {
                     const isSelected = idx === activeImageIndex;
@@ -330,6 +362,10 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         <img
                           src={img.url}
                           alt=""
+                          width={320}
+                          height={200}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover bg-[#F2F0EB]"
                         />
@@ -340,7 +376,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-between text-xs text-[#54575F] px-0.5">
+              <div className="flex items-center justify-between text-xs text-[#54575F] px-0.5 no-print">
                 <span className="inline-flex items-center gap-1.5">
                   <Images className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
                   <span>
@@ -399,7 +435,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
           </div>
 
           {/* Right 4 Columns: Sticky Advisory & Booking Conversion Card */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4 print-avoid-break">
             <div className="bg-white border border-[#E4E2DD] rounded-xl p-5 space-y-4">
               <div>
                 <p className="text-[11px] font-mono uppercase tracking-wider text-[#54575F]">
@@ -432,7 +468,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 </div>
               )}
 
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-2.5 pt-1 no-print">
                 <button
                   type="button"
                   onClick={() => onBookViewing(property)}
@@ -482,7 +518,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 
         {/* Related Kenyan Properties */}
         {relatedProperties.length > 0 && (
-          <section aria-label="Comparable verified Kenyan properties" className="space-y-4">
+          <section aria-label="Comparable verified Kenyan properties" className="space-y-4 no-print">
             <div className="flex items-end justify-between border-b border-[#E4E2DD] pb-3">
               <div>
                 <h2 className="font-editorial text-2xl font-semibold text-[#141517]">
@@ -518,7 +554,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
         )}
       </div>
 
-      <div className="mt-12">
+      <div className="mt-12 no-print">
         <FaqSection pageContext="properties" />
       </div>
 
@@ -532,7 +568,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
       />
 
       {/* Mobile Sticky Conversion Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E2DD] px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E2DD] px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] no-print">
         <div className="min-w-0">
           <p className="text-[10px] font-mono text-[#54575F] truncate">
             {property.refCode} · {property.locationNode}

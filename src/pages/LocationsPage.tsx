@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +17,7 @@ import {
 } from '../utils/propertySearch';
 import {
   classifyLocationSector,
+  CORRIDOR_LANDING_PRESETS,
   LocationSectorFilter,
 } from '../utils/navigation';
 import { FaqSection } from '../components/FaqSection';
@@ -165,6 +167,9 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
             {filteredHubs.map((hub) => {
               const stats = computeNodeInventoryStats(properties, hub.name);
               const isActiveFilter = activeNodes.includes(hub.name);
+              const landingRoute = CORRIDOR_LANDING_PRESETS.find(
+                (preset) => preset.locationNode === hub.name
+              );
               return (
                 <article
                   key={hub.id}
@@ -187,13 +192,83 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                       </span>
                     </div>
 
-                    <div>
-                      <h2 className="font-editorial text-2xl font-semibold text-[#141517]">
-                        {hub.name}
-                      </h2>
-                      <p className="text-xs font-medium text-[#9A6B3E] mt-0.5">
-                        {hub.nodeType}
-                      </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-[1fr_148px] gap-4 items-center">
+                      <div>
+                        <h2 className="font-editorial text-2xl font-semibold text-[#141517]">
+                          {hub.name}
+                        </h2>
+                        <p className="text-xs font-medium text-[#9A6B3E] mt-0.5">
+                          {hub.nodeType}
+                        </p>
+                        <p className="text-xs text-[#141517] mt-2 leading-snug">
+                          <span className="font-semibold text-[#0F4C3A]">
+                            Best For:
+                          </span>{' '}
+                          {hub.bestFor}
+                        </p>
+                      </div>
+
+                      {/* Schematic Corridor Mini-Map */}
+                      <div
+                        aria-hidden="true"
+                        className="rounded-lg border border-[#E4E2DD] bg-[#FAF9F6] p-2 space-y-1"
+                      >
+                        <svg
+                          viewBox="0 0 140 72"
+                          className="w-full h-16 overflow-visible"
+                        >
+                          <line
+                            x1="8"
+                            y1="22"
+                            x2="132"
+                            y2="22"
+                            stroke="#E4E2DD"
+                            strokeWidth="1"
+                            strokeDasharray="3 3"
+                          />
+                          <line
+                            x1="8"
+                            y1="50"
+                            x2="132"
+                            y2="50"
+                            stroke="#E4E2DD"
+                            strokeWidth="1"
+                            strokeDasharray="3 3"
+                          />
+                          <path
+                            d="M 10 58 Q 62 34 130 18"
+                            fill="none"
+                            stroke="#C8C2B4"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M 24 12 L 108 62"
+                            fill="none"
+                            stroke="#D8D2C5"
+                            strokeWidth="1.5"
+                            strokeDasharray="4 2"
+                          />
+                          <circle
+                            cx={Math.round((hub.pinPercentX / 100) * 140)}
+                            cy={Math.round((hub.pinPercentY / 100) * 72)}
+                            r="9"
+                            fill="#0F4C3A"
+                            fillOpacity="0.16"
+                          />
+                          <circle
+                            cx={Math.round((hub.pinPercentX / 100) * 140)}
+                            cy={Math.round((hub.pinPercentY / 100) * 72)}
+                            r="4.5"
+                            fill="#0F4C3A"
+                            stroke="#FFFFFF"
+                            strokeWidth="1.5"
+                          />
+                        </svg>
+                        <p className="text-[10px] font-mono text-[#54575F] truncate">
+                          {hub.anchorLandmark}
+                        </p>
+                      </div>
                     </div>
 
                     <p className="text-sm text-[#54575F] leading-relaxed">
@@ -201,32 +276,41 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                     </p>
 
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#141517] pt-1">
-                      {hub.highlights.map((item, idx) => (
+                      <span>{hub.arterialRoad}</span>
+                      {hub.highlights.map((item) => (
                         <React.Fragment key={item}>
-                          {idx > 0 && (
-                            <span aria-hidden="true" className="text-[#54575F]">
-                              ·
-                            </span>
-                          )}
+                          <span aria-hidden="true" className="text-[#54575F]">
+                            ·
+                          </span>
                           <span>{item}</span>
                         </React.Fragment>
                       ))}
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-[#E4E2DD] flex items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-[#E4E2DD] flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-[#54575F] tabular-nums">
                       {stats.count} active{' '}
                       {stats.count === 1 ? 'listing' : 'listings'}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onSelectLocationNode(hub.name)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap"
-                    >
-                      <span>Browse {hub.name} Listings</span>
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {landingRoute && (
+                        <Link
+                          to={landingRoute.path}
+                          className="px-3 py-2 text-xs font-semibold text-[#0F4C3A] bg-[#FAF9F6] border border-[#E4E2DD] hover:border-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap"
+                        >
+                          Dedicated Guide &amp; Search
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onSelectLocationNode(hub.name)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap"
+                      >
+                        <span>Browse {hub.name} Listings</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 </article>
               );

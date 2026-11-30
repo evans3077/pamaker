@@ -126,30 +126,45 @@ export function validateViewingDate(
   return { valid: true };
 }
 
+export type ValidationFieldKey =
+  | 'fullName'
+  | 'phone'
+  | 'email'
+  | 'preferredDate'
+  | 'ownerName'
+  | 'askingPrice'
+  | 'name';
+
 export function validateViewingBookingForm(input: {
   fullName: string;
   phone: string;
   email: string;
   preferredDate: string;
   todayIso?: string;
-}): { valid: boolean; error?: string; normalizedPhone?: string } {
+}): {
+  valid: boolean;
+  error?: string;
+  field?: ValidationFieldKey;
+  normalizedPhone?: string;
+} {
   if (input.fullName.trim().length < 2) {
     return {
       valid: false,
+      field: 'fullName',
       error: 'Please enter your full name (at least 2 characters).',
     };
   }
   const phoneCheck = normalizeAndValidatePhone(input.phone);
   if (!phoneCheck.valid || !phoneCheck.normalizedE164) {
-    return { valid: false, error: phoneCheck.error };
+    return { valid: false, field: 'phone', error: phoneCheck.error };
   }
   const emailCheck = validateEmail(input.email);
   if (!emailCheck.valid) {
-    return { valid: false, error: emailCheck.error };
+    return { valid: false, field: 'email', error: emailCheck.error };
   }
   const dateCheck = validateViewingDate(input.preferredDate, input.todayIso);
   if (!dateCheck.valid) {
-    return { valid: false, error: dateCheck.error };
+    return { valid: false, field: 'preferredDate', error: dateCheck.error };
   }
   return {
     valid: true,
@@ -161,21 +176,28 @@ export function validateListPropertyForm(input: {
   ownerName: string;
   phone: string;
   askingPrice: string;
-}): { valid: boolean; error?: string; normalizedPhone?: string } {
+}): {
+  valid: boolean;
+  error?: string;
+  field?: ValidationFieldKey;
+  normalizedPhone?: string;
+} {
   if (input.ownerName.trim().length < 2) {
     return {
       valid: false,
+      field: 'ownerName',
       error: 'Please enter the owner or developer name.',
     };
   }
   const phoneCheck = normalizeAndValidatePhone(input.phone);
   if (!phoneCheck.valid || !phoneCheck.normalizedE164) {
-    return { valid: false, error: phoneCheck.error };
+    return { valid: false, field: 'phone', error: phoneCheck.error };
   }
   const priceTrimmed = input.askingPrice.trim();
   if (priceTrimmed.length < 2 || !/\d/.test(priceTrimmed)) {
     return {
       valid: false,
+      field: 'askingPrice',
       error: 'Please enter a numeric target price or monthly rate (e.g. KES 65M or KES 45/psf).',
     };
   }
@@ -188,16 +210,22 @@ export function validateListPropertyForm(input: {
 export function validateCallbackForm(input: {
   name: string;
   phone: string;
-}): { valid: boolean; error?: string; normalizedPhone?: string } {
+}): {
+  valid: boolean;
+  error?: string;
+  field?: ValidationFieldKey;
+  normalizedPhone?: string;
+} {
   if (input.name.trim().length < 2) {
     return {
       valid: false,
+      field: 'name',
       error: 'Please enter your name (at least 2 characters).',
     };
   }
   const phoneCheck = normalizeAndValidatePhone(input.phone);
   if (!phoneCheck.valid || !phoneCheck.normalizedE164) {
-    return { valid: false, error: phoneCheck.error };
+    return { valid: false, field: 'phone', error: phoneCheck.error };
   }
   return {
     valid: true,
@@ -206,7 +234,7 @@ export function validateCallbackForm(input: {
 }
 
 export function generateInquiryRef(
-  prefix: 'VW' | 'LST' | 'CB',
+  prefix: 'VW' | 'LST' | 'CB' | 'GRP',
   seed = Date.now()
 ): string {
   const code = String(Math.abs(seed) % 9000 + 1000);

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -8,6 +8,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { motion, MotionConfig } from 'motion/react';
+import { SITE_CONFIG } from './config/siteConfig';
 import { PROPERTIES } from './data/properties';
 import {
   AGENCY_PROFILE,
@@ -32,7 +33,12 @@ import {
   HeroQuickIntent,
   sortProperties,
 } from './utils/propertySearch';
-import { pageToPath, parseAppPage } from './utils/navigation';
+import {
+  CORRIDOR_LANDING_PRESETS,
+  matchCorridorLandingRoute,
+  pageToPath,
+  parseAppPage,
+} from './utils/navigation';
 import {
   loadPersistedCurrency,
   loadPersistedShortlist,
@@ -76,10 +82,24 @@ export default function App() {
     [location.pathname]
   );
 
-  // Hydrate initial workspace state from URL query string + persisted currency fallback
+  const corridorPreset = useMemo(
+    () => matchCorridorLandingRoute(location.pathname),
+    [location.pathname]
+  );
+
+  // Hydrate initial workspace state from URL query string + corridor preset + persisted currency fallback
   const initialWorkspace = useMemo(() => {
-    const persistedCurrency = loadPersistedCurrency() ?? 'KES';
-    return stateFromSearchParams(searchParams, persistedCurrency);
+    const persistedCurrency =
+      loadPersistedCurrency() ?? SITE_CONFIG.defaultCurrency;
+    const parsed = stateFromSearchParams(searchParams, persistedCurrency);
+    if (
+      corridorPreset &&
+      !searchParams.get('category') &&
+      !searchParams.get('nodes')
+    ) {
+      return { ...parsed, filters: corridorPreset.filters };
+    }
+    return parsed;
     // Only compute on initial mount; subsequent URL syncs happen via setters/listeners
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -175,6 +195,28 @@ export default function App() {
       }
     }
   }, [location.hash, navigate]);
+
+  const prevCorridorPathRef = useRef<string | null>(
+    corridorPreset?.path ?? null
+  );
+
+  useEffect(() => {
+    const nextPath = corridorPreset?.path ?? null;
+    if (nextPath !== prevCorridorPathRef.current) {
+      if (corridorPreset) {
+        setFilters(corridorPreset.filters);
+        setMapBounds(null);
+      } else if (
+        prevCorridorPathRef.current &&
+        location.pathname === '/' &&
+        !location.search
+      ) {
+        setFilters(DEFAULT_FILTERS);
+        setMapBounds(null);
+      }
+      prevCorridorPathRef.current = nextPath;
+    }
+  }, [corridorPreset, location.pathname, location.search]);
 
   // Update document <title> & <meta description> per route and reset mobile drawers
   useEffect(() => {
@@ -361,6 +403,7 @@ export default function App() {
       onToggleSearchAsMapMoves={setSearchAsMapMoves}
       mapBounds={mapBounds}
       onBoundsChange={setMapBounds}
+      corridorLanding={corridorPreset}
     />
   );
 
@@ -377,7 +420,11 @@ export default function App() {
         />
 
         <motion.div
-          key={isPropertyDetailRoute ? 'property-detail' : activePage}
+          key={
+            isPropertyDetailRoute
+              ? 'property-detail'
+              : corridorPreset?.path ?? activePage
+          }
           initial={{ opacity: 0.92 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
@@ -386,6 +433,13 @@ export default function App() {
           <Routes>
             <Route path="/" element={propertiesPageElement} />
             <Route path="/properties" element={propertiesPageElement} />
+            {CORRIDOR_LANDING_PRESETS.map((preset) => (
+              <Route
+                key={preset.path}
+                path={preset.path}
+                element={propertiesPageElement}
+              />
+            ))}
             <Route
               path="/property/:slug"
               element={

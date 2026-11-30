@@ -108,6 +108,21 @@ export const ServicesTrustSection: React.FC<ServicesTrustSectionProps> = ({
                   ))}
                 </ul>
               </div>
+
+              <div className="pt-3 border-t border-[#E4E2DD] flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={
+                    service.ctaKind === 'list'
+                      ? onOpenListProperty
+                      : onOpenBooking
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F4C3A] bg-[#FAF9F6] border border-[#E4E2DD] hover:border-[#0F4C3A] hover:bg-[#F2F0EB] rounded-lg transition-colors"
+                >
+                  <span>{service.ctaLabel}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </article>
           ))}
         </div>

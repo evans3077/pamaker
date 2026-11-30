@@ -1,5 +1,5 @@
-import React from 'react';
-import { RotateCcw, SearchX, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronDown, MapPin, RotateCcw, SearchX, X } from 'lucide-react';
 import {
   CurrencyCode,
   Property,
@@ -7,7 +7,11 @@ import {
   SortOption,
   ViewMode,
 } from '../types/property';
+import { DEFAULT_FILTERS } from '../utils/propertySearch';
 import { PropertyCard } from './PropertyCard';
+
+const PAGE_SIZE = 6;
+const RECOVERY_NODES = ['Karen', 'Westlands', 'Mombasa Road', 'Tatu City'] as const;
 
 interface PropertyGridProps {
   properties: Property[];
@@ -44,6 +48,16 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   mapBoundsActive,
   onClearMapBounds,
 }) => {
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [filters, sort, mapBoundsActive]);
+
+  const displayedProperties = properties.slice(0, visibleCount);
+  const remainingCount = Math.max(0, properties.length - displayedProperties.length);
+  const nextBatchCount = Math.min(PAGE_SIZE, remainingCount);
+
   const categoryHeadingMap: Record<SearchFilters['category'], string> = {
     all: 'Verified Kenyan Properties',
     house: 'Houses & Villas in Kenya',
@@ -54,6 +68,12 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   };
 
   const activeChips: { label: string; clear: () => void }[] = [];
+  if (filters.query.trim()) {
+    activeChips.push({
+      label: `Search: "${filters.query.trim()}"`,
+      clear: () => onUpdateFilters({ ...filters, query: '' }),
+    });
+  }
   if (filters.purpose !== 'all') {
     activeChips.push({
       label: `Intent: ${filters.purpose}`,
@@ -135,16 +155,28 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 : 'Nairobi, Kiambu & Coast'}
             </span>
           </p>
-          <h2 className="font-editorial text-xl sm:text-2xl lg:text-3xl font-semibold text-[#141517] leading-tight">
+          <h2
+            id="property-results-heading"
+            tabIndex={-1}
+            className="font-editorial text-xl sm:text-2xl lg:text-3xl font-semibold text-[#141517] leading-tight focus:outline-none"
+          >
             {categoryHeadingMap[filters.category]}
           </h2>
-          <p
-            aria-live="polite"
-            className="text-[11px] sm:text-xs text-[#54575F] mt-0.5 tabular-nums"
-          >
-            {properties.length} verified{' '}
-            {properties.length === 1 ? 'listing' : 'listings'} · No viewing fees
-          </p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] sm:text-xs text-[#54575F] tabular-nums">
+            <p aria-live="polite" aria-atomic="true">
+              {properties.length === 0
+                ? '0 verified listings · No viewing fees'
+                : `Showing 1–${displayedProperties.length} of ${properties.length} verified ${
+                    properties.length === 1 ? 'listing' : 'listings'
+                  } · No viewing fees`}
+            </p>
+            {activeChips.length > 0 && (
+              <span className="text-[#0F4C3A] font-medium">
+                · {activeChips.length} active{' '}
+                {activeChips.length === 1 ? 'filter' : 'filters'} synced
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Sort Select */}
@@ -196,49 +228,105 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
         </div>
       )}
 
-      {/* Results Grid or Empty State */}
+      {/* Results Grid, Pagination & Empty State Recovery */}
       {properties.length > 0 ? (
-        <div className={`grid ${gridColsClass} gap-4 pt-4 pb-8`}>
-          {properties.map((property) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              currency={currency}
-              isShortlisted={shortlistIds.includes(property.id)}
-              isHighlighted={highlightedPropertyId === property.id}
-              onToggleShortlist={onToggleShortlist}
-              onHoverChange={onHoverProperty}
-              onSelectProperty={onSelectProperty}
-            />
-          ))}
+        <div className="pt-4 pb-8 space-y-6">
+          <div className={`grid ${gridColsClass} gap-4`}>
+            {displayedProperties.map((property) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                currency={currency}
+                isShortlisted={shortlistIds.includes(property.id)}
+                isHighlighted={highlightedPropertyId === property.id}
+                onToggleShortlist={onToggleShortlist}
+                onHoverChange={onHoverProperty}
+                onSelectProperty={onSelectProperty}
+              />
+            ))}
+          </div>
+
+          {remainingCount > 0 && (
+            <div className="pt-2 flex flex-col items-center gap-2 border-t border-[#E4E2DD]">
+              <p className="text-xs text-[#54575F] tabular-nums pt-3">
+                Showing {displayedProperties.length} of {properties.length} verified
+                properties
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleCount((prev) =>
+                    Math.min(properties.length, prev + PAGE_SIZE)
+                  )
+                }
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#141517] bg-white border border-[#E4E2DD] hover:border-[#0F4C3A] hover:text-[#0F4C3A] rounded-lg transition-colors shadow-2xs"
+              >
+                <span>
+                  Show {nextBatchCount} More{' '}
+                  {nextBatchCount === 1 ? 'Property' : 'Properties'}
+                </span>
+                <ChevronDown className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div
           role="status"
-          className="my-12 py-14 px-6 bg-white border border-[#E4E2DD] rounded-xl text-center max-w-md mx-auto"
+          className="my-10 py-12 px-6 bg-white border border-[#E4E2DD] rounded-xl text-center max-w-lg mx-auto space-y-5"
         >
-          <SearchX
-            className="w-10 h-10 text-[#54575F] mx-auto mb-3"
-            aria-hidden="true"
-          />
-          <h2 className="font-editorial text-2xl font-semibold text-[#141517] mb-1">
-            No matching properties
-          </h2>
-          <p className="text-sm text-[#54575F] mb-5">
-            Try widening your square footage, switching location corridors, or
-            clearing active filters.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              onResetFilters();
-              onClearMapBounds();
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
-          >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            <span>Reset All Filters</span>
-          </button>
+          <div>
+            <SearchX
+              className="w-10 h-10 text-[#54575F] mx-auto mb-3"
+              aria-hidden="true"
+            />
+            <h2 className="font-editorial text-2xl font-semibold text-[#141517] mb-1">
+              No matching properties
+            </h2>
+            <p className="text-sm text-[#54575F]">
+              Try widening your square footage, switching location corridors, or
+              clearing active filters.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#54575F]">
+              Explore active Kenyan corridors
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {RECOVERY_NODES.map((node) => (
+                <button
+                  key={node}
+                  type="button"
+                  onClick={() => {
+                    onClearMapBounds();
+                    onUpdateFilters({
+                      ...DEFAULT_FILTERS,
+                      locationNodes: [node],
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#141517] bg-[#FAF9F6] border border-[#E4E2DD] hover:border-[#0F4C3A] hover:text-[#0F4C3A] rounded-lg transition-colors"
+                >
+                  <MapPin className="w-3 h-3 text-[#0F4C3A]" aria-hidden="true" />
+                  <span>{node}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                onResetFilters();
+                onClearMapBounds();
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+            >
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              <span>Reset All Filters</span>
+            </button>
+          </div>
         </div>
       )}
     </section>

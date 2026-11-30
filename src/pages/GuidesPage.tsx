@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Check } from 'lucide-react';
 import { MARKET_GUIDES } from '../data/agencyContent';
 import { PropertyCategory } from '../types/property';
@@ -113,7 +114,7 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
                           {guide.category}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span>{guide.publishedAt}</span>
+                        <span>Updated {guide.lastUpdated}</span>
                         <span aria-hidden="true">·</span>
                         <span>{guide.readTime}</span>
                       </div>
@@ -123,22 +124,33 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
                       <p className="text-sm text-[#54575F] leading-relaxed">
                         {guide.summary}
                       </p>
+                      <p className="text-[11px] text-[#54575F] italic">
+                        Methodology: {guide.methodologyNote}
+                      </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectVertical(targetCategory)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <span>
-                        {targetCategory === 'warehouse'
-                          ? 'Browse Warehouses'
-                          : targetCategory === 'office'
-                          ? 'Browse Offices'
-                          : 'Browse All Listings'}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <Link
+                        to={guide.deepLinkPath}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap"
+                      >
+                        <span>{guide.deepLinkLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </Link>
+                      {targetCategory !== 'all' && (
+                        <button
+                          type="button"
+                          onClick={() => onSelectVertical(targetCategory)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#141517] bg-[#FAF9F6] border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors whitespace-nowrap"
+                        >
+                          <span>
+                            {targetCategory === 'warehouse'
+                              ? 'All Warehouses'
+                              : 'All Offices'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Executive Answer */}

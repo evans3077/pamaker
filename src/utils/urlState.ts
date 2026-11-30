@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from '../config/siteConfig';
 import { KENYAN_NODES } from '../data/properties';
 import {
   AppPage,
@@ -8,7 +9,7 @@ import {
   SortOption,
   ViewMode,
 } from '../types/property';
-import { parseAppPage } from './navigation';
+import { matchCorridorLandingRoute, parseAppPage } from './navigation';
 import { DEFAULT_FILTERS } from './propertySearch';
 
 export interface UrlWorkspaceState {
@@ -97,7 +98,7 @@ export function searchParamsFromState(state: UrlWorkspaceState): URLSearchParams
 
 export function stateFromSearchParams(
   search: string | URLSearchParams,
-  fallbackCurrency: CurrencyCode = 'KES'
+  fallbackCurrency: CurrencyCode = SITE_CONFIG.defaultCurrency
 ): UrlWorkspaceState {
   const params =
     typeof search === 'string' ? new URLSearchParams(search) : search;
@@ -260,6 +261,13 @@ export function getRouteMeta(pathname: string): {
   title: string;
   description: string;
 } {
+  const corridor = matchCorridorLandingRoute(pathname);
+  if (corridor) {
+    return {
+      title: corridor.seoTitle,
+      description: corridor.seoDescription,
+    };
+  }
   const page = parseAppPage(pathname);
   return ROUTE_META[page];
 }

@@ -39,6 +39,11 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
   const [tenureYears, setTenureYears] = useState<number>(15);
   const [isUrban, setIsUrban] = useState<boolean>(true);
 
+  const [depositMonthsChoice, setDepositMonthsChoice] = useState<number>(
+    property.depositMonths ?? 3
+  );
+  const [escalationPct, setEscalationPct] = useState<number>(7.5);
+
   const activeTab = controlledTab ?? internalTab;
 
   const setActiveTab = (tab: DossierTab) => {
@@ -50,11 +55,15 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
     setInternalTab('overview');
     setCustomSqft(property.floorAreaSqft ?? 4000);
     setDepositPct(20);
-  }, [property.id, property.floorAreaSqft]);
+    setDepositMonthsChoice(property.depositMonths ?? 3);
+    setEscalationPct(7.5);
+  }, [property.id, property.floorAreaSqft, property.depositMonths]);
 
   const isCommercialPerSqft =
     property.pricingBasis === 'per_sqft_month' && Boolean(property.floorAreaSqft);
   const isSaleAsset = property.purpose === 'sale';
+  const isResidentialAsset =
+    property.category === 'house' || property.category === 'apartment';
 
   const commercialCalc = isCommercialPerSqft
     ? calculateCommercialSpaceEstimate({
@@ -62,7 +71,8 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
         rateKesPerSqft: property.priceKes,
         serviceChargePerSqft: property.serviceChargeKes ?? 0,
         vatApplicable: Boolean(property.vatApplicable),
-        depositMonths: property.depositMonths ?? 3,
+        depositMonths: depositMonthsChoice,
+        annualEscalationPct: escalationPct,
       })
     : null;
 
@@ -228,6 +238,55 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             </p>
           </div>
 
+          {isResidentialAsset && (
+            <div className="p-4 bg-[#FAF9F6] border border-[#E4E2DD] rounded-xl space-y-2.5">
+              <p className="text-xs font-semibold text-[#141517]">
+                Kenyan Estate &amp; Lifestyle Profile
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="bg-white border border-[#E4E2DD] rounded-lg p-2.5">
+                  <p className="text-[11px] font-semibold text-[#0F4C3A]">
+                    Water &amp; Power Resilience
+                  </p>
+                  <p className="text-[11px] text-[#54575F] mt-1 leading-relaxed">
+                    {property.borehole ? 'On-site borehole' : 'County mains water'}
+                    {' · '}
+                    {property.backupGenerator
+                      ? 'Full backup generator'
+                      : property.amenities.some((a) =>
+                          a.toLowerCase().includes('solar')
+                        )
+                      ? 'Solar water heating'
+                      : 'Inverter backup ready'}
+                  </p>
+                </div>
+                <div className="bg-white border border-[#E4E2DD] rounded-lg p-2.5">
+                  <p className="text-[11px] font-semibold text-[#0F4C3A]">
+                    Security &amp; Household Fit
+                  </p>
+                  <p className="text-[11px] text-[#54575F] mt-1 leading-relaxed">
+                    {property.hasDsq ? 'Includes detached DSQ · ' : ''}
+                    24/7 manned gate &amp; electric perimeter
+                    {property.parkingBays
+                      ? ` · ${property.parkingBays} parking bays`
+                      : ''}
+                  </p>
+                </div>
+                <div className="bg-white border border-[#E4E2DD] rounded-lg p-2.5">
+                  <p className="text-[11px] font-semibold text-[#0F4C3A]">
+                    Schools &amp; Healthcare Proximity
+                  </p>
+                  <p className="text-[11px] text-[#54575F] mt-1 leading-relaxed">
+                    {property.nearbyLandmarks
+                      .slice(0, 2)
+                      .map((l) => `${l.name} (${l.driveMinutes} min)`)
+                      .join(' · ')}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Kenyan Title, Compliance & Utility Verification Strip */}
           {(() => {
             const applicableSignals: KenyanTrustSignal[] = [];
@@ -313,6 +372,45 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               onChange={(e) => setCustomSqft(Number(e.target.value))}
               className="w-full accent-[#0F4C3A]"
             />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label
+                  htmlFor="commercial-deposit-months"
+                  className="block text-[11px] font-medium text-[#54575F] mb-1"
+                >
+                  Security Deposit (Months)
+                </label>
+                <select
+                  id="commercial-deposit-months"
+                  value={depositMonthsChoice}
+                  onChange={(e) => setDepositMonthsChoice(Number(e.target.value))}
+                  className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#E4E2DD] rounded-lg"
+                >
+                  <option value={2}>2 Months Deposit</option>
+                  <option value={3}>3 Months Deposit (Standard)</option>
+                  <option value={6}>6 Months Deposit</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="commercial-escalation-pct"
+                  className="block text-[11px] font-medium text-[#54575F] mb-1"
+                >
+                  Annual Lease Escalation (% p.a.)
+                </label>
+                <select
+                  id="commercial-escalation-pct"
+                  value={escalationPct}
+                  onChange={(e) => setEscalationPct(Number(e.target.value))}
+                  className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#E4E2DD] rounded-lg"
+                >
+                  <option value={5}>5.0% p.a.</option>
+                  <option value={7.5}>7.5% p.a. (Kenya Benchmark)</option>
+                  <option value={10}>10.0% p.a.</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           <div className="p-4 bg-white border border-[#E4E2DD] rounded-xl space-y-2 text-xs tabular-nums">
@@ -339,11 +437,19 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             </div>
             <div className="flex justify-between text-[#54575F] pt-1">
               <span>
-                Estimated {property.depositMonths ?? 3}-Month Security Deposit
+                Security Deposit ({depositMonthsChoice} Months)
               </span>
               <span className="font-semibold text-[#141517]">
                 KES {commercialCalc.depositRequired.toLocaleString()}
               </span>
+            </div>
+            <div className="flex justify-between text-[#141517] font-semibold pt-1 border-t border-dashed border-[#E4E2DD]">
+              <span>Total Initial Move-In Outlay (1st Mo + Deposit)</span>
+              <span>KES {commercialCalc.totalMoveInOutlay.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between text-[#54575F]">
+              <span>Year 2 Escalated Monthly (+{escalationPct}%)</span>
+              <span>KES {commercialCalc.year2Monthly.toLocaleString()}</span>
             </div>
           </div>
         </div>

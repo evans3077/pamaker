@@ -12,10 +12,14 @@ import {
   PropertyCategory,
   SearchFilters,
 } from '../types/property';
-import { sanitizeWhatsappNumber } from '../utils/propertySearch';
+import {
+  buildPropertyCanonicalUrl,
+  sanitizeWhatsappNumber,
+} from '../utils/propertySearch';
 import {
   generateInquiryRef,
   validateCallbackForm,
+  ValidationFieldKey,
 } from '../utils/validation';
 
 export type ConversionPageContext = AppPage | 'property_detail';
@@ -219,13 +223,16 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
   const [interest, setInterest] = useState(preset.defaultOption);
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<ValidationFieldKey | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [confirmedPhone, setConfirmedPhone] = useState<string>('');
+  const errorId = 'conversion-band-error';
 
   useEffect(() => {
     setInterest(preset.defaultOption);
     setSubmittedRef(null);
     setError(null);
+    setErrorField(null);
   }, [pageContext, activeProperty?.id, preset.defaultOption]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -235,9 +242,11 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
       setError(
         validation.error ?? 'Please provide your name and valid phone number.'
       );
+      setErrorField(validation.field ?? null);
       return;
     }
     setError(null);
+    setErrorField(null);
     setConfirmedPhone(validation.normalizedPhone ?? phone.trim());
     setSubmittedRef(generateInquiryRef('CB'));
   };
@@ -248,18 +257,21 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
     setMessage('');
     setSubmittedRef(null);
     setError(null);
+    setErrorField(null);
   };
 
   const targetWhatsapp = sanitizeWhatsappNumber(
     activeProperty?.agentWhatsapp ?? AGENCY_PROFILE.localWhatsapp
   );
+  const contextPageUrl = activeProperty
+    ? buildPropertyCanonicalUrl(activeProperty)
+    : typeof window !== 'undefined' && window.location?.href
+    ? window.location.href
+    : 'https://savannaestates.co.ke';
 
   const callbackWhatsappHref = submittedRef
     ? `https://wa.me/${targetWhatsapp}?text=${encodeURIComponent(
-        `Hello Savanna Estates, I submitted callback request ${submittedRef} from the ${pageContext.replace(
-          '_',
-          ' '
-        )} page regarding "${interest}". Name: ${name.trim()} (${confirmedPhone}).${
+        `Hello Savanna Estates, I submitted callback request ${submittedRef} from ${contextPageUrl} regarding "${interest}". Name: ${name.trim()} (${confirmedPhone}).${
           message.trim() ? ` Notes: ${message.trim()}` : ''
         }`
       )}`
@@ -269,7 +281,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
     <section
       id="conversion-band"
       aria-label="Advisor callback and inquiry form"
-      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-12 lg:py-14"
+      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-12 lg:py-14 no-print"
     >
       <div className="max-w-[1200px] mx-auto px-4 lg:px-6">
         <div className="bg-white border border-[#E4E2DD] rounded-2xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -308,17 +320,22 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                     className="w-9 h-9 text-[#0F4C3A] mx-auto"
                     aria-hidden="true"
                   />
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <p className="text-[11px] font-mono uppercase tracking-wider text-[#0F4C3A]">
                       Callback Ref: {submittedRef}
                     </p>
                     <p className="text-base font-semibold text-[#141517]">
                       Advisory Callback Confirmed
                     </p>
-                    <p className="text-xs text-[#54575F]">
+                    <p className="text-xs text-[#43464D]">
                       Thank you, {name}. Our advisor for{' '}
                       <strong className="text-[#141517]">{interest}</strong> will
-                      reach out on {confirmedPhone} shortly.
+                      reach out on {confirmedPhone} within 14 minutes during business
+                      hours (Mon–Sat, 8am–6pm EAT).
+                    </p>
+                    <p className="text-[11px] text-[#54575F]">
+                      Next: receive verified matches, Ardhisasa docket notes, or
+                      continue directly on WhatsApp below.
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
@@ -346,7 +363,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                     <div>
                       <label
                         htmlFor="conv-name"
-                        className="block text-[11px] font-medium text-[#54575F] mb-1"
+                        className="block text-[11px] font-semibold text-[#43464D] mb-1"
                       >
                         Full Name
                       </label>
@@ -354,15 +371,17 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         id="conv-name"
                         type="text"
                         value={name}
+                        aria-invalid={Boolean(error && errorField === 'name')}
+                        aria-describedby={error && errorField === 'name' ? errorId : undefined}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Grace Mwangi"
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#8E929B] focus:outline-none focus:border-[#0F4C3A]"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#0F4C3A]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="conv-phone"
-                        className="block text-[11px] font-medium text-[#54575F] mb-1"
+                        className="block text-[11px] font-semibold text-[#43464D] mb-1"
                       >
                         Phone or WhatsApp Number
                       </label>
@@ -370,9 +389,11 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         id="conv-phone"
                         type="tel"
                         value={phone}
+                        aria-invalid={Boolean(error && errorField === 'phone')}
+                        aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+254 7... / WhatsApp"
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#8E929B] focus:outline-none focus:border-[#0F4C3A]"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#0F4C3A]"
                       />
                     </div>
                   </div>
@@ -380,7 +401,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                   <div>
                     <label
                       htmlFor="conv-interest"
-                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                      className="block text-[11px] font-semibold text-[#43464D] mb-1"
                     >
                       Inquiry Focus
                     </label>
@@ -401,7 +422,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                   <div>
                     <label
                       htmlFor="conv-message"
-                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                      className="block text-[11px] font-semibold text-[#43464D] mb-1"
                     >
                       Brief Requirement or Notes (Optional)
                     </label>
@@ -411,12 +432,12 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder={preset.messagePlaceholder}
-                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#8E929B] focus:outline-none focus:border-[#0F4C3A]"
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#0F4C3A]"
                     />
                   </div>
 
                   {error && (
-                    <p role="alert" className="text-xs text-[#B91C1C]">
+                    <p id={errorId} role="alert" className="text-xs text-[#B91C1C] font-medium">
                       {error}
                     </p>
                   )}
