@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 
 describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
-  test('renders dedicated /property/:slug dossier page with calculators, wayfinding, and unknown slug fallback', () => {
+  test('renders dedicated /property/:slug dossier page with calculators, wayfinding, and unknown slug fallback', async () => {
     render(
       <MemoryRouter
         initialEntries={['/property/10000-sqft-grade-a-godown-mombasa-road']}
@@ -20,7 +20,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     );
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         level: 1,
         name: /10,000 Sq\. Ft\. Grade-A Logistics Godown/i,
       })
@@ -54,7 +54,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     ).toBeInTheDocument();
   });
 
-  test('navigating from filtered search card to /property/:slug preserves back-to-search filters', () => {
+  test('navigating from filtered search card to /property/:slug preserves back-to-search filters', async () => {
     render(
       <MemoryRouter initialEntries={['/?category=warehouse&currency=USD']}>
         <App />
@@ -67,7 +67,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(viewDetailsLink);
 
     expect(
-      screen.getByRole('link', { name: /Back to Search Results/i })
+      await screen.findByRole('link', { name: /Back to Search Results/i })
     ).toBeInTheDocument();
 
     fireEvent.click(
@@ -78,7 +78,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     ).toBeInTheDocument();
   });
 
-  test('hydrates ?saved= shortlist drawer, copies share URL, formats WhatsApp batch tour link, and supports Clear All', () => {
+  test('hydrates ?saved= shortlist drawer, copies share URL, formats WhatsApp batch tour link, and supports Clear All', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -91,7 +91,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       </MemoryRouter>
     );
 
-    const drawer = screen.getByRole('dialog', {
+    const drawer = await screen.findByRole('dialog', {
       name: /Saved Property Shortlist/i,
     });
     expect(drawer).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     expect(within(drawer).getByText(/0 properties saved/i)).toBeInTheDocument();
   });
 
-  test('validates ViewingBookingModal, unlocks privacy zone pin on confirmation, and encodes WhatsApp ref', () => {
+  test('validates ViewingBookingModal, unlocks privacy zone pin on confirmation, and encodes WhatsApp ref', async () => {
     render(
       <MemoryRouter
         initialEntries={['/property/5-bedroom-architectural-villa-karen']}
@@ -150,7 +150,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     );
 
     expect(
-      screen.getByText(/Kenyan Estate & Lifestyle Profile/i)
+      await screen.findByText(/Kenyan Estate & Lifestyle Profile/i)
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Water & Power Resilience/i)
@@ -159,7 +159,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(
       screen.getByRole('button', { name: /Schedule Viewing/i })
     );
-    const modal = screen.getByRole('dialog', {
+    const modal = await screen.findByRole('dialog', {
       name: /Schedule a Property Viewing/i,
     });
 
@@ -216,7 +216,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     );
   });
 
-  test('validates ListPropertyModal and ConversionFooter callback forms with ref codes', () => {
+  test('validates ListPropertyModal and ConversionFooter callback forms with ref codes', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <App />
@@ -227,7 +227,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(
       screen.getAllByRole('button', { name: /List Your Property/i })[0]
     );
-    const listModal = screen.getByRole('dialog', {
+    const listModal = await screen.findByRole('dialog', {
       name: /List a Kenyan Property/i,
     });
 

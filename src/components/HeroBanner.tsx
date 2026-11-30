@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -18,6 +17,7 @@ import {
   formatPropertyPrice,
   HeroQuickIntent,
 } from '../utils/propertySearch';
+import { OptimizedImage } from './OptimizedImage';
 
 export type { HeroQuickIntent };
 
@@ -51,6 +51,7 @@ interface HeroSlide {
   label: string;
   sublabel: string;
   imageUrl: string;
+  webpSrcSet?: string;
   videoUrl?: string;
   alt: string;
   propertyRef: string;
@@ -62,6 +63,8 @@ const HERO_SLIDES: HeroSlide[] = [
     label: '01. Karen Villas',
     sublabel: '5-Bed Stone & Cedar Residence · 0.5 Acre Freehold',
     imageUrl: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
+    webpSrcSet:
+      '/src/assets/images/hero_savanna_estates_1795885425300-mobile.webp 768w, /src/assets/images/hero_savanna_estates_1795885425300.webp 1280w',
     alt: 'Contemporary Kenyan stone and cedar estate overlooking the Nairobi skyline at twilight',
     propertyRef: 'KE-RES-208',
   },
@@ -213,61 +216,50 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     >
       {/* Prominent Media-First Hero Canvas (Full Bleed Photo/Video Backdrop) */}
       <div className="relative w-full min-h-[440px] sm:min-h-[540px] lg:min-h-[620px] xl:min-h-[650px] flex flex-col justify-between">
-        <AnimatePresence mode="sync">
-          <motion.div
-            key={activeSlide.id}
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, transition: { duration: 0.25 } }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : {
-                    opacity: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
-                    scale: { duration: 5.5, ease: 'linear' },
-                  }
-            }
-            className="absolute inset-0"
-          >
-            {activeSlide.videoUrl && !prefersReducedMotion ? (
-              <video
-                src={activeSlide.videoUrl}
-                poster={activeSlide.imageUrl}
-                autoPlay
-                muted
-                loop
-                playsInline
-                aria-label={activeSlide.alt}
-                className="w-full h-full object-cover object-center"
-              />
-            ) : !failedImages[activeSlide.id] ? (
-              <img
-                src={activeSlide.imageUrl}
-                alt={activeSlide.alt}
-                width={1600}
-                height={900}
-                referrerPolicy="no-referrer"
-                loading="eager"
-                decoding="sync"
-                fetchPriority="high"
-                onError={() =>
-                  setFailedImages((prev) => ({
-                    ...prev,
-                    [activeSlide.id]: true,
-                  }))
-                }
-                className="w-full h-full object-cover object-center"
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="w-full h-full bg-gradient-to-br from-[#141517] via-[#1C2A24] to-[#2B241D] flex items-center justify-end pr-16 opacity-90"
-              >
-                <Building2 className="w-40 h-40 text-white/10" />
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+        <div
+          key={activeSlide.id}
+          className="absolute inset-0 transition-opacity duration-300"
+        >
+          {activeSlide.videoUrl && !prefersReducedMotion ? (
+            <video
+              src={activeSlide.videoUrl}
+              poster={activeSlide.imageUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              aria-label={activeSlide.alt}
+              className="w-full h-full object-cover object-center"
+            />
+          ) : !failedImages[activeSlide.id] ? (
+            <OptimizedImage
+              src={activeSlide.imageUrl}
+              webpSrcSet={activeSlide.webpSrcSet}
+              sizes="100vw"
+              alt={activeSlide.alt}
+              width={1280}
+              height={714}
+              referrerPolicy="no-referrer"
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              onError={() =>
+                setFailedImages((prev) => ({
+                  ...prev,
+                  [activeSlide.id]: true,
+                }))
+              }
+              className="w-full h-full object-cover object-center"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="w-full h-full bg-gradient-to-br from-[#141517] via-[#1C2A24] to-[#2B241D] flex items-center justify-end pr-16 opacity-90"
+            >
+              <Building2 className="w-40 h-40 text-white/10" />
+            </div>
+          )}
+        </div>
 
         {/* Measured Contrast Scrims: protect upper-left editorial copy while leaving lower hero photography luminous behind the resting glass bar */}
         <div
@@ -281,12 +273,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
         {/* Upper Editorial Focal Zone */}
         <div className="relative z-10 max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-10 pt-8 sm:pt-14 lg:pt-16 pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-3xl space-y-2.5 sm:space-y-4"
-          >
+          <div className="max-w-3xl space-y-2.5 sm:space-y-4">
             <p className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium tracking-wide text-[#E7E3D8]">
               <ShieldCheck
                 className="w-4 h-4 text-[#7FD1B9] shrink-0"
@@ -321,7 +308,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
-          </motion.div>
+          </div>
 
           {/* Architectural Showcase Controls + Featured Asset Spotlight */}
           <div className="hidden lg:flex flex-col items-end gap-3 shrink-0">

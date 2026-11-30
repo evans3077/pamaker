@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -7,7 +7,6 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { motion, MotionConfig } from 'motion/react';
 import { SITE_CONFIG } from './config/siteConfig';
 import { PROPERTIES } from './data/properties';
 import {
@@ -52,17 +51,54 @@ import {
 } from './utils/urlState';
 import { TopNavHeader } from './components/SearchHeader';
 import { PropertiesPage } from './pages/PropertiesPage';
-import { PropertyDetailPage } from './pages/PropertyDetailPage';
-import { LocationsPage } from './pages/LocationsPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { ReviewsPage } from './pages/ReviewsPage';
-import { GuidesPage } from './pages/GuidesPage';
 import { ConversionFooter } from './components/ConversionFooter';
 import { ContextualConversionBand } from './components/ContextualConversionBand';
-import { ShortlistDrawer } from './components/ShortlistDrawer';
-import { ViewingBookingModal } from './components/ViewingBookingModal';
-import { PropertyDetailModal } from './components/PropertyDetailModal';
-import { ListPropertyModal } from './components/ListPropertyModal';
+
+const PropertyDetailPage = React.lazy(() =>
+  import('./pages/PropertyDetailPage').then((m) => ({
+    default: m.PropertyDetailPage,
+  }))
+);
+const LocationsPage = React.lazy(() =>
+  import('./pages/LocationsPage').then((m) => ({
+    default: m.LocationsPage,
+  }))
+);
+const ServicesPage = React.lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({
+    default: m.ServicesPage,
+  }))
+);
+const ReviewsPage = React.lazy(() =>
+  import('./pages/ReviewsPage').then((m) => ({
+    default: m.ReviewsPage,
+  }))
+);
+const GuidesPage = React.lazy(() =>
+  import('./pages/GuidesPage').then((m) => ({
+    default: m.GuidesPage,
+  }))
+);
+const ShortlistDrawer = React.lazy(() =>
+  import('./components/ShortlistDrawer').then((m) => ({
+    default: m.ShortlistDrawer,
+  }))
+);
+const ViewingBookingModal = React.lazy(() =>
+  import('./components/ViewingBookingModal').then((m) => ({
+    default: m.ViewingBookingModal,
+  }))
+);
+const PropertyDetailModal = React.lazy(() =>
+  import('./components/PropertyDetailModal').then((m) => ({
+    default: m.PropertyDetailModal,
+  }))
+);
+const ListPropertyModal = React.lazy(() =>
+  import('./components/ListPropertyModal').then((m) => ({
+    default: m.ListPropertyModal,
+  }))
+);
 
 const VALID_PROPERTY_IDS = new Set(PROPERTIES.map((p) => p.id));
 
@@ -408,27 +444,24 @@ export default function App() {
   );
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-screen flex flex-col bg-[#FAF9F6]">
-        <TopNavHeader
-          activePage={activePage}
-          onOpenBooking={() => {
-            setBookingProperty(null);
-            setIsBookingOpen(true);
-          }}
-          onOpenListProperty={() => setIsListPropertyOpen(true)}
-        />
+    <div id="top" className="min-h-screen flex flex-col bg-[#FAF9F6]">
+      <TopNavHeader
+        activePage={activePage}
+        onOpenBooking={() => {
+          setBookingProperty(null);
+          setIsBookingOpen(true);
+        }}
+        onOpenListProperty={() => setIsListPropertyOpen(true)}
+      />
 
-        <motion.div
-          key={
-            isPropertyDetailRoute
-              ? 'property-detail'
-              : corridorPreset?.path ?? activePage
+      <div className="flex-1 flex flex-col">
+        <Suspense
+          fallback={
+            <div
+              className="flex-1 min-h-[60vh] bg-[#FAF9F6]"
+              aria-busy="true"
+            />
           }
-          initial={{ opacity: 0.92 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="flex-1 flex flex-col"
         >
           <Routes>
             <Route path="/" element={propertiesPageElement} />
@@ -501,53 +534,63 @@ export default function App() {
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </motion.div>
-
-        <ContextualConversionBand
-          pageContext={isPropertyDetailRoute ? 'property_detail' : activePage}
-          activeProperty={activeDetailProperty}
-          filters={filters}
-        />
-
-        <ConversionFooter
-          onSelectVertical={handleSelectVertical}
-          onSelectLocationNode={handleSelectLocationNode}
-          onNavigatePage={(page) => navigateToPage(page)}
-          onOpenListProperty={() => setIsListPropertyOpen(true)}
-        />
-
-        <ShortlistDrawer
-          isOpen={isShortlistOpen}
-          onClose={() => setIsShortlistOpen(false)}
-          properties={shortlistedProperties}
-          currency={currency}
-          onRemove={handleToggleShortlist}
-          onClearAll={() => setShortlistIds([])}
-          onSelectProperty={setSelectedProperty}
-        />
-
-        <PropertyDetailModal
-          property={selectedProperty}
-          currency={currency}
-          onClose={() => setSelectedProperty(null)}
-          onBookViewing={(prop) => {
-            setBookingProperty(prop);
-            setIsBookingOpen(true);
-          }}
-        />
-
-        <ViewingBookingModal
-          isOpen={isBookingOpen}
-          onClose={() => setIsBookingOpen(false)}
-          property={bookingProperty}
-          currency={currency}
-        />
-
-        <ListPropertyModal
-          isOpen={isListPropertyOpen}
-          onClose={() => setIsListPropertyOpen(false)}
-        />
+        </Suspense>
       </div>
-    </MotionConfig>
+
+      <ContextualConversionBand
+        pageContext={isPropertyDetailRoute ? 'property_detail' : activePage}
+        activeProperty={activeDetailProperty}
+        filters={filters}
+      />
+
+      <ConversionFooter
+        onSelectVertical={handleSelectVertical}
+        onSelectLocationNode={handleSelectLocationNode}
+        onNavigatePage={(page) => navigateToPage(page)}
+        onOpenListProperty={() => setIsListPropertyOpen(true)}
+      />
+
+      <Suspense fallback={null}>
+        {isShortlistOpen && (
+          <ShortlistDrawer
+            isOpen={isShortlistOpen}
+            onClose={() => setIsShortlistOpen(false)}
+            properties={shortlistedProperties}
+            currency={currency}
+            onRemove={handleToggleShortlist}
+            onClearAll={() => setShortlistIds([])}
+            onSelectProperty={setSelectedProperty}
+          />
+        )}
+
+        {selectedProperty && (
+          <PropertyDetailModal
+            property={selectedProperty}
+            currency={currency}
+            onClose={() => setSelectedProperty(null)}
+            onBookViewing={(prop) => {
+              setBookingProperty(prop);
+              setIsBookingOpen(true);
+            }}
+          />
+        )}
+
+        {isBookingOpen && (
+          <ViewingBookingModal
+            isOpen={isBookingOpen}
+            onClose={() => setIsBookingOpen(false)}
+            property={bookingProperty}
+            currency={currency}
+          />
+        )}
+
+        {isListPropertyOpen && (
+          <ListPropertyModal
+            isOpen={isListPropertyOpen}
+            onClose={() => setIsListPropertyOpen(false)}
+          />
+        )}
+      </Suspense>
+    </div>
   );
 }

@@ -31,6 +31,7 @@ import { PropertyDossierContent } from '../components/PropertyDossierContent';
 import { PropertyCard } from '../components/PropertyCard';
 import { FaqSection } from '../components/FaqSection';
 import { PropertyGalleryLightbox } from '../components/PropertyGalleryLightbox';
+import { OptimizedImage } from '../components/OptimizedImage';
 
 interface PropertyDetailPageProps {
   properties: Property[];
@@ -258,11 +259,11 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 className="relative aspect-[4/3] sm:aspect-[3/2] max-h-[540px] w-full rounded-xl overflow-hidden bg-[#F2F0EB] border border-[#E4E2DD] group"
               >
                 {!imgFailed ? (
-                  <img
+                  <OptimizedImage
                     src={currentHero.url}
                     alt={`${property.title} — ${currentHero.caption}`}
-                    width={1200}
-                    height={800}
+                    width={960}
+                    height={717}
                     loading="eager"
                     decoding="sync"
                     fetchPriority="high"
@@ -359,7 +360,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                             : 'border-[#E4E2DD] opacity-80 hover:opacity-100'
                         }`}
                       >
-                        <img
+                        <OptimizedImage
                           src={img.url}
                           alt=""
                           width={320}

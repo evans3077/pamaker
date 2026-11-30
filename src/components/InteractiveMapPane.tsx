@@ -28,6 +28,7 @@ import {
 } from '../types/property';
 import { LANDMARK_ANCHORS } from '../data/properties';
 import { KENYAN_TRUST_SIGNALS } from '../data/trustSignals';
+import { OptimizedImage } from './OptimizedImage';
 import {
   buildGoogleMapsDirectionsUrl,
   buildWhatsAppInquiryUrl,
@@ -719,9 +720,13 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           className="absolute bottom-4 left-3 right-20 sm:right-auto sm:w-[344px] bg-white border border-[#E4E2DD] rounded-xl shadow-lg overflow-hidden z-30"
         >
           <div className="flex gap-3 p-3">
-            <img
+            <OptimizedImage
               src={selectedProperty.imageUrl}
               alt={selectedProperty.title}
+              width={160}
+              height={160}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-20 h-20 object-cover rounded-lg shrink-0 bg-[#F2F0EB]"
             />

@@ -66,14 +66,14 @@ describe('Phase 1 Core Architecture, Routing & Unified Search Controls', () => {
     ).toBeInTheDocument();
   });
 
-  test('hydrates #ref= property deep link modal on initial load', () => {
+  test('hydrates #ref= property deep link modal on initial load', async () => {
     render(
       <MemoryRouter initialEntries={['/#ref=KE-RES-208']}>
         <App />
       </MemoryRouter>
     );
 
-    const dialog = screen.getByRole('dialog', {
+    const dialog = await screen.findByRole('dialog', {
       name: /5-Bedroom Contemporary Stone & Cedar Villa/i,
     });
     expect(dialog).toBeInTheDocument();

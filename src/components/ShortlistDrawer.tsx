@@ -22,6 +22,7 @@ import {
   ValidationFieldKey,
 } from '../utils/validation';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
+import { OptimizedImage } from './OptimizedImage';
 
 interface ShortlistDrawerProps {
   isOpen: boolean;
@@ -175,9 +176,13 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                   key={p.id}
                   className="flex gap-3 p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
                 >
-                  <img
+                  <OptimizedImage
                     src={p.imageUrl}
                     alt={p.title}
+                    width={160}
+                    height={128}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-20 h-16 object-cover rounded shrink-0 bg-[#F2F0EB]"
                   />

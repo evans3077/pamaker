@@ -6,6 +6,7 @@ import {
   X,
 } from 'lucide-react';
 import { PropertyGalleryImage } from '../types/property';
+import { OptimizedImage } from './OptimizedImage';
 
 interface PropertyGalleryLightboxProps {
   images: PropertyGalleryImage[];
@@ -130,9 +131,11 @@ export const PropertyGalleryLightbox: React.FC<PropertyGalleryLightboxProps> = (
         <figure className="max-w-5xl w-full h-full flex flex-col items-center justify-center gap-3">
           <div className="relative w-full max-h-[68vh] aspect-[16/10] rounded-lg overflow-hidden bg-[#1D1F22] border border-white/10 flex items-center justify-center">
             {!failedUrls[currentImage.url] ? (
-              <img
+              <OptimizedImage
                 src={currentImage.url}
                 alt={`${title} — ${currentImage.caption}`}
+                width={960}
+                height={717}
                 referrerPolicy="no-referrer"
                 onError={() =>
                   setFailedUrls((prev) => ({
@@ -185,9 +188,13 @@ export const PropertyGalleryLightbox: React.FC<PropertyGalleryLightboxProps> = (
                     : 'border-white/20 opacity-60 hover:opacity-100'
                 }`}
               >
-                <img
+                <OptimizedImage
                   src={img.url}
                   alt=""
+                  width={128}
+                  height={96}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />

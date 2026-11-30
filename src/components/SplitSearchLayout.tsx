@@ -15,6 +15,7 @@ import {
   formatPropertyPrice,
   sanitizeWhatsappNumber,
 } from '../utils/propertySearch';
+import { OptimizedImage } from './OptimizedImage';
 
 const LazyInteractiveMapPane = React.lazy(() =>
   import('./InteractiveMapPane').then((m) => ({
@@ -266,7 +267,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
                 onClick={() => onSelectProperty(p)}
                 className="snap-start shrink-0 w-64 bg-white border border-[#E4E2DD] rounded-lg p-2 flex items-center gap-2.5 text-left"
               >
-                <img
+                <OptimizedImage
                   src={p.imageUrl}
                   alt={p.title}
                   width={128}

@@ -21,7 +21,7 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
 
     // Kenyan trust explanations surfaced clearly
     expect(
-      screen.getByText(/Kenyan Compliance & Title Verification/i)
+      await screen.findByText(/Kenyan Compliance & Title Verification/i)
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Ministry of Lands Ardhisasa platform/i)

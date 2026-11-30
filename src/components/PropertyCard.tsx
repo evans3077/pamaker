@@ -17,6 +17,7 @@ import {
   formatSpecSummary,
 } from '../utils/propertySearch';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
+import { OptimizedImage } from './OptimizedImage';
 
 interface PropertyCardProps {
   property: Property;
@@ -88,11 +89,11 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         className="relative aspect-[10/11] sm:aspect-square max-h-[300px] sm:max-h-[320px] xl:max-h-[340px] w-full bg-[#F2F0EB] overflow-hidden"
       >
         {!imgFailed ? (
-          <img
+          <OptimizedImage
             src={activeImage.url}
             alt={`${property.title} in ${property.locationNode} — ${activeImage.caption}`}
             width={800}
-            height={800}
+            height={597}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"

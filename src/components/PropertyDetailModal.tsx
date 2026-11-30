@@ -23,6 +23,7 @@ import {
 import { DossierTab, PropertyDossierContent } from './PropertyDossierContent';
 import { PropertyGalleryLightbox } from './PropertyGalleryLightbox';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
+import { OptimizedImage } from './OptimizedImage';
 
 interface PropertyDetailModalProps {
   property: Property | null;
@@ -100,9 +101,11 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
           }`}
         >
           {!imgFailed ? (
-            <img
+            <OptimizedImage
               src={currentHero.url}
               alt={`${property.title} — ${currentHero.caption}`}
+              width={960}
+              height={717}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               onClick={() => setIsLightboxOpen(true)}
@@ -225,9 +228,13 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                     : 'border-[#E4E2DD] opacity-75 hover:opacity-100'
                 }`}
               >
-                <img
+                <OptimizedImage
                   src={img.url}
                   alt=""
+                  width={112}
+                  height={72}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />

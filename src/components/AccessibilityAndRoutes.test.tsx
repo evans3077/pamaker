@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { PROPERTIES } from '../data/properties';
@@ -135,7 +135,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  test('ShortlistDrawer and ListPropertyModal dismiss cleanly on Escape inside App', () => {
+  test('ShortlistDrawer and ListPropertyModal dismiss cleanly on Escape inside App', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <App />
@@ -147,9 +147,13 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     });
     savedBtn.focus();
     fireEvent.click(savedBtn);
-    expect(
-      screen.getByRole('dialog', { name: /saved property shortlist/i })
-    ).toBeInTheDocument();
+    const shortlistDialog = await screen.findByRole('dialog', {
+      name: /saved property shortlist/i,
+    });
+    expect(shortlistDialog).toBeInTheDocument();
+    await waitFor(() => {
+      expect(shortlistDialog.contains(document.activeElement)).toBe(true);
+    });
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(
@@ -160,9 +164,13 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     const listBtn = screen.getByRole('button', { name: /list your property/i });
     listBtn.focus();
     fireEvent.click(listBtn);
-    expect(
-      screen.getByRole('dialog', { name: /list a kenyan property/i })
-    ).toBeInTheDocument();
+    const listDialog = await screen.findByRole('dialog', {
+      name: /list a kenyan property/i,
+    });
+    expect(listDialog).toBeInTheDocument();
+    await waitFor(() => {
+      expect(listDialog.contains(document.activeElement)).toBe(true);
+    });
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(
@@ -269,13 +277,13 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     expect(screen.getByText(/KE-WH-104/i)).toBeInTheDocument();
   });
 
-  test('Phase C upgrades appear cleanly across Locations, Services, Guides, Reviews, Footer, and Property Detail print view', () => {
+  test('Phase C upgrades appear cleanly across Locations, Services, Guides, Reviews, Footer, and Property Detail print view', async () => {
     const locations = render(
       <MemoryRouter initialEntries={['/locations']}>
         <App />
       </MemoryRouter>
     );
-    expect(screen.getAllByText(/Best For:/i).length).toBeGreaterThanOrEqual(8);
+    expect((await screen.findAllByText(/Best For:/i)).length).toBeGreaterThanOrEqual(8);
     expect(
       screen.getByText(/Licensed EARB Advisory Principals/i)
     ).toBeInTheDocument();
@@ -287,7 +295,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       </MemoryRouter>
     );
     expect(
-      screen.getByRole('button', { name: /Request Landlord Mandate Pack/i })
+      await screen.findByRole('button', { name: /Request Landlord Mandate Pack/i })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Request Corporate Tenant Brief/i })
@@ -299,7 +307,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
         <App />
       </MemoryRouter>
     );
-    expect(screen.getByText(/Updated 18 Nov 2026/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Updated 18 Nov 2026/i)).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /Browse Mombasa Rd Godowns/i })
     ).toHaveAttribute('href', '/warehouses/mombasa-road');
@@ -311,7 +319,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       </MemoryRouter>
     );
     expect(
-      screen.getByText(/Industrial Lease · 3-Phase Power & Yard Audited/i)
+      await screen.findByText(/Industrial Lease · 3-Phase Power & Yard Audited/i)
     ).toBeInTheDocument();
     reviews.unmount();
 
@@ -321,7 +329,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       </MemoryRouter>
     );
     expect(
-      screen.getByRole('button', { name: /Print \/ Save PDF Dossier/i })
+      await screen.findByRole('button', { name: /Print \/ Save PDF Dossier/i })
     ).toBeInTheDocument();
     detail.unmount();
   });
