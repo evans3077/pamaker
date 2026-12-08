@@ -18,15 +18,6 @@ export default defineConfig(({ command }) => {
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
-        transformIndexHtml: {
-          order: 'post',
-          handler(html: string) {
-            return html.replace(
-              '</head>',
-              '    <script>(function(){var p=location.pathname;if(p==="/"||p==="/properties"){var l=document.createElement("link");l.rel="preload";l.as="image";l.type="image/webp";l.setAttribute("imagesrcset","/src/assets/images/hero_savanna_estates_1795885425300-mobile.webp 768w, /src/assets/images/hero_savanna_estates_1795885425300.webp 1280w");l.setAttribute("imagesizes","100vw");l.setAttribute("fetchpriority","high");document.head.appendChild(l);}})();</script>\n  </head>'
-            );
-          },
-        },
         closeBundle(error?: Error): void {
           if (error) {
             return;

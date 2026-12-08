@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, MapPin, RotateCcw, SearchX, X } from 'lucide-react';
+import { SITE_CONFIG } from '../config/siteConfig';
 import {
   CurrencyCode,
   Property,
@@ -7,11 +8,12 @@ import {
   SortOption,
   ViewMode,
 } from '../types/property';
-import { DEFAULT_FILTERS } from '../utils/propertySearch';
+import { DEFAULT_FILTERS, sanitizeWhatsappNumber } from '../utils/propertySearch';
 import { PropertyCard } from './PropertyCard';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 const PAGE_SIZE = 6;
-const RECOVERY_NODES = ['Kilimani', 'Westlands', 'Runda', 'Loresho'] as const;
+const RECOVERY_NODES = ['Karen', 'Westlands', 'Kileleshwa', 'Kilimani'] as const;
 
 interface PropertyGridProps {
   properties: Property[];
@@ -61,12 +63,20 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   const nextBatchCount = Math.min(PAGE_SIZE, remainingCount);
 
   const categoryHeadingMap: Record<SearchFilters['category'], string> = {
-    all: 'Curated Nairobi Homes, Apartments & Villas',
+    all: 'Curated Nairobi Homes, Estates, Land & Commercial Stock',
     apartments: 'Apartments & Suites in Nairobi',
     penthouses: 'Luxury Sky Penthouses in Nairobi',
-    villas: 'Villas & Townhouses Across Nairobi',
+    villas: 'Villas, Townhouses & Estates Across Nairobi',
     'short-stay': 'Furnished Airbnb & Short-Stay Suites',
+    land: 'Land & Development Plots Across Kenya',
+    offices: 'Commercial & Office Spaces',
+    warehouses: 'Warehouses & Industrial Godowns',
   };
+
+  const isMultiVerticalEmptyCategory =
+    filters.category === 'land' ||
+    filters.category === 'offices' ||
+    filters.category === 'warehouses';
 
   const activeChips: { label: string; clear: () => void }[] = [];
   if (filters.query.trim()) {
@@ -302,21 +312,42 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
       ) : (
         <div
           role="status"
-          className="my-10 py-12 px-6 bg-white border border-[#E4E2DD] rounded-xl text-center max-w-lg mx-auto space-y-5"
+          className="my-10 py-12 px-6 bg-white border border-[#E4E2DD] rounded-xl text-center max-w-xl mx-auto space-y-5"
         >
           <div>
             <SearchX
-              className="w-10 h-10 text-[#54575F] mx-auto mb-3"
+              className="w-10 h-10 text-[#1B5E3A] mx-auto mb-3"
               aria-hidden="true"
             />
-            <h2 className="font-editorial text-2xl font-semibold text-[#141517] mb-1">
-              No matching residences
+            <h2 className="font-editorial text-2xl font-semibold text-[#141517] mb-1.5">
+              {isMultiVerticalEmptyCategory
+                ? `Off-Market ${categoryHeadingMap[filters.category]}`
+                : 'No matching residences'}
             </h2>
-            <p className="text-sm text-[#54575F]">
-              Try adjusting your bedroom count, switching Nairobi neighborhoods, or
-              clearing active filters.
+            <p className="text-sm text-[#54575F] leading-relaxed">
+              {isMultiVerticalEmptyCategory
+                ? `No active spaces listed in this category today — request off-market commercial/industrial stock or list your property with Pamaker on ${SITE_CONFIG.localPhone}.`
+                : 'Try adjusting your bedroom count, switching Nairobi neighborhoods, or clearing active filters.'}
             </p>
           </div>
+
+          {isMultiVerticalEmptyCategory && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <a
+                href={`https://wa.me/${sanitizeWhatsappNumber(
+                  SITE_CONFIG.localWhatsapp
+                )}?text=${encodeURIComponent(
+                  `Hello Pamaker Homes, I am looking for off-market stock in "${categoryHeadingMap[filters.category]}" or would like to list a property.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-[#D9B45B]" />
+                <span>Request Off-Market Stock · {SITE_CONFIG.localPhone}</span>
+              </a>
+            </div>
+          )}
 
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#54575F]">
@@ -350,10 +381,10 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 onResetFilters();
                 onClearMapBounds();
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#14452B] bg-[#F3F8F5] border border-[#1B5E3A]/30 hover:bg-[#EAF3EE] rounded-lg transition-colors"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>Reset All Filters</span>
+              <span>View All Active Properties</span>
             </button>
           </div>
         </div>

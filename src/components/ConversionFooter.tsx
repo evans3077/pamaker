@@ -168,6 +168,33 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                     Airbnb &amp; Short-Stay
                   </button>
                 </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onSelectVertical('land')}
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    Land &amp; Plots
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onSelectVertical('offices')}
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    Commercial &amp; Offices
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onSelectVertical('warehouses')}
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    Warehouses &amp; Godowns
+                  </button>
+                </li>
               </ul>
             </div>
 
@@ -177,14 +204,14 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
               </h3>
               <ul className="space-y-2 text-xs text-[#C9D8CE]">
                 {[
-                  'Kilimani',
-                  'Kileleshwa',
-                  'Lavington',
-                  'Westlands',
-                  'General Mathenge',
-                  'Runda',
-                  'Ridgeways',
                   'Karen',
+                  'Old Kitisuru',
+                  'Nyari South',
+                  'Westlands',
+                  'Kileleshwa',
+                  'Kilimani',
+                  'Lavington',
+                  'Runda',
                 ].map((node) => (
                   <li key={node}>
                     <button
@@ -247,6 +274,15 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                     className="text-[#D9B45B] font-medium hover:underline text-left"
                   >
                     List Your Property
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('admin')}
+                    className="text-[#9AB5A5] hover:text-white transition-colors text-left"
+                  >
+                    Agent Portal
                   </button>
                 </li>
               </ul>

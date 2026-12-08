@@ -36,57 +36,57 @@ export interface CorridorLandingPreset {
 
 export const CORRIDOR_LANDING_PRESETS: CorridorLandingPreset[] = [
   {
-    path: '/villas/runda',
+    path: '/villas/karen',
     category: 'villas',
-    locationNode: 'Runda',
-    seoTitle: 'Runda Luxury Villas & Gated Estates for Sale — Pamaker Homes',
+    locationNode: 'Karen',
+    seoTitle: 'Karen Luxury Villas & 4.5-Acre Estates — Pamaker Homes',
     seoDescription:
-      'Browse verified Runda luxury villas with DSQ, indoor private lifts, fitted + dirty kitchens, and gated security with zero viewing fees.',
-    eyebrow: 'Runda Diplomatic Zone · Nairobi',
-    heading: 'Runda Luxury Villas & Gated Diplomatic Estates',
+      'Browse verified Karen villas on Bogani Road, Warai South Road, Milima Road (Hardy), and near Light Academy with zero viewing fees.',
+    eyebrow: 'Karen Freehold Sanctuary · Nairobi',
+    heading: 'Karen Luxury Villas & Multi-Acre Estates',
     summary:
-      'Signature 4-bedroom luxury villas in gated Runda courts with indoor lifts, DSQs, private gardens, and quick access to UN Gigiri and Village Market.',
-    benchmarkNote: 'Sale KES 150M – 165M · Gated Community · DSQ & Indoor Lift',
+      'Signature half-acre to 4.5-acre freehold estates and 5-bedroom villas with private swimming pools across Bogani Road, Hardy, Warai South, and Light Academy.',
+    benchmarkNote: 'Sale KES 110M – 540M · Rent KES 550K/mo · Freehold',
     filters: {
       ...DEFAULT_FILTERS,
       category: 'villas',
-      locationNodes: ['Runda'],
+      locationNodes: ['Karen'],
     },
   },
   {
-    path: '/villas/westlands',
+    path: '/villas/old-kitisuru',
     category: 'villas',
+    locationNode: 'Old Kitisuru',
+    seoTitle: 'Old Kitisuru Diplomatic Villas for Rent — Pamaker Homes',
+    seoDescription:
+      'Explore exclusive 4-bedroom all-ensuite diplomatic villas in Old Kitisuru inside a 2-villa private compound with 2 DSQs and landscaped gardens.',
+    eyebrow: 'Old Kitisuru Diplomatic Enclave · Nairobi',
+    heading: 'Old Kitisuru Diplomatic Villas',
+    summary:
+      'Contemporary flat-roof 4-bedroom all-ensuite villas in an intimate two-villa compound featuring integrated home audio, 2 DSQs, CCTV, and manicured gardens.',
+    benchmarkNote: 'Rent USD 5,500/mo · Compound of 2 Villas · 2 DSQs',
+    filters: {
+      ...DEFAULT_FILTERS,
+      category: 'villas',
+      locationNodes: ['Old Kitisuru'],
+    },
+  },
+  {
+    path: '/apartments/westlands',
+    category: 'apartments',
     locationNode: 'Westlands',
-    seoTitle: 'Peponi Road & Westlands Architectural Luxury Villas — Pamaker Homes',
+    seoTitle: 'Westlands Luxury & Off-Plan Apartments — Pamaker Homes',
     seoDescription:
-      'Explore exclusive Peponi Road and Westlands luxury villas for sale and rent inside private gated enclaves with DSQ, private gym, and landscaped gardens.',
-    eyebrow: 'Peponi Road & Westlands Enclave · Nairobi',
-    heading: 'Peponi Road & Westlands Luxury Villas',
+      'Compare GTC Residences furnished executive suites and Rhapta Road / Verona off-plan apartments in Westlands near Sarit Centre and Westgate Mall.',
+    eyebrow: 'Westlands & Rhapta Road Skyline · Nairobi',
+    heading: 'Westlands Apartments & GTC Executive Suites',
     summary:
-      'Architectural 4- to 6-bedroom villas along Peponi Road featuring multi-level layouts, dual kitchens, private gyms, and 2.5-acre gated enclaves.',
-    benchmarkNote: 'Sale KES 145M · Rent USD 3,500/mo · Peponi Road Enclave',
+      'Curated 1- to 3-bedroom apartments along Rhapta Road, GTC Residences, and Verona Apartments near ABC Place, Sarit Centre, and Westgate Mall.',
+    benchmarkNote: 'Sale KES 9.6M – 40M · GTC Furnished Rent USD 2,800/mo',
     filters: {
       ...DEFAULT_FILTERS,
-      category: 'villas',
+      category: 'apartments',
       locationNodes: ['Westlands'],
-    },
-  },
-  {
-    path: '/penthouses/general-mathenge',
-    category: 'penthouses',
-    locationNode: 'General Mathenge',
-    seoTitle: 'General Mathenge Forest-Facing Luxury Penthouses — Pamaker Homes',
-    seoDescription:
-      'Tour 5-bedroom forest-facing penthouses in General Mathenge with German kitchens, heated infinity pools, spa, sauna, and private lift access.',
-    eyebrow: 'General Mathenge Skyline · Nairobi',
-    heading: 'General Mathenge Forest-Facing Luxury Penthouses',
-    summary:
-      'Low-density 3-acre residential sanctuary featuring 5-bedroom penthouses with mahogany floors, heated infinity pools, wellness spa, and 24/7 CCTV.',
-    benchmarkNote: 'Rent USD 6,500/mo · 5 Bed All En-Suite · Forest Views',
-    filters: {
-      ...DEFAULT_FILTERS,
-      category: 'penthouses',
-      locationNodes: ['General Mathenge'],
     },
   },
   {
@@ -95,12 +95,12 @@ export const CORRIDOR_LANDING_PRESETS: CorridorLandingPreset[] = [
     locationNode: 'Kilimani',
     seoTitle: 'Kilimani Apartments near Yaya Centre & French School — Pamaker Homes',
     seoDescription:
-      'Compare verified 2-bedroom master en-suite apartments in Kilimani near Yaya Centre and the French School with lifts and full backup power.',
+      'Compare verified 1-, 2-, and 3-bedroom apartments in Kilimani near Yaya Centre and the French School for rent and sale with zero viewing fees.',
     eyebrow: 'Kilimani Residential Corridor · Nairobi',
-    heading: 'Kilimani Apartments near Yaya Centre',
+    heading: 'Kilimani Apartments near Yaya Centre & French School',
     summary:
-      'Convenient modern apartments near Yaya Centre and the French School with open-plan kitchens, high-speed lifts, and full backup generators.',
-    benchmarkNote: 'Rent KES 75K – 80K/mo · Near Yaya Centre & French School',
+      'High-liquidity 1- to 3-bedroom residences near Yaya Centre and the French School with closed or open fitted kitchens, backup power, and rooftop terraces.',
+    benchmarkNote: 'Rent KES 50K – 90K/mo · Sale KES 12M · Yaya & French School',
     filters: {
       ...DEFAULT_FILTERS,
       category: 'apartments',
@@ -111,17 +111,16 @@ export const CORRIDOR_LANDING_PRESETS: CorridorLandingPreset[] = [
     path: '/apartments/kileleshwa',
     category: 'apartments',
     locationNode: 'Kileleshwa',
-    seoTitle: 'Kileleshwa 3 to 5-Bedroom Apartments + DSQ — Pamaker Homes',
+    seoTitle: 'Kileleshwa 3 & 4-Bedroom Apartments + DSQ — Pamaker Homes',
     seoDescription:
-      'Discover spacious 3-, 4-, and 5-bedroom all-en-suite apartments with DSQ in Kileleshwa near Valley Arcade and Kasuku Centre.',
+      'Discover spacious 3- and 4-bedroom apartments and 5-bedroom penthouses with DSQ in Kileleshwa featuring infinity pools, gyms, and backup generators.',
     eyebrow: 'Kileleshwa Residential Hub · Nairobi',
-    heading: 'Kileleshwa All-En-Suite Apartments + DSQ',
+    heading: 'Kileleshwa Apartments & Penthouses + DSQ',
     summary:
-      'Spacious low-density residences near Valley Arcade and Kasuku Centre featuring closed fitted kitchens, swimming pools, gyms, and borehole water.',
-    benchmarkNote: 'Rent KES 150K – 250K/mo · All En-Suite + DSQ',
+      'Generously proportioned 3- and 4-bedroom residences plus 5-bedroom sky penthouses with DSQ, infinity pools, and modern gyms in leafy Kileleshwa.',
+    benchmarkNote: 'Rent KES 120K – 150K/mo · Sale KES 29M – 57M',
     filters: {
       ...DEFAULT_FILTERS,
-      category: 'apartments',
       locationNodes: ['Kileleshwa'],
     },
   },
@@ -147,6 +146,7 @@ export function parseAppPage(
   if (cleanPath === '/guides') return 'guides';
   if (cleanPath === '/services') return 'services';
   if (cleanPath === '/reviews') return 'reviews';
+  if (cleanPath === '/admin') return 'admin';
   if (cleanPath === '/properties' || cleanPath === '/') return 'properties';
 
   // Legacy hash URL fallback support
@@ -155,12 +155,14 @@ export function parseAppPage(
   if (cleanHash.startsWith('#/guides')) return 'guides';
   if (cleanHash.startsWith('#/services')) return 'services';
   if (cleanHash.startsWith('#/reviews')) return 'reviews';
+  if (cleanHash.startsWith('#/admin')) return 'admin';
 
   // Fallback for hash-only invocation in tests e.g. parseAppPage('#/locations')
   if (cleanPath.startsWith('#/locations')) return 'locations';
   if (cleanPath.startsWith('#/guides')) return 'guides';
   if (cleanPath.startsWith('#/services')) return 'services';
   if (cleanPath.startsWith('#/reviews')) return 'reviews';
+  if (cleanPath.startsWith('#/admin')) return 'admin';
 
   return 'properties';
 }
@@ -175,19 +177,25 @@ export function pageToPath(page: AppPage): string {
       return '/services';
     case 'reviews':
       return '/reviews';
+    case 'admin':
+      return '/admin';
     case 'properties':
     default:
       return '/';
   }
 }
 
-export function classifyLocationSector(hub: LocationHub): Exclude<LocationSectorFilter, 'all'> {
+export function classifyLocationSector(
+  hub: LocationHub
+): Exclude<LocationSectorFilter, 'all'> {
   if (
     hub.name === 'Karen' ||
     hub.name === 'Runda' ||
     hub.name === 'Ridgeways' ||
     hub.name === 'Loresho' ||
-    hub.name === 'Lower Kabete'
+    hub.name === 'Lower Kabete' ||
+    hub.name === 'Nyari South' ||
+    hub.name === 'Old Kitisuru'
   ) {
     return 'luxury_villas';
   }
@@ -215,7 +223,7 @@ export const FAQ_PAGE_META: Record<
     eyebrow: 'Nairobi Neighborhood Intelligence',
     heading: 'Suburb, Title & Yield Questions',
     description:
-      'Compare Karen/Runda freehold estates, Kilimani/Westlands sectional apartments, and high-growth gated corridors.',
+      'Compare Karen/Nyari/Old Kitisuru freehold estates, Kilimani/Kileleshwa/Westlands apartments, and commercial or land corridors.',
   },
   guides: {
     eyebrow: 'Kenyan Law & Benchmark FAQ',
@@ -234,5 +242,11 @@ export const FAQ_PAGE_META: Record<
     heading: 'Verification & Escrow Standards',
     description:
       'Every listing is checked for Ardhisasa status, borehole water, backup power, and zero viewing fees.',
+  },
+  admin: {
+    eyebrow: 'Pamaker Agent Studio',
+    heading: 'Listing Management Standards',
+    description:
+      'Internal listing parser, image curator, and live inventory export for Pamaker Homes & Properties Kenya.',
   },
 };

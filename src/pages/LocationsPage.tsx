@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  Briefcase,
   Building2,
   Home,
   KeyRound,
   MapPin,
   Sparkles,
+  Trees,
+  Warehouse,
 } from 'lucide-react';
 import { CurrencyCode, Property, PropertyCategory } from '../types/property';
 import { LOCATION_HUBS } from '../data/locations';
@@ -32,7 +35,7 @@ interface LocationsPageProps {
 }
 
 const SECTOR_TABS: { value: LocationSectorFilter; label: string }[] = [
-  { value: 'all', label: 'All Nairobi Hubs (12)' },
+  { value: 'all', label: `All Nairobi Hubs (${LOCATION_HUBS.length})` },
   { value: 'urban_suites', label: 'Apartments & Short-Stay' },
   { value: 'luxury_villas', label: 'Villas & Estates' },
   { value: 'growth_corridors', label: 'Kiambu Rd & Kitengela' },
@@ -68,25 +71,25 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
     {
       category: 'apartments',
       label: 'Apartments & Suites',
-      benchmarkKes: 'From KES 80K/mo',
-      benchmarkUsd: 'From $ 620/mo',
-      note: 'Kilimani, Kileleshwa, Lavington & Loresho',
+      benchmarkKes: 'From KES 50K/mo',
+      benchmarkUsd: 'From $ 388/mo',
+      note: 'Kilimani, Kileleshwa & Westlands',
       icon: <Building2 className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
     },
     {
       category: 'penthouses',
       label: 'Penthouses',
-      benchmarkKes: 'KES 838.5K/mo',
-      benchmarkUsd: '$ 6,500/mo',
-      note: 'General Mathenge Forest Edge',
+      benchmarkKes: 'From KES 57M',
+      benchmarkUsd: 'From $ 442K',
+      note: 'Kileleshwa & General Mathenge',
       icon: <Sparkles className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
     },
     {
       category: 'villas',
       label: 'Villas & Townhouses',
-      benchmarkKes: 'From KES 68M',
-      benchmarkUsd: 'From $ 527K',
-      note: 'Runda, Peponi Rd & Ridgeways',
+      benchmarkKes: 'KES 110M – 540M',
+      benchmarkUsd: 'From $ 4,500/mo',
+      note: 'Karen, Old Kitisuru, Nyari & Lavington',
       icon: <Home className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
     },
     {
@@ -94,8 +97,32 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
       label: 'Airbnb & Short-Stay',
       benchmarkKes: 'Curated On Request',
       benchmarkUsd: 'Curated On Request',
-      note: 'Kilimani & Westlands Furnished',
+      note: 'Kilimani, Westlands & GTC',
       icon: <KeyRound className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
+    },
+    {
+      category: 'land',
+      label: 'Land & Plots',
+      benchmarkKes: 'Off-Market Briefs',
+      benchmarkUsd: 'Off-Market Briefs',
+      note: 'Karen, Redhill & Growth Belts',
+      icon: <Trees className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
+    },
+    {
+      category: 'offices',
+      label: 'Commercial & Offices',
+      benchmarkKes: 'Off-Market Briefs',
+      benchmarkUsd: 'Off-Market Briefs',
+      note: 'Westlands, Riverside & Upper Hill',
+      icon: <Briefcase className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
+    },
+    {
+      category: 'warehouses',
+      label: 'Warehouses & Godowns',
+      benchmarkKes: 'Off-Market Briefs',
+      benchmarkUsd: 'Off-Market Briefs',
+      note: 'Industrial Logistics Corridors',
+      icon: <Warehouse className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
     },
   ];
 

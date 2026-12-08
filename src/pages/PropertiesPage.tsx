@@ -20,6 +20,7 @@ import { FaqSection } from '../components/FaqSection';
 
 interface PropertiesPageProps {
   properties: Property[];
+  allProperties?: Property[];
   filters: SearchFilters;
   onUpdateFilters: (next: SearchFilters) => void;
   onResetFilters: () => void;
@@ -55,6 +56,7 @@ interface PropertiesPageProps {
 
 export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   properties,
+  allProperties,
   filters,
   onUpdateFilters,
   onResetFilters,
@@ -165,6 +167,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
           filters={filters}
           resultCount={properties.length}
           currency={currency}
+          allProperties={allProperties}
           onQuickSearch={onHeroQuickSearch}
           onExploreAll={onExploreAll}
           onSelectFeaturedProperty={onSelectProperty}

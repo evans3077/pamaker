@@ -12,6 +12,7 @@ import { CurrencyCode, Property } from '../types/property';
 import { KENYAN_TRUST_SIGNALS } from '../data/trustSignals';
 import {
   buildWhatsAppInquiryUrl,
+  formatNativeCurrencyBadge,
   formatPropertyPrice,
   formatSpecSummary,
 } from '../utils/propertySearch';
@@ -62,6 +63,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   const imgFailed = Boolean(failedUrls[activeImage.url]);
   const specs = formatSpecSummary(property);
   const priceDisplay = formatPropertyPrice(property, currency);
+  const nativeRateNote = formatNativeCurrencyBadge(property, currency);
   const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
   const detailPath = `/property/${property.slug}`;
   const returnSearch = `${location.pathname}${location.search}`;
@@ -205,9 +207,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             <p className="text-base font-bold text-[#141517] tabular-nums">
               {priceDisplay}
             </p>
-            {property.serviceChargeNote && (
-              <p className="text-[11px] text-[#54575F] tabular-nums">
-                {property.serviceChargeNote}
+            {(nativeRateNote || property.serviceChargeNote) && (
+              <p className="text-[11px] text-[#54575F] tabular-nums line-clamp-1">
+                {nativeRateNote ?? property.serviceChargeNote}
               </p>
             )}
           </div>

@@ -13,12 +13,12 @@ export interface PinPointInput {
   lng: number;
 }
 
-// Nairobi prime residential arc spatial projection frame (padded so edge pills never clip)
+// Nairobi prime residential arc spatial projection frame (covers Old Kitisuru / Nyari north to Hardy Karen south)
 export const MAP_BOUNDS_FRAME = {
-  latMin: -1.325,
-  latMax: -1.19,
-  lngMin: 36.73,
-  lngMax: 36.875,
+  latMin: -1.385,
+  latMax: -1.195,
+  lngMin: 36.715,
+  lngMax: 36.865,
 } as const;
 
 export function projectCoordinate(

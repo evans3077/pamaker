@@ -103,6 +103,9 @@ const CATEGORIES: { value: PropertyCategory; label: string }[] = [
   { value: 'penthouses', label: 'Penthouses' },
   { value: 'villas', label: 'Villas & Townhouses' },
   { value: 'short-stay', label: 'Airbnb & Short-Stay' },
+  { value: 'land', label: 'Land & Plots' },
+  { value: 'offices', label: 'Commercial & Offices' },
+  { value: 'warehouses', label: 'Warehouses & Godowns' },
 ];
 
 const LUXURY_UTILITY_FLAGS: {

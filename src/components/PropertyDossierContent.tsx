@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  ArrowUpRight,
   Calculator,
   Clock,
   Compass,
+  Layers,
   Lock,
   Navigation,
   ShieldCheck,
@@ -49,7 +52,10 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
 
   const isSaleAsset = property.purpose === 'sale';
   const isRentAsset = property.purpose === 'rent';
-  const isResidentialAsset = true;
+  const isResidentialAsset =
+    property.category !== 'land' &&
+    property.category !== 'offices' &&
+    property.category !== 'warehouses';
 
   const mortgageCalc = isSaleAsset
     ? calculateMortgageEstimate({
@@ -187,6 +193,34 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               <p className="text-xs text-[#54575F] mt-1">
                 {property.paymentPlan}
               </p>
+            </div>
+          )}
+
+          {property.siblingUnits && property.siblingUnits.length > 0 && (
+            <div className="p-3.5 bg-[#F3F8F5] border border-[#1B5E3A]/25 rounded-xl space-y-2">
+              <p className="text-xs font-semibold text-[#14452B] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
+                <span>Other Unit Options &amp; Offers in This Development</span>
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {property.siblingUnits.map((sib) => (
+                  <Link
+                    key={sib.refCode}
+                    to={`/property/${sib.slug}`}
+                    className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-[#E4E2DD] hover:border-[#1B5E3A] rounded-lg text-xs transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#141517] truncate">
+                        {sib.label}
+                      </p>
+                      <p className="text-[11px] font-mono text-[#1B5E3A] tabular-nums">
+                        {sib.priceDisplay} · {sib.refCode}
+                      </p>
+                    </div>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#1B5E3A] shrink-0" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
 

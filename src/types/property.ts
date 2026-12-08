@@ -7,13 +7,22 @@ export type PropertyCategory =
   | 'apartments'
   | 'penthouses'
   | 'villas'
-  | 'short-stay';
+  | 'short-stay'
+  | 'land'
+  | 'offices'
+  | 'warehouses';
 
 export type LocationPrecision = 'exact' | 'approximate_radius';
 
 export type PricingBasis = 'total' | 'per_month' | 'per_night';
 
-export type AppPage = 'properties' | 'locations' | 'guides' | 'services' | 'reviews';
+export type AppPage =
+  | 'properties'
+  | 'locations'
+  | 'guides'
+  | 'services'
+  | 'reviews'
+  | 'admin';
 
 export type ViewMode = 'split' | 'grid' | 'map';
 
@@ -30,6 +39,13 @@ export interface PropertyImageItem {
 
 export type PropertyGalleryImage = PropertyImageItem;
 
+export interface SiblingUnitOption {
+  refCode: string;
+  label: string;
+  slug: string;
+  priceDisplay: string;
+}
+
 export interface Property {
   id: string;
   refCode: string;
@@ -42,6 +58,7 @@ export interface Property {
   verifiedTitle: boolean;
   priceKes: number;
   priceUsd: number;
+  primaryCurrency?: CurrencyCode;
   pricingBasis: PricingBasis;
   serviceChargeNote?: string;
   depositMonths?: number;
@@ -77,6 +94,8 @@ export interface Property {
   lift?: boolean;
   gatedCommunity?: boolean;
   amenities: string[];
+  siblingUnits?: SiblingUnitOption[];
+  sourceFolder?: string;
   agentName: string;
   agentTitle: string;
   agentCredential: string;

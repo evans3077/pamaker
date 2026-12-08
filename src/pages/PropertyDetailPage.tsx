@@ -21,16 +21,17 @@ import { CurrencyCode, Property } from '../types/property';
 import {
   buildGoogleMapsDirectionsUrl,
   buildWhatsAppInquiryUrl,
+  formatNativeCurrencyBadge,
   formatPropertyPrice,
   formatSpecSummary,
 } from '../utils/propertySearch';
-import { syncDocumentMeta } from '../utils/urlState';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 import { PropertyDossierContent } from '../components/PropertyDossierContent';
 import { PropertyCard } from '../components/PropertyCard';
 import { FaqSection } from '../components/FaqSection';
 import { PropertyGalleryLightbox } from '../components/PropertyGalleryLightbox';
 import { OptimizedImage } from '../components/OptimizedImage';
+import { SeoHead } from '../components/SeoHead';
 import { WhatsAppIcon } from '../components/WhatsAppIcon';
 
 interface PropertyDetailPageProps {
@@ -98,24 +99,16 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     setFailedUrls({});
     setCopiedLink(false);
     setIsLightboxOpen(false);
-
-    if (property) {
-      syncDocumentMeta(location.pathname, {
-        title: `${property.title} · ${property.locationNode} — Pamaker Homes & Properties Kenya`,
-        description: property.description,
-      });
-    } else {
-      syncDocumentMeta(location.pathname, {
-        title: 'Property Not Found — Pamaker Homes & Properties Kenya',
-        description:
-          'This Nairobi residence may have been leased or sold. Explore active verified homes across Nairobi and surrounding residential neighborhoods.',
-      });
-    }
   }, [location.pathname, property]);
 
   if (!property) {
     return (
       <main className="flex-1 bg-[#FAF9F6] py-16 px-4">
+        <SeoHead
+          titleOverride="Property Not Found — Pamaker Homes & Properties Kenya"
+          descriptionOverride="This Nairobi residence may have been leased or sold. Explore active verified homes across Nairobi and surrounding residential neighborhoods."
+          noIndex
+        />
         <div className="max-w-xl mx-auto bg-white border border-[#E4E2DD] rounded-xl p-8 text-center space-y-4">
           <Building2
             className="w-10 h-10 text-[#1B5E3A] mx-auto"
@@ -166,8 +159,25 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
+  const nativeBadge = formatNativeCurrencyBadge(property, currency);
+  const altPriceDisplay = formatPropertyPrice(
+    property,
+    currency === 'KES' ? 'USD' : 'KES'
+  );
+  const unitBenchmark =
+    property.floorAreaSqft && property.purpose === 'sale'
+      ? `KES ${Math.round(property.priceKes / property.floorAreaSqft).toLocaleString()} / Sq. Ft.`
+      : property.landAcres && property.purpose === 'sale'
+      ? `KES ${Math.round(property.priceKes / property.landAcres).toLocaleString()} / Acre`
+      : property.floorAreaSqft
+      ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
+      : property.landAcres
+      ? `${property.landAcres} Acre Parcel`
+      : 'Full Compound / Turnkey';
+
   return (
     <main className="flex-1 bg-[#FAF9F6] pb-24 lg:pb-12">
+      <SeoHead property={property} currency={currency} />
       {/* Print-Only Client Dossier Letterhead */}
       <div className="hidden print:flex items-center justify-between border-b-2 border-[#1B5E3A] pb-3 mb-4 px-4">
         <div>
@@ -430,6 +440,90 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   )}
                 </div>
               </div>
+
+              {/* AEO Direct-Answer & Investment Snapshot */}
+              <section
+                aria-label="Direct-answer and investment snapshot"
+                className="p-4 bg-[#FAF9F6] border border-[#E4E2DD] rounded-xl space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xs font-mono uppercase tracking-wider text-[#14452B] font-semibold">
+                    Key Facts &amp; Investment Snapshot · {property.refCode}
+                  </h2>
+                  <span className="text-[11px] font-medium text-[#1B5E3A]">
+                    Zero Viewing Fees · Instant WhatsApp Desk
+                  </span>
+                </div>
+
+                <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 text-xs">
+                  <div>
+                    <dt className="text-[11px] text-[#54575F]">
+                      Location &amp; Landmark
+                    </dt>
+                    <dd className="font-semibold text-[#141517] mt-0.5">
+                      {property.locationNode}, {property.county} ({property.landmarkSummary})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#54575F]">
+                      {property.purpose === 'sale'
+                        ? 'Asking Price'
+                        : property.purpose === 'short-stay'
+                        ? 'Nightly Rate'
+                        : 'Monthly Rent'}
+                    </dt>
+                    <dd className="font-semibold text-[#1B5E3A] tabular-nums mt-0.5">
+                      {priceDisplay} ({altPriceDisplay}
+                      {nativeBadge ? ` · ${nativeBadge}` : ''})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#54575F]">
+                      Size &amp; Benchmark
+                    </dt>
+                    <dd className="font-semibold text-[#141517] tabular-nums mt-0.5">
+                      {property.floorAreaSqft
+                        ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft. · `
+                        : property.landAcres
+                        ? `${property.landAcres} Acres · `
+                        : ''}
+                      {unitBenchmark}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#54575F]">
+                      Configuration &amp; Tenure
+                    </dt>
+                    <dd className="font-semibold text-[#141517] mt-0.5">
+                      {specs.length > 0 ? specs.join(' · ') : property.category} ·{' '}
+                      {property.tenure ?? 'Verified Title'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#54575F]">
+                      Verification &amp; Policy
+                    </dt>
+                    <dd className="font-semibold text-[#141517] mt-0.5">
+                      {property.verifiedTitle
+                        ? 'Ardhisasa Title Screened'
+                        : 'Documentation in Progress'}{' '}
+                      · Zero Viewing Fees
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#54575F]">
+                      {property.siblingUnits && property.siblingUnits.length > 0
+                        ? 'Development Unit Options'
+                        : 'Advisory Desk'}
+                    </dt>
+                    <dd className="font-semibold text-[#141517] mt-0.5">
+                      {property.siblingUnits && property.siblingUnits.length > 0
+                        ? `${property.siblingUnits.length + 1} tiers available in complex`
+                        : `${SITE_CONFIG.localPhone} / ${SITE_CONFIG.diasporaPhone}`}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
 
               <PropertyDossierContent property={property} />
             </div>

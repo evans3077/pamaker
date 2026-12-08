@@ -32,6 +32,9 @@ const VALID_CATEGORIES: ReadonlySet<PropertyCategory> = new Set([
   'penthouses',
   'villas',
   'short-stay',
+  'land',
+  'offices',
+  'warehouses',
 ]);
 
 const VALID_SORTS: ReadonlySet<SortOption> = new Set([
@@ -256,6 +259,12 @@ export const ROUTE_META: Record<
       '2026 Nairobi Real Estate Guides & Yield Benchmarks — Pamaker Homes & Properties Kenya',
     description:
       'Nairobi apartment & Airbnb yield tables, Karen & Runda villa pricing guides, Stamp Duty (4% vs 2%), and Ardhisasa verification.',
+  },
+  admin: {
+    title:
+      'Agent Listing Studio (/admin) — Pamaker Homes & Properties Kenya',
+    description:
+      'Internal Pamaker Homes listing studio for parsing Instagram captions, curating property galleries, and exporting live inventory.',
   },
 };
 

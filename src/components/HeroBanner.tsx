@@ -25,6 +25,7 @@ interface HeroBannerProps {
   filters: SearchFilters;
   resultCount: number;
   currency: CurrencyCode;
+  allProperties?: Property[];
   onQuickSearch: (params: {
     intent: HeroQuickIntent;
     locationNode: string;
@@ -43,6 +44,9 @@ const INTENT_TABS: { value: HeroQuickIntent; label: string }[] = [
   { value: 'apartments', label: 'Apartments' },
   { value: 'penthouses', label: 'Penthouses' },
   { value: 'villas', label: 'Villas' },
+  { value: 'land', label: 'Land' },
+  { value: 'offices', label: 'Offices' },
+  { value: 'warehouses', label: 'Warehouses' },
 ];
 
 interface HeroSlide {
@@ -50,38 +54,47 @@ interface HeroSlide {
   label: string;
   sublabel: string;
   imageUrl: string;
-  webpSrcSet?: string;
   videoUrl?: string;
   alt: string;
   propertyRef: string;
 }
 
+const getSlideImg = (refCode: string, fallback: string) =>
+  PROPERTIES.find((p) => p.refCode === refCode)?.imageUrl ?? fallback;
+
 const HERO_SLIDES: HeroSlide[] = [
   {
-    id: 'runda-villa',
-    label: '01. Runda Villas',
-    sublabel: '4-Bed Luxury Villa + DSQ · Indoor Lift & Private Garden',
-    imageUrl: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
-    webpSrcSet:
-      '/src/assets/images/hero_savanna_estates_1795885425300-mobile.webp 768w, /src/assets/images/hero_savanna_estates_1795885425300.webp 1280w',
-    alt: 'Contemporary Kenyan stone and timber luxury villa overlooking landscaped Runda gardens at twilight',
-    propertyRef: 'PM-RUN-101',
+    id: 'kitisuru-villa',
+    label: '01. Old Kitisuru',
+    sublabel: '4-Bed Diplomatic Villas · Compound of 2 · USD 5,500/mo',
+    imageUrl: getSlideImg(
+      'PM-115',
+      '/src/assets/images/hero_savanna_estates_1795885425300.jpg'
+    ),
+    alt: 'Contemporary flat-roof 4-bedroom diplomatic villa in Old Kitisuru, Nairobi',
+    propertyRef: 'PM-115',
   },
   {
-    id: 'mathenge-penthouse',
-    label: '02. Mathenge Penthouse',
-    sublabel: 'Forest-Facing 5-Bed Penthouse · Heated Infinity Pools & Spa',
-    imageUrl: '/src/assets/images/prop_upperhill_tower_1795886446595.jpg',
-    alt: 'Forest-facing luxury penthouse tower overlooking Karura canopy in General Mathenge',
-    propertyRef: 'PM-MAT-105',
+    id: 'hardy-karen',
+    label: '02. Hardy, Karen',
+    sublabel: '4.5-Acre Freehold Estate · 3 Houses + Pool · KES 540M',
+    imageUrl: getSlideImg(
+      'PM-102',
+      '/src/assets/images/prop_karen_villa_1795884991581.jpg'
+    ),
+    alt: '4.5-acre red-soil freehold estate on Milima Road in Hardy, Karen',
+    propertyRef: 'PM-102',
   },
   {
-    id: 'peponi-villa',
-    label: '03. Peponi Rd Villas',
-    sublabel: '6-Bed Architectural Villa · 2.5-Acre Enclave of 12 Homes',
-    imageUrl: '/src/assets/images/prop_runda_townhouse_1795886446738.jpg',
-    alt: 'Exclusive 6-bedroom architectural luxury villa along Peponi Road in Westlands',
-    propertyRef: 'PM-PEP-102',
+    id: 'westlands-rhapta',
+    label: '03. Rhapta Rd, Westlands',
+    sublabel: 'Luxury 3-Bed 142 SQM · Rooftop Infinity Pool · KES 19.02M',
+    imageUrl: getSlideImg(
+      'PM-111',
+      '/src/assets/images/prop_upperhill_tower_1795886446595.jpg'
+    ),
+    alt: 'Luxury 3-bedroom residence along Rhapta Road in Westlands, Nairobi',
+    propertyRef: 'PM-111',
   },
 ];
 
@@ -89,6 +102,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   filters,
   resultCount,
   currency,
+  allProperties = PROPERTIES,
   onQuickSearch,
   onExploreAll,
   onSelectFeaturedProperty,
@@ -158,7 +172,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   const activeSlide = HERO_SLIDES[activeSlideIndex];
   const featuredProperty =
-    PROPERTIES.find((p) => p.refCode === activeSlide.propertyRef) ?? PROPERTIES[0];
+    allProperties.find((p) => p.refCode === activeSlide.propertyRef) ??
+    allProperties[0] ??
+    PROPERTIES[0];
 
   const intent = deriveHeroIntentFromFilters(filters);
   const selectedNode =
@@ -213,7 +229,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           ) : !failedImages[activeSlide.id] ? (
             <OptimizedImage
               src={activeSlide.imageUrl}
-              webpSrcSet={activeSlide.webpSrcSet}
               sizes="100vw"
               alt={activeSlide.alt}
               width={1280}
@@ -261,14 +276,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <span>Pamaker Homes &amp; Properties Kenya · @pamaker_ke</span>
             </p>
 
-            <h1 className="font-editorial text-[1.75rem] sm:text-5xl lg:text-[3.65rem] font-semibold text-white leading-[1.08] tracking-tight">
-              Curated Luxury Homes, Apartments &amp; Villas Across Nairobi.
+            <h1 className="font-editorial text-[1.75rem] sm:text-5xl lg:text-[3.5rem] font-semibold text-white leading-[1.08] tracking-tight">
+              Curated Homes, Estates, Land &amp; Spaces Across Kenya.
             </h1>
 
             <p className="text-xs sm:text-base text-[#E7E3D8] max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
               Guiding homeowners, tenants, and investors with strategic insights
-              across Runda, Westlands, General Mathenge, Kilimani, Kileleshwa,
-              and Lavington.
+              across Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa,
+              Kilimani, and Lavington.
             </p>
 
             <div className="pt-0.5 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-[#E7E3D8]">

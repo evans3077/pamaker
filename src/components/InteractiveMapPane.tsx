@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Briefcase,
   Building2,
   Compass,
   Home,
@@ -16,6 +17,8 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
+  Trees,
+  Warehouse,
   X,
 } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -70,6 +73,12 @@ function renderCategoryPinIcon(
       return <KeyRound className={cls} aria-hidden="true" />;
     case 'apartments':
       return <Building2 className={cls} aria-hidden="true" />;
+    case 'land':
+      return <Trees className={cls} aria-hidden="true" />;
+    case 'offices':
+      return <Briefcase className={cls} aria-hidden="true" />;
+    case 'warehouses':
+      return <Warehouse className={cls} aria-hidden="true" />;
     case 'villas':
     default:
       return <Home className={cls} aria-hidden="true" />;
@@ -255,15 +264,14 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   const isSatellite = basemap === 'satellite';
 
   const zoneLabels = [
-    { name: 'Runda', lat: -1.208, lng: 36.814 },
-    { name: 'Ridgeways', lat: -1.214, lng: 36.848 },
-    { name: 'Loresho', lat: -1.238, lng: 36.756 },
-    { name: 'General Mathenge', lat: -1.249, lng: 36.803 },
-    { name: 'Westlands', lat: -1.266, lng: 36.814 },
-    { name: 'Riverside', lat: -1.273, lng: 36.794 },
-    { name: 'Kileleshwa', lat: -1.278, lng: 36.774 },
-    { name: 'Lavington', lat: -1.287, lng: 36.755 },
-    { name: 'Kilimani', lat: -1.30, lng: 36.792 },
+    { name: 'Runda', lat: -1.21, lng: 36.814 },
+    { name: 'Nyari South', lat: -1.233, lng: 36.784 },
+    { name: 'Old Kitisuru', lat: -1.241, lng: 36.764 },
+    { name: 'Westlands', lat: -1.264, lng: 36.812 },
+    { name: 'Kileleshwa', lat: -1.277, lng: 36.774 },
+    { name: 'Lavington', lat: -1.287, lng: 36.754 },
+    { name: 'Kilimani', lat: -1.298, lng: 36.794 },
+    { name: 'Karen', lat: -1.345, lng: 36.742 },
   ];
 
   return (
@@ -549,7 +557,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
       {!selectedProperty && (
         <div
           aria-label="Map pin category legend"
-          className={`hidden sm:inline-flex items-center gap-3 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium absolute bottom-4 left-3 z-20 backdrop-blur-xs shadow-xs ${
+          className={`hidden sm:inline-flex flex-wrap items-center gap-2.5 max-w-[78%] px-2.5 py-1.5 rounded-lg border text-[11px] font-medium absolute bottom-4 left-3 z-20 backdrop-blur-xs shadow-xs ${
             isSatellite
               ? 'bg-[#141517]/85 border-white/20 text-white'
               : 'bg-white/90 border-[#D5D2CA] text-[#141517]'
@@ -570,6 +578,18 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           <span className="inline-flex items-center gap-1">
             <KeyRound className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
             <span>Short-Stay</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Trees className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
+            <span>Land</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Briefcase className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
+            <span>Offices</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Warehouse className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
+            <span>Warehouses</span>
           </span>
         </div>
       )}

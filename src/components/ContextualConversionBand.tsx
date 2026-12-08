@@ -48,6 +48,10 @@ function getCategoryDefaultOption(category?: PropertyCategory): string {
       return 'Buy an Apartment / Penthouse';
     case 'short-stay':
       return 'Furnished / Airbnb Short-Stay';
+    case 'land':
+    case 'offices':
+    case 'warehouses':
+      return 'Diaspora Property Investment';
     case 'villas':
     default:
       return 'Buy a Villa / Townhouse';

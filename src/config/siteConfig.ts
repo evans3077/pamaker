@@ -49,6 +49,8 @@ export interface SiteConfig {
   diasporaWhatsapp: string;
   socialLinks: SocialLinks;
   activeThemePreset: SiteThemePresetId;
+  siteOrigin: string;
+  adminPin: string;
   advisoryDesks: AdvisoryDesk[];
 }
 
@@ -109,6 +111,8 @@ export const SITE_CONFIG: SiteConfig = {
     tiktok: 'https://www.tiktok.com/@pamaker_ke',
   },
   activeThemePreset: 'pamaker-forest',
+  siteOrigin: 'https://pamakerhomes.co.ke',
+  adminPin: '2026',
   advisoryDesks: [
     {
       title: 'Primary Viewing & WhatsApp Desk',

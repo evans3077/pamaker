@@ -10,11 +10,6 @@ import {
 import { SITE_CONFIG } from './config/siteConfig';
 import { PROPERTIES } from './data/properties';
 import {
-  AGENCY_PROFILE,
-  FAQ_ITEMS,
-  GOOGLE_REVIEW_SUMMARY,
-} from './data/agencyContent';
-import {
   AppPage,
   CurrencyCode,
   MapBounds,
@@ -26,12 +21,18 @@ import {
 } from './types/property';
 import {
   applyHeroQuickSearch,
-  buildAgencyJsonLd,
   DEFAULT_FILTERS,
   filterProperties,
   HeroQuickIntent,
   sortProperties,
 } from './utils/propertySearch';
+import {
+  clearStudioInventoryState,
+  loadStudioInventoryState,
+  mergeLiveInventory,
+  saveStudioInventoryState,
+  StudioInventoryState,
+} from './utils/propertyStorage';
 import {
   CORRIDOR_LANDING_PRESETS,
   matchCorridorLandingRoute,
@@ -47,13 +48,13 @@ import {
   savePersistedShortlist,
   searchParamsFromState,
   stateFromSearchParams,
-  syncDocumentMeta,
 } from './utils/urlState';
 import { TopNavHeader } from './components/SearchHeader';
 import { PropertiesPage } from './pages/PropertiesPage';
 import { ConversionFooter } from './components/ConversionFooter';
 import { ContextualConversionBand } from './components/ContextualConversionBand';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
+import { SeoHead } from './components/SeoHead';
 
 const PropertyDetailPage = React.lazy(() =>
   import('./pages/PropertyDetailPage').then((m) => ({
@@ -80,6 +81,11 @@ const GuidesPage = React.lazy(() =>
     default: m.GuidesPage,
   }))
 );
+const AdminStudioPage = React.lazy(() =>
+  import('./pages/AdminStudioPage').then((m) => ({
+    default: m.AdminStudioPage,
+  }))
+);
 const ShortlistDrawer = React.lazy(() =>
   import('./components/ShortlistDrawer').then((m) => ({
     default: m.ShortlistDrawer,
@@ -101,19 +107,46 @@ const ListPropertyModal = React.lazy(() =>
   }))
 );
 
-const VALID_PROPERTY_IDS = new Set(PROPERTIES.map((p) => p.id));
-
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const [studioState, setStudioState] = useState<StudioInventoryState>(() =>
+    loadStudioInventoryState()
+  );
+
+  const liveProperties = useMemo(
+    () => mergeLiveInventory(PROPERTIES, studioState),
+    [studioState]
+  );
+
+  const validPropertyIds = useMemo(
+    () => new Set(liveProperties.map((p) => p.id)),
+    [liveProperties]
+  );
+
+  const handleSaveStudioState = useCallback((next: StudioInventoryState) => {
+    setStudioState(next);
+    saveStudioInventoryState(next);
+  }, []);
+
+  const handleResetStudioState = useCallback(() => {
+    const empty: StudioInventoryState = {
+      customListings: [],
+      overrides: {},
+      deletedIds: [],
+    };
+    setStudioState(empty);
+    clearStudioInventoryState();
+  }, []);
+
   const isPropertyDetailRoute = location.pathname.startsWith('/property/');
   const activeDetailProperty = useMemo(() => {
     if (!isPropertyDetailRoute) return null;
     const slug = location.pathname.replace(/^\/property\//, '').split('/')[0];
-    return PROPERTIES.find((p) => p.slug === slug) ?? null;
-  }, [isPropertyDetailRoute, location.pathname]);
+    return liveProperties.find((p) => p.slug === slug) ?? null;
+  }, [isPropertyDetailRoute, liveProperties, location.pathname]);
   const activePage: AppPage = useMemo(
     () => parseAppPage(location.pathname),
     [location.pathname]
@@ -142,7 +175,7 @@ export default function App() {
   }, []);
 
   const initialSavedFromUrl = useMemo(
-    () => parseSavedShortlistFromParams(searchParams, VALID_PROPERTY_IDS),
+    () => parseSavedShortlistFromParams(searchParams, validPropertyIds),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
@@ -161,7 +194,7 @@ export default function App() {
   const [shortlistIds, setShortlistIds] = useState<string[]>(() =>
     Array.from(
       new Set([
-        ...loadPersistedShortlist(VALID_PROPERTY_IDS),
+        ...loadPersistedShortlist(validPropertyIds),
         ...initialSavedFromUrl,
       ])
     )
@@ -224,14 +257,14 @@ export default function App() {
 
     const refCode = parseHashPropertyRef(location.hash);
     if (refCode) {
-      const matched = PROPERTIES.find(
+      const matched = liveProperties.find(
         (p) => p.refCode.toUpperCase() === refCode
       );
       if (matched) {
         setSelectedProperty(matched);
       }
     }
-  }, [location.hash, navigate]);
+  }, [liveProperties, location.hash, navigate]);
 
   const prevCorridorPathRef = useRef<string | null>(
     corridorPreset?.path ?? null
@@ -255,49 +288,24 @@ export default function App() {
     }
   }, [corridorPreset, location.pathname, location.search]);
 
-  // Update document <title> & <meta description> per route and reset mobile drawers
+  // Reset mobile drawers and scroll top on route transitions
   useEffect(() => {
     setIsMobileFilterOpen(false);
-    if (!location.pathname.startsWith('/property/')) {
-      syncDocumentMeta(location.pathname);
-    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [location.pathname]);
 
-  // Inject Schema.org RealEstateAgent + AggregateRating + FAQPage JSON-LD
-  useEffect(() => {
-    const scriptId = 'pamaker-jsonld-graph';
-    let scriptEl = document.getElementById(
-      scriptId
-    ) as HTMLScriptElement | null;
-    if (!scriptEl) {
-      scriptEl = document.createElement('script');
-      scriptEl.id = scriptId;
-      scriptEl.type = 'application/ld+json';
-      document.head.appendChild(scriptEl);
-    }
-    scriptEl.textContent = buildAgencyJsonLd({
-      brandName: AGENCY_PROFILE.brandName,
-      officeAddress: AGENCY_PROFILE.officeAddress,
-      phone: AGENCY_PROFILE.localPhone,
-      ratingValue: GOOGLE_REVIEW_SUMMARY.rating,
-      reviewCount: GOOGLE_REVIEW_SUMMARY.reviewCount,
-      faqs: FAQ_ITEMS,
-    });
-  }, []);
-
   const filteredAndSorted = useMemo(() => {
     const filtered = filterProperties(
-      PROPERTIES,
+      liveProperties,
       filters,
       searchAsMapMoves ? mapBounds : null
     );
     return sortProperties(filtered, sort);
-  }, [filters, sort, searchAsMapMoves, mapBounds]);
+  }, [liveProperties, filters, sort, searchAsMapMoves, mapBounds]);
 
   const shortlistedProperties = useMemo(
-    () => PROPERTIES.filter((p) => shortlistIds.includes(p.id)),
-    [shortlistIds]
+    () => liveProperties.filter((p) => shortlistIds.includes(p.id)),
+    [liveProperties, shortlistIds]
   );
 
   const activeFilterCount = useMemo(() => {
@@ -414,6 +422,7 @@ export default function App() {
   const propertiesPageElement = (
     <PropertiesPage
       properties={filteredAndSorted}
+      allProperties={liveProperties}
       filters={filters}
       onUpdateFilters={setFilters}
       onResetFilters={handleResetFilters}
@@ -445,6 +454,9 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-[#FAF9F6]">
+      {!isPropertyDetailRoute && activePage !== 'admin' && (
+        <SeoHead currency={currency} />
+      )}
       <TopNavHeader
         activePage={activePage}
         onOpenBooking={() => {
@@ -477,7 +489,7 @@ export default function App() {
               path="/property/:slug"
               element={
                 <PropertyDetailPage
-                  properties={PROPERTIES}
+                  properties={liveProperties}
                   currency={currency}
                   shortlistIds={shortlistIds}
                   onToggleShortlist={handleToggleShortlist}
@@ -493,7 +505,7 @@ export default function App() {
               path="/locations"
               element={
                 <LocationsPage
-                  properties={PROPERTIES}
+                  properties={liveProperties}
                   activeNodes={filters.locationNodes}
                   currency={currency}
                   onSelectLocationNode={handleSelectLocationNode}
@@ -528,6 +540,19 @@ export default function App() {
               element={
                 <GuidesPage
                   onSelectVertical={handleSelectVertical}
+                  onBackToProperties={() => navigateToPage('properties')}
+                />
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <AdminStudioPage
+                  liveProperties={liveProperties}
+                  studioState={studioState}
+                  currency={currency}
+                  onSaveStudioState={handleSaveStudioState}
+                  onResetStudioState={handleResetStudioState}
                   onBackToProperties={() => navigateToPage('properties')}
                 />
               }

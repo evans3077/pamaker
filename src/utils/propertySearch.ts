@@ -186,6 +186,17 @@ export function formatPropertyPrice(
   return `${prefix} ${formattedNum}`;
 }
 
+export function formatNativeCurrencyBadge(
+  property: Property,
+  activeCurrency: CurrencyCode
+): string | null {
+  if (!property.primaryCurrency || property.primaryCurrency === activeCurrency) {
+    return null;
+  }
+  const nativeFormatted = formatPropertyPrice(property, property.primaryCurrency);
+  return `Listed natively at ${nativeFormatted}`;
+}
+
 export function calculateMortgageEstimate(params: {
   priceKes: number;
   depositPercent: number;
@@ -245,7 +256,8 @@ export function formatSpecSummary(property: Property): string[] {
       return [
         beds,
         baths,
-        property.lift ? 'Private Lift' : '',
+        property.dsq ? 'DSQ' : '',
+        property.lift ? 'Lift' : '',
         property.floorAreaSqft
           ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
           : '',
@@ -255,7 +267,7 @@ export function formatSpecSummary(property: Property): string[] {
         beds,
         baths,
         property.furnished ? 'Furnished' : '',
-        property.swimmingPool ? 'Heated Pool' : '',
+        property.swimmingPool ? 'Pool' : '',
       ].filter(Boolean);
     case 'villas':
       return [
@@ -263,6 +275,31 @@ export function formatSpecSummary(property: Property): string[] {
         baths,
         property.dsq ? 'DSQ' : '',
         property.landAcres ? `${property.landAcres} Acre` : '',
+      ].filter(Boolean);
+    case 'land':
+      return [
+        property.landAcres ? `${property.landAcres} Acres` : '',
+        property.plotDimensions ?? '',
+        property.tenure ?? '',
+        property.zoning ?? '',
+      ].filter(Boolean);
+    case 'offices':
+      return [
+        property.floorAreaSqft
+          ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
+          : '',
+        property.parkingBays ? `${property.parkingBays} Parking` : '',
+        property.backupGenerator ? 'Backup Gen' : '',
+        property.lift ? 'High-Speed Lift' : '',
+      ].filter(Boolean);
+    case 'warehouses':
+      return [
+        property.floorAreaSqft
+          ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
+          : '',
+        property.zoning ?? '3-Phase Power',
+        property.parkingBays ? `${property.parkingBays} Truck Bays` : '',
+        property.borehole ? 'Borehole' : '',
       ].filter(Boolean);
     case 'apartments':
     default:
@@ -407,7 +444,10 @@ export type HeroQuickIntent =
   | 'short-stay'
   | 'apartments'
   | 'penthouses'
-  | 'villas';
+  | 'villas'
+  | 'land'
+  | 'offices'
+  | 'warehouses';
 
 export function deriveHeroIntentFromFilters(
   filters: SearchFilters
@@ -415,6 +455,9 @@ export function deriveHeroIntentFromFilters(
   if (filters.category === 'apartments') return 'apartments';
   if (filters.category === 'penthouses') return 'penthouses';
   if (filters.category === 'villas') return 'villas';
+  if (filters.category === 'land') return 'land';
+  if (filters.category === 'offices') return 'offices';
+  if (filters.category === 'warehouses') return 'warehouses';
   if (filters.category === 'short-stay' || filters.purpose === 'short-stay') {
     return 'short-stay';
   }
@@ -459,6 +502,15 @@ export function applyHeroQuickSearch(
     case 'villas':
       next.category = 'villas';
       break;
+    case 'land':
+      next.category = 'land';
+      break;
+    case 'offices':
+      next.category = 'offices';
+      break;
+    case 'warehouses':
+      next.category = 'warehouses';
+      break;
     case 'all':
     default:
       next.purpose = 'all';
@@ -476,6 +528,9 @@ export function computeVerticalCounts(
     penthouses: properties.filter((p) => p.category === 'penthouses').length,
     villas: properties.filter((p) => p.category === 'villas').length,
     'short-stay': properties.filter((p) => p.category === 'short-stay').length,
+    land: properties.filter((p) => p.category === 'land').length,
+    offices: properties.filter((p) => p.category === 'offices').length,
+    warehouses: properties.filter((p) => p.category === 'warehouses').length,
   };
 }
 
