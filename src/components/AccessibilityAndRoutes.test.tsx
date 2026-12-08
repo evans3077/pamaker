@@ -288,8 +288,21 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       </MemoryRouter>
     );
     expect((await screen.findAllByText(/Best For:/i)).length).toBeGreaterThanOrEqual(8);
+    const footer = screen.getByRole('contentinfo');
     expect(
-      screen.getByText(/Pamaker Homes Advisory Desks/i)
+      within(footer).getByRole('link', {
+        name: /Primary Viewing & WhatsApp: \+254 712 942 742/i,
+      })
+    ).toHaveAttribute('href', expect.stringContaining('wa.me/254712942742'));
+    expect(
+      within(footer).getByRole('link', {
+        name: /Investment & Diaspora Advisory: \+254 785 396 824/i,
+      })
+    ).toHaveAttribute('href', expect.stringContaining('wa.me/254785396824'));
+    expect(
+      within(footer).getByText(
+        /Pamaker Homes & Properties Kenya · @pamaker_ke · Nairobi, Kenya/i
+      )
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /Pamaker Homes on Instagram/i })
@@ -303,6 +316,29 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     expect(
       screen.getByRole('link', { name: /Pamaker Homes on TikTok/i })
     ).toHaveAttribute('href', 'https://www.tiktok.com/@pamaker_ke');
+
+    // Global FloatingWhatsAppButton exposes both desks cleanly
+    const launcher = screen.getByRole('button', {
+      name: /Open Pamaker WhatsApp advisory desks/i,
+    });
+    fireEvent.click(launcher);
+    const waDialog = screen.getByRole('dialog', {
+      name: /Pamaker Homes WhatsApp Desks/i,
+    });
+    expect(
+      within(waDialog).getByRole('link', {
+        name: /Primary Viewing & WhatsApp Desk/i,
+      })
+    ).toHaveAttribute('href', expect.stringContaining('wa.me/254712942742'));
+    expect(
+      within(waDialog).getByRole('link', {
+        name: /Investment & Diaspora Desk/i,
+      })
+    ).toHaveAttribute('href', expect.stringContaining('wa.me/254785396824'));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(
+      screen.queryByRole('dialog', { name: /Pamaker Homes WhatsApp Desks/i })
+    ).toBeNull();
     locations.unmount();
 
     const services = render(

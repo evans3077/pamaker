@@ -53,6 +53,7 @@ import { TopNavHeader } from './components/SearchHeader';
 import { PropertiesPage } from './pages/PropertiesPage';
 import { ConversionFooter } from './components/ConversionFooter';
 import { ContextualConversionBand } from './components/ContextualConversionBand';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 
 const PropertyDetailPage = React.lazy(() =>
   import('./pages/PropertyDetailPage').then((m) => ({
@@ -548,6 +549,8 @@ export default function App() {
         onNavigatePage={(page) => navigateToPage(page)}
         onOpenListProperty={() => setIsListPropertyOpen(true)}
       />
+
+      <FloatingWhatsAppButton activeProperty={activeDetailProperty} />
 
       <Suspense fallback={null}>
         {isShortlistOpen && (
