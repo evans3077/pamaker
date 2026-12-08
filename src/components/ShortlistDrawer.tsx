@@ -4,7 +4,6 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  MessageCircle,
   Share2,
   Trash2,
   X,
@@ -23,6 +22,7 @@ import {
 } from '../utils/validation';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
 import { OptimizedImage } from './OptimizedImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ShortlistDrawerProps {
   isOpen: boolean;
@@ -366,7 +366,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
               rel="noopener noreferrer"
               className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
             >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
               <span>Send Shortlist via WhatsApp</span>
             </a>
           </div>

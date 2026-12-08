@@ -327,7 +327,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     });
     expect(
       within(waDialog).getByRole('link', {
-        name: /Primary Viewing & WhatsApp Desk/i,
+        name: /Primary Viewing Desk/i,
       })
     ).toHaveAttribute('href', expect.stringContaining('wa.me/254712942742'));
     expect(

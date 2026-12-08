@@ -11,7 +11,6 @@ import {
   KeyRound,
   Layers,
   Lock,
-  MessageCircle,
   Minus,
   Navigation,
   Plus,
@@ -19,6 +18,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import {
   CurrencyCode,
   MapBounds,
@@ -724,7 +724,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-medium text-[#1B5E3A] hover:underline whitespace-nowrap"
               >
-                <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
               </a>
               <a

@@ -11,7 +11,6 @@ import {
   Heart,
   Images,
   Lock,
-  MessageCircle,
   Navigation,
   Printer,
   Share2,
@@ -32,6 +31,7 @@ import { PropertyCard } from '../components/PropertyCard';
 import { FaqSection } from '../components/FaqSection';
 import { PropertyGalleryLightbox } from '../components/PropertyGalleryLightbox';
 import { OptimizedImage } from '../components/OptimizedImage';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 
 interface PropertyDetailPageProps {
   properties: Property[];
@@ -485,7 +485,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span>WhatsApp Agent</span>
                 </a>
 
@@ -586,7 +586,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
             aria-label={`WhatsApp agent about ${property.refCode}`}
             className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg whitespace-nowrap"
           >
-            <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <WhatsAppIcon className="w-3.5 h-3.5" />
             <span>WhatsApp</span>
           </a>
           <button

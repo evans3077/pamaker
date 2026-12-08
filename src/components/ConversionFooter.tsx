@@ -1,9 +1,15 @@
 import React from 'react';
-import { MessageCircle } from 'lucide-react';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import { AppPage, PropertyCategory } from '../types/property';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
 import { PamakerLogo } from './PamakerLogo';
+import { WhatsAppIcon } from './WhatsAppIcon';
+import {
+  FacebookIcon,
+  InstagramIcon,
+  ThreadsIcon,
+  TikTokIcon,
+} from './SocialIcons';
 
 interface ConversionFooterProps {
   onSelectVertical: (category: PropertyCategory) => void;
@@ -48,12 +54,11 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Primary Viewing & WhatsApp: ${AGENCY_PROFILE.localPhone}`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors tabular-nums"
               >
-                <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>
-                  Primary Viewing &amp; WhatsApp: {AGENCY_PROFILE.localPhone}
-                </span>
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                <span>Viewing Desk · {AGENCY_PROFILE.localPhone}</span>
               </a>
 
               <a
@@ -62,108 +67,61 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Investment & Diaspora Advisory: ${AGENCY_PROFILE.diasporaPhone}`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#141517] bg-[#FAF9F6] hover:bg-white border border-[#C89B3C]/70 rounded-lg transition-colors tabular-nums"
               >
-                <MessageCircle
-                  className="w-4 h-4 text-[#1B5E3A] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  Investment &amp; Diaspora Advisory: {AGENCY_PROFILE.diasporaPhone}
-                </span>
+                <WhatsAppIcon className="w-4 h-4 text-[#1B5E3A] shrink-0" />
+                <span>Diaspora &amp; Investment · {AGENCY_PROFILE.diasporaPhone}</span>
               </a>
             </div>
 
-            {/* Compact Social Channel Links */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <a
-                href={AGENCY_PROFILE.socialLinks.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Pamaker Homes on Instagram"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#E7E3D8] bg-white/5 hover:bg-[#1B5E3A] hover:text-white border border-white/15 rounded-lg transition-colors"
-              >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+            {/* Clean Branded Social Icon Tiles */}
+            <div className="pt-1 flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <a
+                  href={AGENCY_PROFILE.socialLinks.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Pamaker Homes on Instagram"
+                  title="Instagram · @pamaker_ke"
+                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] text-[#E7E3D8] hover:text-white border border-white/15 hover:border-transparent flex items-center justify-center transition-all"
                 >
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-                <span>Instagram</span>
-              </a>
-              <a
-                href={AGENCY_PROFILE.socialLinks.threads}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Pamaker Homes on Threads"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#E7E3D8] bg-white/5 hover:bg-[#1B5E3A] hover:text-white border border-white/15 rounded-lg transition-colors"
-              >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                  <InstagramIcon className="w-[18px] h-[18px]" />
+                </a>
+                <a
+                  href={AGENCY_PROFILE.socialLinks.threads}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Pamaker Homes on Threads"
+                  title="Threads · @pamaker_ke"
+                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white text-[#E7E3D8] hover:text-[#141517] border border-white/15 hover:border-white flex items-center justify-center transition-all"
                 >
-                  <path d="M19 12a7 7 0 1 0-3.2 5.9" />
-                  <path d="M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" />
-                  <path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12" />
-                </svg>
-                <span>Threads</span>
-              </a>
-              <a
-                href={AGENCY_PROFILE.socialLinks.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Pamaker Homes on Facebook"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#E7E3D8] bg-white/5 hover:bg-[#1B5E3A] hover:text-white border border-white/15 rounded-lg transition-colors"
-              >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                  <ThreadsIcon className="w-[18px] h-[18px]" />
+                </a>
+                <a
+                  href={AGENCY_PROFILE.socialLinks.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Pamaker Homes on Facebook"
+                  title="Facebook · @pamakerke"
+                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-[#1877F2] text-[#E7E3D8] hover:text-white border border-white/15 hover:border-transparent flex items-center justify-center transition-all"
                 >
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                </svg>
-                <span>Facebook</span>
-              </a>
-              <a
-                href={AGENCY_PROFILE.socialLinks.tiktok}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Pamaker Homes on TikTok"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#E7E3D8] bg-white/5 hover:bg-[#1B5E3A] hover:text-white border border-white/15 rounded-lg transition-colors"
-              >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                  <FacebookIcon className="w-[18px] h-[18px]" />
+                </a>
+                <a
+                  href={AGENCY_PROFILE.socialLinks.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Pamaker Homes on TikTok"
+                  title="TikTok · @pamaker_ke"
+                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-black text-[#E7E3D8] hover:text-[#25F4EE] border border-white/15 hover:border-[#FE2C55]/60 flex items-center justify-center transition-all"
                 >
-                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                </svg>
-                <span>TikTok</span>
-              </a>
+                  <TikTokIcon className="w-[18px] h-[18px]" />
+                </a>
+              </div>
+              <span className="text-xs font-mono text-[#9BB0A3]">
+                {AGENCY_PROFILE.socialHandle}
+              </span>
             </div>
           </div>
 

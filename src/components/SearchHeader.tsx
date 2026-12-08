@@ -7,7 +7,6 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
-  MessageCircle,
   Search,
   SlidersHorizontal,
   X,
@@ -18,6 +17,7 @@ import { KENYAN_NODES, LANDMARK_ANCHORS } from '../data/properties';
 import { APP_PAGES } from '../utils/navigation';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
 import { PamakerLogo } from './PamakerLogo';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface TopNavHeaderProps {
   activePage: AppPage;
@@ -84,7 +84,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             aria-label="WhatsApp Pamaker Homes Viewing Desk"
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#1B5E3A] bg-white border border-[#C89B3C]/60 hover:border-[#1B5E3A] hover:bg-[#F2F0EB] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
-            <MessageCircle className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
+            <WhatsAppIcon className="w-3.5 h-3.5 text-[#1B5E3A]" />
             <span>WhatsApp</span>
           </a>
 
@@ -141,8 +141,8 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             onClick={() => setMobileMenuOpen(false)}
             className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm font-semibold text-[#1B5E3A] hover:bg-[#F2F0EB] rounded-lg"
           >
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
-            <span>WhatsApp Viewing Desk ({SITE_CONFIG.localPhone})</span>
+            <WhatsAppIcon className="w-4 h-4 text-[#1B5E3A]" />
+            <span>WhatsApp · {SITE_CONFIG.localPhone}</span>
           </a>
           <button
             type="button"

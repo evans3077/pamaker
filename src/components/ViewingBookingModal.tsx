@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   LockOpen,
   MapPin,
-  MessageCircle,
   Navigation,
   Video,
   X,
@@ -22,6 +21,7 @@ import {
   ValidationFieldKey,
 } from '../utils/validation';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ViewingBookingModalProps {
   isOpen: boolean;
@@ -204,7 +204,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                 rel="noopener noreferrer"
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
                 <span>Continue on WhatsApp</span>
               </a>
               <a

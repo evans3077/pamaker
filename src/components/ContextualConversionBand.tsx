@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
-  MessageCircle,
   PhoneCall,
   ShieldCheck,
 } from 'lucide-react';
@@ -21,6 +20,7 @@ import {
   validateCallbackForm,
   ValidationFieldKey,
 } from '../utils/validation';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 export type ConversionPageContext = AppPage | 'property_detail';
 
@@ -345,7 +345,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
                       <span>Chat Now on WhatsApp</span>
                     </a>
                     <button

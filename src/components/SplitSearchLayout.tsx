@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
-import { List, Map as MapIcon, MessageCircle } from 'lucide-react';
+import { List, Map as MapIcon } from 'lucide-react';
 import {
   CurrencyCode,
   MapBounds,
@@ -16,6 +16,7 @@ import {
   sanitizeWhatsappNumber,
 } from '../utils/propertySearch';
 import { OptimizedImage } from './OptimizedImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 const LazyInteractiveMapPane = React.lazy(() =>
   import('./InteractiveMapPane').then((m) => ({
@@ -322,7 +323,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B5E3A] rounded-lg"
         >
-          <MessageCircle className="w-4 h-4" aria-hidden="true" />
+          <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
           <span>WhatsApp</span>
         </a>
       </div>

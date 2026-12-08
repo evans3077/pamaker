@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
-  MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
 import { CurrencyCode, Property } from '../types/property';
@@ -18,6 +17,7 @@ import {
 } from '../utils/propertySearch';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 import { OptimizedImage } from './OptimizedImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface PropertyCardProps {
   property: Property;
@@ -241,7 +241,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             aria-label={`Inquire about ${property.refCode} on WhatsApp`}
             className="inline-flex items-center gap-1 px-2 py-1 text-[11px] 2xl:text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#1B5E3A] hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
           >
-            <MessageCircle className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" aria-hidden="true" />
+            <WhatsAppIcon className="w-3.5 h-3.5" />
             <span>WhatsApp</span>
           </a>
         </div>

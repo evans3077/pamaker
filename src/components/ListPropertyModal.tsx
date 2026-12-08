@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, MessageCircle, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import { KENYAN_NODES } from '../data/properties';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
@@ -9,6 +9,7 @@ import {
   ValidationFieldKey,
 } from '../utils/validation';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ListPropertyModalProps {
   isOpen: boolean;
@@ -154,7 +155,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                 rel="noopener noreferrer"
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
                 <span>Share Mandate via WhatsApp</span>
               </a>
               <button

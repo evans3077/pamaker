@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Expand,
-  MessageCircle,
   Navigation,
   Share2,
   X,
@@ -24,6 +23,7 @@ import { DossierTab, PropertyDossierContent } from './PropertyDossierContent';
 import { PropertyGalleryLightbox } from './PropertyGalleryLightbox';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
 import { OptimizedImage } from './OptimizedImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface PropertyDetailModalProps {
   property: Property | null;
@@ -304,7 +304,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg"
             >
-              <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+              <WhatsAppIcon className="w-3.5 h-3.5" />
               <span>WhatsApp Agent</span>
             </a>
             <button

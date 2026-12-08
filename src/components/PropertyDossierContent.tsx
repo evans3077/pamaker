@@ -4,7 +4,6 @@ import {
   Clock,
   Compass,
   Lock,
-  MessageCircle,
   Navigation,
   ShieldCheck,
 } from 'lucide-react';
@@ -15,6 +14,7 @@ import {
   buildSharePinWhatsAppUrl,
   calculateMortgageEstimate,
 } from '../utils/propertySearch';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 export type DossierTab = 'overview' | 'calculator' | 'wayfinding';
 
@@ -488,7 +488,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1B5E3A] bg-white border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"
               >
-                <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>Share Pin to Driver / WhatsApp</span>
               </a>
             </div>
