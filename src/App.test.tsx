@@ -34,7 +34,7 @@ describe('Phase 1 Core Architecture, Routing & Unified Search Controls', () => {
     ).toBeNull();
   });
 
-  test('all 6 vertical intent tabs exist and sync filters two-way with sidebar', () => {
+  test('residential intent tabs exist and sync filters two-way with sidebar', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <App />
@@ -45,24 +45,24 @@ describe('Phase 1 Core Architecture, Routing & Unified Search Controls', () => {
       name: /quick search property vertical/i,
     });
 
-    const warehousesBtn = within(heroLauncher).getByRole('button', {
-      name: 'Warehouses',
+    const penthousesBtn = within(heroLauncher).getByRole('button', {
+      name: 'Penthouses',
     });
-    const landBtn = within(heroLauncher).getByRole('button', {
-      name: 'Land & Plots',
+    const villasBtn = within(heroLauncher).getByRole('button', {
+      name: 'Villas',
     });
-    expect(warehousesBtn).toBeInTheDocument();
-    expect(landBtn).toBeInTheDocument();
+    expect(penthousesBtn).toBeInTheDocument();
+    expect(villasBtn).toBeInTheDocument();
 
-    fireEvent.click(warehousesBtn);
-    expect(warehousesBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/Warehouses & Logistics Godowns/i)).toBeInTheDocument();
+    fireEvent.click(penthousesBtn);
+    expect(penthousesBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Luxury Sky Penthouses in Nairobi/i)).toBeInTheDocument();
 
-    // Selecting Land & Plots updates both hero tab and results heading
-    fireEvent.click(landBtn);
-    expect(landBtn).toHaveAttribute('aria-pressed', 'true');
+    // Selecting Villas updates both hero tab and results heading
+    fireEvent.click(villasBtn);
+    expect(villasBtn).toHaveAttribute('aria-pressed', 'true');
     expect(
-      screen.getByText(/Serviced Land & Commercial Plots/i)
+      screen.getByText(/Villas & Townhouses Across Nairobi/i)
     ).toBeInTheDocument();
   });
 

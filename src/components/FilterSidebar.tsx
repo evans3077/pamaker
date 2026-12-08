@@ -22,18 +22,41 @@ interface FilterSidebarProps {
 
 const PURPOSES: { value: ListingPurpose; label: string }[] = [
   { value: 'all', label: 'All Intents' },
-  { value: 'sale', label: 'For Sale' },
-  { value: 'rent', label: 'To Rent' },
-  { value: 'lease', label: 'Commercial Lease' },
+  { value: 'sale', label: 'Buy' },
+  { value: 'rent', label: 'Rent' },
+  { value: 'short-stay', label: 'Short-Stay' },
 ];
 
 const CATEGORIES: { value: PropertyCategory; label: string }[] = [
   { value: 'all', label: 'All Property Types' },
-  { value: 'house', label: 'Houses & Villas' },
-  { value: 'apartment', label: 'Apartments' },
-  { value: 'office', label: 'Commercial Offices' },
-  { value: 'warehouse', label: 'Warehouses & Godowns' },
-  { value: 'land', label: 'Land & Plots' },
+  { value: 'apartments', label: 'Apartments & Suites' },
+  { value: 'penthouses', label: 'Penthouses' },
+  { value: 'villas', label: 'Villas & Townhouses' },
+  { value: 'short-stay', label: 'Airbnb & Short-Stay' },
+];
+
+const LUXURY_UTILITY_FLAGS: {
+  key: keyof Pick<
+    SearchFilters,
+    | 'allEnsuite'
+    | 'dsq'
+    | 'backupGenerator'
+    | 'borehole'
+    | 'swimmingPool'
+    | 'gym'
+    | 'lift'
+    | 'gatedCommunity'
+  >;
+  label: string;
+}[] = [
+  { key: 'allEnsuite', label: 'All Bedrooms En-Suite' },
+  { key: 'dsq', label: 'DSQ Available' },
+  { key: 'backupGenerator', label: 'Full Backup Generator' },
+  { key: 'borehole', label: 'Borehole Water' },
+  { key: 'swimmingPool', label: 'Swimming Pool' },
+  { key: 'gym', label: 'Gym & Wellness' },
+  { key: 'lift', label: 'Private / High-Speed Lift' },
+  { key: 'gatedCommunity', label: 'Gated Community' },
 ];
 
 export const FilterSidebar: React.FC<FilterSidebarProps> = ({
@@ -62,15 +85,6 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     onChange({ ...filters, locationNodes: nextNodes });
   };
 
-  const isResidential =
-    filters.category === 'all' ||
-    filters.category === 'house' ||
-    filters.category === 'apartment';
-  const isCommercial =
-    filters.category === 'office' || filters.category === 'warehouse';
-  const isWarehouse = filters.category === 'warehouse';
-  const isLand = filters.category === 'land';
-
   const toDisplayMoney = (kesVal: number | null) => {
     if (kesVal === null) return '';
     return currency === 'KES'
@@ -93,13 +107,14 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     (filters.minPriceKes !== null ? 1 : 0) +
     (filters.maxPriceKes !== null ? 1 : 0) +
     (filters.minBedrooms !== null ? 1 : 0) +
-    (filters.minSqft !== null ? 1 : 0) +
-    (filters.minAcres !== null ? 1 : 0) +
-    (filters.hasDsq ? 1 : 0) +
-    (filters.threePhasePower ? 1 : 0) +
-    (filters.truckAccess40ft ? 1 : 0) +
-    (filters.borehole ? 1 : 0) +
+    (filters.allEnsuite ? 1 : 0) +
+    (filters.dsq ? 1 : 0) +
     (filters.backupGenerator ? 1 : 0) +
+    (filters.borehole ? 1 : 0) +
+    (filters.swimmingPool ? 1 : 0) +
+    (filters.gym ? 1 : 0) +
+    (filters.lift ? 1 : 0) +
+    (filters.gatedCommunity ? 1 : 0) +
     (filters.readyTitleOnly ? 1 : 0) +
     (filters.offPlanOnly ? 1 : 0);
 
@@ -109,7 +124,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
       <div className="flex items-center justify-between pb-3 border-b border-[#E4E2DD]">
         <div>
           <h2 className="text-base font-semibold text-[#141517] font-sans">
-            Filter Inventory
+            Filter Residences
           </h2>
           <p className="text-xs text-[#54575F] tabular-nums">
             {resultCount} matching {resultCount === 1 ? 'listing' : 'listings'}
@@ -190,10 +205,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </div>
       </fieldset>
 
-      {/* 3. Kenyan Location Nodes */}
+      {/* 3. Nairobi Neighborhood Nodes */}
       <fieldset>
         <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-          Kenyan Locations &amp; Corridors
+          Nairobi Neighborhoods
         </legend>
         <div className="grid grid-cols-2 gap-1.5">
           {KENYAN_NODES.map((node) => {
@@ -213,7 +228,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   onChange={() => toggleNode(node)}
                   className="accent-[#1B5E3A] rounded shrink-0"
                 />
-                <span className="whitespace-nowrap">{node}</span>
+                <span className="truncate">{node}</span>
               </label>
             );
           })}
@@ -273,164 +288,36 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </div>
       </fieldset>
 
-      {/* 5. Category-Adaptive Specifications */}
-      {isResidential && (
-        <fieldset className="pt-4 border-t border-[#E4E2DD]">
-          <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-            Residential Specifications
-          </legend>
-          <div className="mb-3">
-            <span className="block text-[11px] text-[#54575F] mb-1.5">
-              Minimum Bedrooms
-            </span>
-            <div className="flex items-center gap-1">
-              {[null, 1, 2, 3, 4, 5].map((num) => {
-                const active = filters.minBedrooms === num;
-                return (
-                  <button
-                    key={String(num)}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onChange({ ...filters, minBedrooms: num })}
-                    className={`flex-1 py-1.5 text-xs font-medium rounded border tabular-nums transition-colors ${
-                      active
-                        ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
-                        : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
-                    }`}
-                  >
-                    {num === null ? 'Any' : `${num}+`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={filters.hasDsq}
-                onChange={(e) =>
-                  onChange({ ...filters, hasDsq: e.target.checked })
-                }
-                className="accent-[#1B5E3A]"
-              />
-              <span>Includes DSQ (Staff Quarters)</span>
-            </label>
-            <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={filters.offPlanOnly}
-                onChange={(e) =>
-                  onChange({ ...filters, offPlanOnly: e.target.checked })
-                }
-                className="accent-[#1B5E3A]"
-              />
-              <span>Off-Plan / Ongoing Developments</span>
-            </label>
-          </div>
-        </fieldset>
-      )}
-
-      {isCommercial && (
-        <fieldset className="pt-4 border-t border-[#E4E2DD]">
-          <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-            {isWarehouse
-              ? 'Warehouse & Industrial Specs'
-              : 'Commercial Office Specs'}
-          </legend>
-          <div className="mb-3">
-            <label
-              htmlFor="filter-min-sqft"
-              className="block text-[11px] text-[#54575F] mb-1"
-            >
-              Minimum Floor Area (Sq. Ft.)
-            </label>
-            <select
-              id="filter-min-sqft"
-              value={filters.minSqft ?? ''}
-              onChange={(e) =>
-                onChange({
-                  ...filters,
-                  minSqft: e.target.value ? Number(e.target.value) : null,
-                })
-              }
-              className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md text-[#141517] focus:outline-none focus:border-[#1B5E3A]"
-            >
-              <option value="">Any Size</option>
-              <option value="2000">2,000+ Sq. Ft.</option>
-              <option value="4000">4,000+ Sq. Ft.</option>
-              <option value="8000">8,000+ Sq. Ft.</option>
-              <option value="12000">12,000+ Sq. Ft.</option>
-            </select>
-          </div>
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={filters.threePhasePower}
-                onChange={(e) =>
-                  onChange({ ...filters, threePhasePower: e.target.checked })
-                }
-                className="accent-[#1B5E3A]"
-              />
-              <span>3-Phase Power Supply</span>
-            </label>
-            {isWarehouse && (
-              <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={filters.truckAccess40ft}
-                  onChange={(e) =>
-                    onChange({
-                      ...filters,
-                      truckAccess40ft: e.target.checked,
-                    })
-                  }
-                  className="accent-[#1B5E3A]"
-                />
-                <span>40ft Container / Truck Access</span>
-              </label>
-            )}
-          </div>
-        </fieldset>
-      )}
-
-      {isLand && (
-        <fieldset className="pt-4 border-t border-[#E4E2DD]">
-          <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-            Land &amp; Parcel Size
-          </legend>
-          <label
-            htmlFor="filter-min-acres"
-            className="block text-[11px] text-[#54575F] mb-1"
-          >
-            Minimum Size (Acres)
-          </label>
-          <select
-            id="filter-min-acres"
-            value={filters.minAcres ?? ''}
-            onChange={(e) =>
-              onChange({
-                ...filters,
-                minAcres: e.target.value ? Number(e.target.value) : null,
-              })
-            }
-            className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md text-[#141517] focus:outline-none focus:border-[#1B5E3A]"
-          >
-            <option value="">Any Plot Size</option>
-            <option value="0.125">1/8 Acre (50×100 ft)+</option>
-            <option value="0.25">1/4 Acre+</option>
-            <option value="0.5">0.5 Acre+</option>
-            <option value="1">1+ Acre</option>
-          </select>
-        </fieldset>
-      )}
-
-      {/* 6. Utilities & Trust Verification */}
+      {/* 5. Bedrooms & Development Stage */}
       <fieldset className="pt-4 border-t border-[#E4E2DD]">
         <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-          Utilities &amp; Kenyan Trust Signals
+          Bedrooms &amp; Title Status
         </legend>
+        <div className="mb-3">
+          <span className="block text-[11px] text-[#54575F] mb-1.5">
+            Minimum Bedrooms
+          </span>
+          <div className="flex items-center gap-1">
+            {[null, 1, 2, 3, 4, 5].map((num) => {
+              const active = filters.minBedrooms === num;
+              return (
+                <button
+                  key={String(num)}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onChange({ ...filters, minBedrooms: num })}
+                  className={`flex-1 py-1.5 text-xs font-medium rounded border tabular-nums transition-colors ${
+                    active
+                      ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
+                      : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
+                  }`}
+                >
+                  {num === null ? 'Any' : `${num}+`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
             <input
@@ -446,25 +333,39 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
             <input
               type="checkbox"
-              checked={filters.borehole}
+              checked={filters.offPlanOnly}
               onChange={(e) =>
-                onChange({ ...filters, borehole: e.target.checked })
+                onChange({ ...filters, offPlanOnly: e.target.checked })
               }
               className="accent-[#1B5E3A]"
             />
-            <span>Borehole Water Supply</span>
+            <span>Off-Plan / Milestone Plans</span>
           </label>
-          <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={filters.backupGenerator}
-              onChange={(e) =>
-                onChange({ ...filters, backupGenerator: e.target.checked })
-              }
-              className="accent-[#1B5E3A]"
-            />
-            <span>Full Backup Generator</span>
-          </label>
+        </div>
+      </fieldset>
+
+      {/* 6. Luxury Amenities & Utilities */}
+      <fieldset className="pt-4 border-t border-[#E4E2DD]">
+        <legend className="text-xs font-semibold text-[#141517] mb-2.5">
+          Amenities &amp; Utilities
+        </legend>
+        <div className="space-y-2">
+          {LUXURY_UTILITY_FLAGS.map((flag) => (
+            <label
+              key={flag.key}
+              className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                checked={filters[flag.key]}
+                onChange={(e) =>
+                  onChange({ ...filters, [flag.key]: e.target.checked })
+                }
+                className="accent-[#1B5E3A]"
+              />
+              <span>{flag.label}</span>
+            </label>
+          ))}
         </div>
       </fieldset>
     </div>

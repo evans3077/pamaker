@@ -1,22 +1,21 @@
-export type ListingPurpose = 'all' | 'sale' | 'rent' | 'lease';
+export type CurrencyCode = 'KES' | 'USD';
+
+export type ListingPurpose = 'all' | 'sale' | 'rent' | 'short-stay';
 
 export type PropertyCategory =
   | 'all'
-  | 'house'
-  | 'apartment'
-  | 'office'
-  | 'warehouse'
-  | 'land';
-
-export type CurrencyCode = 'KES' | 'USD';
-
-export type ViewMode = 'split' | 'grid' | 'map';
-
-export type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'size_desc';
-
-export type PricingBasis = 'total' | 'per_month' | 'per_sqft_month' | 'per_acre';
+  | 'apartments'
+  | 'penthouses'
+  | 'villas'
+  | 'short-stay';
 
 export type LocationPrecision = 'exact' | 'approximate_radius';
+
+export type PricingBasis = 'total' | 'per_month' | 'per_night';
+
+export type AppPage = 'properties' | 'locations' | 'guides' | 'services' | 'reviews';
+
+export type ViewMode = 'split' | 'grid' | 'map';
 
 export interface NearbyLandmark {
   name: string;
@@ -24,10 +23,12 @@ export interface NearbyLandmark {
   distanceKm: number;
 }
 
-export interface PropertyGalleryImage {
+export interface PropertyImageItem {
   url: string;
   caption: string;
 }
+
+export type PropertyGalleryImage = PropertyImageItem;
 
 export interface Property {
   id: string;
@@ -42,9 +43,7 @@ export interface Property {
   priceKes: number;
   priceUsd: number;
   pricingBasis: PricingBasis;
-  serviceChargeKes?: number;
   serviceChargeNote?: string;
-  vatApplicable?: boolean;
   depositMonths?: number;
   leaseTermYears?: number;
   locationNode: string;
@@ -56,45 +55,34 @@ export interface Property {
   locationPrecision: LocationPrecision;
   roadAccess: string;
   imageUrl: string;
-  images: PropertyGalleryImage[];
+  images: PropertyImageItem[];
   photoCount: number;
-  // Adaptive category specs
   bedrooms?: number;
   bathrooms?: number;
-  hasDsq?: boolean;
+  allEnsuite?: boolean;
+  dsq?: boolean;
   furnished?: boolean;
   offPlan?: boolean;
   paymentPlan?: string;
   floorAreaSqft?: number;
   landAcres?: number;
   plotDimensions?: string;
-  tenure?: 'Freehold' | '99-yr Leasehold';
+  tenure?: string;
   zoning?: string;
-  eaveHeightM?: number;
-  threePhasePower?: boolean;
-  powerKva?: number;
-  truckAccess40ft?: boolean;
-  mezzanineOffice?: boolean;
-  loadingBays?: number;
   parkingBays?: number;
-  grade?: 'A' | 'B' | 'C';
   borehole?: boolean;
   backupGenerator?: boolean;
+  swimmingPool?: boolean;
+  gym?: boolean;
+  lift?: boolean;
+  gatedCommunity?: boolean;
   amenities: string[];
   agentName: string;
   agentTitle: string;
-  agentEarbNo: string;
+  agentCredential: string;
   agentWhatsapp: string;
   nearbyLandmarks: NearbyLandmark[];
   publishedAt: string;
-}
-
-export interface LandmarkAnchor {
-  id: string;
-  name: string;
-  kind: 'airport' | 'logistics' | 'mall' | 'hospital' | 'expressway';
-  lat: number;
-  lng: number;
 }
 
 export interface SearchFilters {
@@ -105,16 +93,23 @@ export interface SearchFilters {
   minPriceKes: number | null;
   maxPriceKes: number | null;
   minBedrooms: number | null;
-  minSqft: number | null;
-  minAcres: number | null;
-  hasDsq: boolean;
-  threePhasePower: boolean;
-  truckAccess40ft: boolean;
-  borehole: boolean;
+  allEnsuite: boolean;
+  dsq: boolean;
   backupGenerator: boolean;
+  borehole: boolean;
+  swimmingPool: boolean;
+  gym: boolean;
+  lift: boolean;
+  gatedCommunity: boolean;
   readyTitleOnly: boolean;
   offPlanOnly: boolean;
 }
+
+export type SortOption =
+  | 'newest'
+  | 'price_asc'
+  | 'price_desc'
+  | 'size_desc';
 
 export interface MapBounds {
   north: number;
@@ -123,30 +118,37 @@ export interface MapBounds {
   west: number;
 }
 
-export interface ViewingBookingPayload {
-  propertyId: string | null;
-  fullName: string;
-  phone: string;
-  email: string;
-  tourMode: 'in_person' | 'live_video';
-  preferredDate: string;
-  notes: string;
+export interface LandmarkAnchor {
+  id: string;
+  name: string;
+  kind: 'mall' | 'hospital' | 'diplomatic' | 'lifestyle';
+  lat: number;
+  lng: number;
 }
 
 export interface LocationHub {
   id: string;
   name: string;
-  slug: string;
   county: string;
   nodeType: string;
   benchmarkRate: string;
+  editorialOverview: string;
   bestFor: string;
-  arterialRoad: string;
   anchorLandmark: string;
+  arterialRoad: string;
   pinPercentX: number;
   pinPercentY: number;
-  editorialOverview: string;
   highlights: string[];
+}
+
+export interface AgencyServiceItem {
+  number: string;
+  title: string;
+  summary: string;
+  deliverables: string[];
+  outcomeStat: string;
+  ctaLabel: string;
+  ctaKind: 'booking' | 'list';
 }
 
 export interface GoogleReviewItem {
@@ -157,7 +159,7 @@ export interface GoogleReviewItem {
   rating: number;
   transactionTag: string;
   dealAttribution: string;
-  vertical: 'residential' | 'commercial' | 'diaspora';
+  vertical: 'residential' | 'investment' | 'diaspora';
   relativeTime: string;
   text: string;
 }
@@ -181,22 +183,10 @@ export interface MarketGuide {
   tableRows: string[][];
 }
 
-export type AppPage = 'properties' | 'locations' | 'services' | 'reviews' | 'guides';
-
 export interface FaqItem {
   id: string;
-  category: 'buying' | 'renting' | 'commercial' | 'diaspora';
+  category: 'buying' | 'renting' | 'short-stay' | 'diaspora';
   pages: AppPage[];
   question: string;
   answer: string;
-}
-
-export interface AgencyServiceItem {
-  number: string;
-  title: string;
-  summary: string;
-  deliverables: string[];
-  outcomeStat: string;
-  ctaLabel: string;
-  ctaKind: 'list' | 'booking';
 }

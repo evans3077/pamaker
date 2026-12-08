@@ -210,16 +210,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 <li>
                   <button
                     type="button"
-                    onClick={() => onSelectVertical('house')}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Houses &amp; Villas
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onSelectVertical('apartment')}
+                    onClick={() => onSelectVertical('apartments')}
                     className="hover:text-white transition-colors text-left"
                   >
                     Apartments &amp; Suites
@@ -228,28 +219,28 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 <li>
                   <button
                     type="button"
-                    onClick={() => onSelectVertical('office')}
+                    onClick={() => onSelectVertical('penthouses')}
                     className="hover:text-white transition-colors text-left"
                   >
-                    Grade-A Offices
+                    Penthouses
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
-                    onClick={() => onSelectVertical('warehouse')}
+                    onClick={() => onSelectVertical('villas')}
                     className="hover:text-white transition-colors text-left"
                   >
-                    Warehouses &amp; Godowns
+                    Villas &amp; Townhouses
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
-                    onClick={() => onSelectVertical('land')}
+                    onClick={() => onSelectVertical('short-stay')}
                     className="hover:text-white transition-colors text-left"
                   >
-                    Serviced Land &amp; Plots
+                    Airbnb &amp; Short-Stay
                   </button>
                 </li>
               </ul>
@@ -257,18 +248,18 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
 
             <div className="space-y-3">
               <h3 className="text-xs font-semibold text-white tracking-wide">
-                Top Kenyan Nodes
+                Top Nairobi Nodes
               </h3>
               <ul className="space-y-2 text-xs text-[#B8B4AA]">
                 {[
-                  'Karen',
-                  'Westlands',
-                  'Mombasa Road',
-                  'Tatu City',
                   'Kilimani',
+                  'Kileleshwa',
+                  'Lavington',
+                  'Westlands',
+                  'General Mathenge',
                   'Runda',
-                  'Upper Hill',
-                  'Nyali & Diani',
+                  'Ridgeways',
+                  'Karen',
                 ].map((node) => (
                   <li key={node}>
                     <button

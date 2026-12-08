@@ -69,7 +69,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     ? KENYAN_TRUST_SIGNALS.sectional.explanation
     : property.verifiedTitle
     ? KENYAN_TRUST_SIGNALS.ardhisasa.explanation
-    : KENYAN_TRUST_SIGNALS.earb.explanation;
+    : KENYAN_TRUST_SIGNALS.pamaker_advisory.explanation;
 
   return (
     <article

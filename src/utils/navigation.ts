@@ -7,102 +7,104 @@ import {
 } from '../types/property';
 import { DEFAULT_FILTERS } from './propertySearch';
 
+export type LocationSectorFilter =
+  | 'all'
+  | 'urban_suites'
+  | 'luxury_villas'
+  | 'growth_corridors';
+
 export const APP_PAGES: { id: AppPage; label: string; path: string }[] = [
   { id: 'properties', label: 'Properties', path: '/' },
   { id: 'locations', label: 'Locations', path: '/locations' },
+  { id: 'guides', label: 'Guides', path: '/guides' },
   { id: 'services', label: 'Services', path: '/services' },
   { id: 'reviews', label: 'Reviews', path: '/reviews' },
-  { id: 'guides', label: 'Guides', path: '/guides' },
 ];
 
 export interface CorridorLandingPreset {
   path: string;
+  category: Exclude<PropertyCategory, 'all'>;
+  locationNode: string;
+  seoTitle: string;
+  seoDescription: string;
   eyebrow: string;
   heading: string;
   summary: string;
-  seoTitle: string;
-  seoDescription: string;
   benchmarkNote: string;
-  category: Exclude<PropertyCategory, 'all'>;
-  locationNode: string;
   filters: SearchFilters;
 }
 
 export const CORRIDOR_LANDING_PRESETS: CorridorLandingPreset[] = [
   {
-    path: '/warehouses/mombasa-road',
-    eyebrow: 'Primary Logistics Corridor · JKIA & ICD Proximity',
-    heading: 'Mombasa Road Warehouses & 40ft Logistics Godowns',
-    summary:
-      'Compare Ardhisasa-screened godowns along A109 Mombasa Road and Cabanas with 3-phase power, container turning aprons, and transparent KES/psf + SC + 16% VAT quotes.',
-    seoTitle:
-      'Mombasa Road Warehouses & Godowns for Lease — Pamaker Homes & Properties Kenya',
-    seoDescription:
-      'Verified Grade-A logistics godowns along Mombasa Road near JKIA and ICD Embakasi with 40ft container access and transparent KES/psf pricing.',
-    benchmarkNote: 'KES 42 – 52 / sq. ft. · + SC & 16% VAT · 3-Phase Power',
-    category: 'warehouse',
-    locationNode: 'Mombasa Road',
-    filters: {
-      ...DEFAULT_FILTERS,
-      category: 'warehouse',
-      locationNodes: ['Mombasa Road'],
-    },
-  },
-  {
-    path: '/offices/westlands',
-    eyebrow: 'Corporate & Expat Hub · Ring Rd & Expressway',
-    heading: 'Westlands Grade-A Commercial Offices & Fitted Suites',
-    summary:
-      'Fitted and shell-and-core corporate office floors in Westlands with full backup generators, dual fibre trunks, and dedicated Nairobi Expressway ramp access.',
-    seoTitle:
-      'Westlands Grade-A Offices for Lease in Nairobi — Pamaker Homes & Properties Kenya',
-    seoDescription:
-      'Browse fitted Grade-A office floors in Westlands near Sarit Centre and Ring Road with transparent service charge, parking ratios, and 16% VAT modeling.',
-    benchmarkNote: 'KES 105 – 130 / sq. ft. · + SC & 16% VAT · Dual Fibre',
-    category: 'office',
-    locationNode: 'Westlands',
-    filters: {
-      ...DEFAULT_FILTERS,
-      category: 'office',
-      locationNodes: ['Westlands'],
-    },
-  },
-  {
     path: '/villas/karen',
-    eyebrow: 'Low-Density Luxury Suburb · Half-Acre+ Freehold',
-    heading: 'Karen Freehold Villas & Contemporary Family Estates',
-    summary:
-      'Half-acre and one-acre Ardhisasa-verified residences across Bogani, Hardy, and Karen Plains with boreholes, solar backup, and 400m privacy-zone pin protection.',
-    seoTitle:
-      'Karen Villas & Houses for Sale in Nairobi — Pamaker Homes & Properties Kenya',
-    seoDescription:
-      'Explore Ardhisasa-verified 4- and 5-bedroom villas in Karen on half-acre freehold plots with zero viewing fees and KES/USD pricing.',
-    benchmarkNote: 'KES 75M – 145M · Freehold Half-Acre · 400m Privacy Zone',
-    category: 'house',
+    category: 'villas',
     locationNode: 'Karen',
+    seoTitle: 'Karen Luxury Villas & Half-Acre Homes for Sale — Pamaker Homes',
+    seoDescription:
+      'Browse verified Karen freehold villas, stone-and-cedar family estates, DSQ compounds, and 400m privacy-zone listings with zero viewing fees.',
+    eyebrow: 'Karen Residential Submarket · Nairobi',
+    heading: 'Karen Half-Acre Villas & Freehold Estates',
+    summary:
+      'Signature half-acre residential compounds in Karen with borehole water, solar-hybrid backup, DSQs, and direct Southern Bypass access.',
+    benchmarkNote: 'Sale KES 70M – 250M+ · Freehold 0.5+ Acre',
     filters: {
       ...DEFAULT_FILTERS,
-      category: 'house',
+      category: 'villas',
       locationNodes: ['Karen'],
     },
   },
   {
-    path: '/land/tatu-city',
-    eyebrow: 'Kiambu Special Economic Zone · Serviced Parcels',
-    heading: 'Tatu City SEZ Serviced Land, Industrial & Mixed-Use Plots',
-    summary:
-      'Ready-title SEZ industrial, logistics, and residential plots inside Tatu City with underground 3-phase power, tarmac spine roads, and Northern Bypass links.',
-    seoTitle:
-      'Tatu City SEZ Serviced Land & Plots for Sale — Pamaker Homes & Properties Kenya',
+    path: '/apartments/kilimani',
+    category: 'apartments',
+    locationNode: 'Kilimani',
+    seoTitle: 'Kilimani Apartments & Furnished Suites — Pamaker Homes',
     seoDescription:
-      'Buy Ardhisasa-screened commercial, SEZ industrial, and residential plots in Tatu City with tarmac access and corporate tax benefits.',
-    benchmarkNote: 'SEZ Tax Benefits · Underground 3-Phase · Ready Title',
-    category: 'land',
-    locationNode: 'Tatu City',
+      'Compare verified 2 & 3-bedroom apartments + DSQ in Kilimani near Yaya Centre with heated pools, gyms, lifts, and full backup power.',
+    eyebrow: 'Kilimani Residential Corridor · Nairobi',
+    heading: 'Kilimani Apartments & Diplomatic Suites',
+    summary:
+      'Spacious residential apartments near Yaya Centre and Argwings Kodhek Road with all-ensuite bedrooms, resident gyms, and heated pools.',
+    benchmarkNote: 'Sale KES 15M – 35M · Rent KES 90K – 185K/mo',
     filters: {
       ...DEFAULT_FILTERS,
-      category: 'land',
-      locationNodes: ['Tatu City'],
+      category: 'apartments',
+      locationNodes: ['Kilimani'],
+    },
+  },
+  {
+    path: '/penthouses/westlands',
+    category: 'penthouses',
+    locationNode: 'Westlands',
+    seoTitle: 'Westlands Luxury Sky Penthouses & Residences — Pamaker Homes',
+    seoDescription:
+      'Explore Westlands duplex penthouses and high-floor apartments near Sarit Centre and Westgate with private lifts, pools, and full backup power.',
+    eyebrow: 'Westlands Skyline District · Nairobi',
+    heading: 'Westlands Sky Penthouses & Luxury Suites',
+    summary:
+      'Panoramic top-floor penthouses and executive apartments around Sarit Centre, Mwanzi Road, and Peponi border.',
+    benchmarkNote: 'Penthouses KES 45M – 95M · Private Lifts & Pools',
+    filters: {
+      ...DEFAULT_FILTERS,
+      category: 'penthouses',
+      locationNodes: ['Westlands'],
+    },
+  },
+  {
+    path: '/villas/runda',
+    category: 'villas',
+    locationNode: 'Runda',
+    seoTitle: 'Runda Diplomatic Villas & Gated Townhouses — Pamaker Homes',
+    seoDescription:
+      'Discover ready-title and off-plan milestone townhouses and villas in Runda five minutes from UN Gigiri and Village Market.',
+    eyebrow: 'Runda Diplomatic Zone · Nairobi',
+    heading: 'Runda Diplomatic Villas & Gated Townhouses',
+    summary:
+      'UN Gigiri diplomatic residences featuring 24-month milestone payment plans, freehold titles, DSQs, and 24/7 gated security.',
+    benchmarkNote: 'Sale KES 60M – 180M+ · 5 mins to UN Gigiri',
+    filters: {
+      ...DEFAULT_FILTERS,
+      category: 'villas',
+      locationNodes: ['Runda'],
     },
   },
 ];
@@ -110,37 +112,75 @@ export const CORRIDOR_LANDING_PRESETS: CorridorLandingPreset[] = [
 export function matchCorridorLandingRoute(
   pathname: string
 ): CorridorLandingPreset | null {
-  const normalized = pathname.trim().toLowerCase().replace(/\/+$/, '') || '/';
+  const clean = pathname.replace(/\/+$/, '') || '/';
   return (
-    CORRIDOR_LANDING_PRESETS.find((preset) => preset.path === normalized) ??
-    null
+    CORRIDOR_LANDING_PRESETS.find((preset) => preset.path === clean) ?? null
   );
 }
 
-export function parseAppPage(pathnameOrHash: string): AppPage {
-  const cleaned = pathnameOrHash
-    .trim()
-    .toLowerCase()
-    .replace(/^#/, '')
-    .split('?')[0]
-    .replace(/^\/+/, '')
-    .split('/')[0];
+export function parseAppPage(
+  pathname: string,
+  hash = ''
+): AppPage {
+  const cleanPath =
+    (pathname || '/').split('?')[0].toLowerCase().replace(/\/+$/, '') || '/';
 
-  if (cleaned === 'locations') return 'locations';
-  if (cleaned === 'services') return 'services';
-  if (cleaned === 'reviews') return 'reviews';
-  if (cleaned === 'guides') return 'guides';
+  if (cleanPath === '/locations') return 'locations';
+  if (cleanPath === '/guides') return 'guides';
+  if (cleanPath === '/services') return 'services';
+  if (cleanPath === '/reviews') return 'reviews';
+  if (cleanPath === '/properties' || cleanPath === '/') return 'properties';
+
+  // Legacy hash URL fallback support
+  const cleanHash = (hash || '').toLowerCase();
+  if (cleanHash.startsWith('#/locations')) return 'locations';
+  if (cleanHash.startsWith('#/guides')) return 'guides';
+  if (cleanHash.startsWith('#/services')) return 'services';
+  if (cleanHash.startsWith('#/reviews')) return 'reviews';
+
+  // Fallback for hash-only invocation in tests e.g. parseAppPage('#/locations')
+  if (cleanPath.startsWith('#/locations')) return 'locations';
+  if (cleanPath.startsWith('#/guides')) return 'guides';
+  if (cleanPath.startsWith('#/services')) return 'services';
+  if (cleanPath.startsWith('#/reviews')) return 'reviews';
+
   return 'properties';
 }
 
 export function pageToPath(page: AppPage): string {
-  const found = APP_PAGES.find((p) => p.id === page);
-  return found ? found.path : '/';
+  switch (page) {
+    case 'locations':
+      return '/locations';
+    case 'guides':
+      return '/guides';
+    case 'services':
+      return '/services';
+    case 'reviews':
+      return '/reviews';
+    case 'properties':
+    default:
+      return '/';
+  }
+}
+
+export function classifyLocationSector(hub: LocationHub): Exclude<LocationSectorFilter, 'all'> {
+  if (
+    hub.name === 'Karen' ||
+    hub.name === 'Runda' ||
+    hub.name === 'Ridgeways' ||
+    hub.name === 'Loresho' ||
+    hub.name === 'Lower Kabete'
+  ) {
+    return 'luxury_villas';
+  }
+  if (hub.name === 'Kiambu Road & Kitengela') {
+    return 'growth_corridors';
+  }
+  return 'urban_suites';
 }
 
 export function getFaqsForPage(faqs: FaqItem[], page: AppPage): FaqItem[] {
-  const matched = faqs.filter((item) => item.pages.includes(page));
-  return matched.length > 0 ? matched : faqs;
+  return faqs.filter((item) => item.pages.includes(page));
 }
 
 export const FAQ_PAGE_META: Record<
@@ -148,56 +188,33 @@ export const FAQ_PAGE_META: Record<
   { eyebrow: string; heading: string; description: string }
 > = {
   properties: {
-    eyebrow: 'Listing & Viewing Questions',
-    heading: 'Questions About Searching & Viewing Properties',
+    eyebrow: 'Search & Viewing Clarity',
+    heading: 'Property Search & Viewing Questions',
     description:
-      'Answers on zero-fee inspections, Ardhisasa verification, deposits, and commercial lease quotes.',
+      'Clear answers on zero viewing fees, residential deposits, service charge inclusions, and Ardhisasa title checks.',
   },
   locations: {
-    eyebrow: 'Kenyan Corridor & Zoning Answers',
-    heading: 'Locations, Tenure & Infrastructure FAQs',
+    eyebrow: 'Nairobi Neighborhood Intelligence',
+    heading: 'Suburb, Title & Yield Questions',
     description:
-      'Guidance on Freehold vs. 99-year Leasehold corridors, coastal titles, and Nairobi logistics hubs.',
-  },
-  services: {
-    eyebrow: 'Advisory & Management FAQs',
-    heading: 'Agency Mandate & Diaspora Management Questions',
-    description:
-      'How EARB Cap 533 compliance, tenant screening, and remote video inspections work.',
-  },
-  reviews: {
-    eyebrow: 'Verification & Escrow Standards',
-    heading: 'Client Protection & Transaction Transparency FAQs',
-    description:
-      'How we protect buyer deposits, document utility capacity, and maintain verified transaction standards.',
+      'Compare Karen/Runda freehold estates, Kilimani/Westlands sectional apartments, and high-growth gated corridors.',
   },
   guides: {
-    eyebrow: 'Tax, Stamp Duty & Rate Benchmarks',
-    heading: 'Legal, Tax & Commercial Cost Questions',
+    eyebrow: 'Kenyan Law & Benchmark FAQ',
+    heading: 'Closing Costs, Titles & Yield Rules',
     description:
-      'Clarifications on 4% vs 2% Stamp Duty, 16% commercial VAT, service charges, and closing budgets.',
+      'Practical answers on Stamp Duty (4% vs 2%), Sectional Titles, Airbnb utilities, and Diaspora due diligence.',
+  },
+  services: {
+    eyebrow: 'Advisory & Diaspora Desk',
+    heading: 'Mandate, Diaspora & Escrow Questions',
+    description:
+      'How Pamaker Homes coordinates live video walkthroughs, rental portfolio advisory, and secure advocate escrow payments.',
+  },
+  reviews: {
+    eyebrow: 'Client Protection & Transparency',
+    heading: 'Verification & Escrow Standards',
+    description:
+      'Every listing is checked for Ardhisasa status, borehole water, backup power, and zero viewing fees.',
   },
 };
-
-export type LocationSectorFilter =
-  | 'all'
-  | 'residential'
-  | 'commercial'
-  | 'land_coastal';
-
-export function classifyLocationSector(
-  hub: LocationHub
-): Exclude<LocationSectorFilter, 'all'> {
-  const normalized = `${hub.nodeType} ${hub.name}`.toLowerCase();
-  if (/\b(coast|coastal|diani|nyali|growth|plots)\b/.test(normalized)) {
-    return 'land_coastal';
-  }
-  if (
-    /\b(office|financial|logistics|industrial|commercial|manufacturing|sez)\b/.test(
-      normalized
-    )
-  ) {
-    return 'commercial';
-  }
-  return 'residential';
-}

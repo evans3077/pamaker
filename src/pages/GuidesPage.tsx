@@ -12,14 +12,14 @@ interface GuidesPageProps {
 
 type GuideFilter =
   | 'all'
-  | 'Industrial & Logistics'
-  | 'Commercial Offices'
+  | 'Apartments & Short-Stay'
+  | 'Villas & Penthouses'
   | 'Legal & Diaspora Advisory';
 
 const GUIDE_TABS: { value: GuideFilter; label: string }[] = [
   { value: 'all', label: 'All Guides (3)' },
-  { value: 'Industrial & Logistics', label: 'Industrial & Logistics' },
-  { value: 'Commercial Offices', label: 'Commercial Offices' },
+  { value: 'Apartments & Short-Stay', label: 'Apartments & Short-Stay' },
+  { value: 'Villas & Penthouses', label: 'Villas & Penthouses' },
   { value: 'Legal & Diaspora Advisory', label: 'Legal & Diaspora' },
 ];
 
@@ -35,8 +35,8 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
   }, [filter]);
 
   const mapGuideToCategory = (category: string): PropertyCategory => {
-    if (category.includes('Industrial')) return 'warehouse';
-    if (category.includes('Office')) return 'office';
+    if (category.includes('Apartments')) return 'apartments';
+    if (category.includes('Villas')) return 'villas';
     return 'all';
   };
 
@@ -66,8 +66,8 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
                 Kenyan Real Estate Guides, Rate Tables &amp; Due Diligence
               </h1>
               <p className="text-sm sm:text-base text-[#54575F] leading-relaxed">
-                Structured Nairobi and Kiambu rental benchmarks, 16% VAT &amp;
-                service charge schedules, and Ardhisasa closing cost breakdowns.
+                Structured Nairobi residential price benchmarks, Airbnb rental
+                yields, and Ardhisasa Stamp Duty closing cost breakdowns.
               </p>
             </div>
 
@@ -144,9 +144,9 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#141517] bg-[#FAF9F6] border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors whitespace-nowrap"
                         >
                           <span>
-                            {targetCategory === 'warehouse'
-                              ? 'All Warehouses'
-                              : 'All Offices'}
+                            {targetCategory === 'apartments'
+                              ? 'All Apartments'
+                              : 'All Villas'}
                           </span>
                         </button>
                       )}

@@ -11,7 +11,7 @@ import { DEFAULT_FILTERS } from '../utils/propertySearch';
 import { PropertyCard } from './PropertyCard';
 
 const PAGE_SIZE = 6;
-const RECOVERY_NODES = ['Karen', 'Westlands', 'Mombasa Road', 'Tatu City'] as const;
+const RECOVERY_NODES = ['Kilimani', 'Westlands', 'Runda', 'Karen'] as const;
 
 interface PropertyGridProps {
   properties: Property[];
@@ -59,12 +59,11 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   const nextBatchCount = Math.min(PAGE_SIZE, remainingCount);
 
   const categoryHeadingMap: Record<SearchFilters['category'], string> = {
-    all: 'Verified Kenyan Properties',
-    house: 'Houses & Villas in Kenya',
-    apartment: 'Apartments & Residences',
-    office: 'Commercial Offices for Rent & Lease',
-    warehouse: 'Warehouses & Logistics Godowns',
-    land: 'Serviced Land & Commercial Plots',
+    all: 'Curated Nairobi Homes, Apartments & Villas',
+    apartments: 'Apartments & Suites in Nairobi',
+    penthouses: 'Luxury Sky Penthouses in Nairobi',
+    villas: 'Villas & Townhouses Across Nairobi',
+    'short-stay': 'Furnished Airbnb & Short-Stay Suites',
   };
 
   const activeChips: { label: string; clear: () => void }[] = [];
@@ -96,34 +95,58 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
         }),
     });
   });
-  if (filters.minSqft) {
-    activeChips.push({
-      label: `${filters.minSqft.toLocaleString()}+ Sq. Ft.`,
-      clear: () => onUpdateFilters({ ...filters, minSqft: null }),
-    });
-  }
   if (filters.minBedrooms) {
     activeChips.push({
       label: `${filters.minBedrooms}+ Bedrooms`,
       clear: () => onUpdateFilters({ ...filters, minBedrooms: null }),
     });
   }
-  if (filters.threePhasePower) {
+  if (filters.allEnsuite) {
     activeChips.push({
-      label: '3-Phase Power',
-      clear: () => onUpdateFilters({ ...filters, threePhasePower: false }),
+      label: 'All Bedrooms En-Suite',
+      clear: () => onUpdateFilters({ ...filters, allEnsuite: false }),
     });
   }
-  if (filters.truckAccess40ft) {
+  if (filters.dsq) {
     activeChips.push({
-      label: '40ft Truck Access',
-      clear: () => onUpdateFilters({ ...filters, truckAccess40ft: false }),
+      label: 'DSQ Available',
+      clear: () => onUpdateFilters({ ...filters, dsq: false }),
     });
   }
-  if (filters.hasDsq) {
+  if (filters.backupGenerator) {
     activeChips.push({
-      label: 'Includes DSQ',
-      clear: () => onUpdateFilters({ ...filters, hasDsq: false }),
+      label: 'Full Backup Generator',
+      clear: () => onUpdateFilters({ ...filters, backupGenerator: false }),
+    });
+  }
+  if (filters.borehole) {
+    activeChips.push({
+      label: 'Borehole Water',
+      clear: () => onUpdateFilters({ ...filters, borehole: false }),
+    });
+  }
+  if (filters.swimmingPool) {
+    activeChips.push({
+      label: 'Swimming Pool',
+      clear: () => onUpdateFilters({ ...filters, swimmingPool: false }),
+    });
+  }
+  if (filters.gym) {
+    activeChips.push({
+      label: 'Gym & Wellness',
+      clear: () => onUpdateFilters({ ...filters, gym: false }),
+    });
+  }
+  if (filters.lift) {
+    activeChips.push({
+      label: 'High-Speed Lift',
+      clear: () => onUpdateFilters({ ...filters, lift: false }),
+    });
+  }
+  if (filters.gatedCommunity) {
+    activeChips.push({
+      label: 'Gated Community',
+      clear: () => onUpdateFilters({ ...filters, gatedCommunity: false }),
     });
   }
   if (mapBoundsActive) {
@@ -152,7 +175,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             <span>
               {filters.locationNodes.length === 1
                 ? filters.locationNodes[0]
-                : 'Nairobi, Kiambu & Coast'}
+                : 'Nairobi & Satellite Neighborhoods'}
             </span>
           </p>
           <h2
@@ -196,7 +219,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             <option value="newest">Newest Listed</option>
             <option value="price_asc">Price: Low to High</option>
             <option value="price_desc">Price: High to Low</option>
-            <option value="size_desc">Floor Area: Largest</option>
+            <option value="size_desc">Bedrooms / Size: Largest</option>
           </select>
         </div>
       </div>
@@ -281,17 +304,17 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               aria-hidden="true"
             />
             <h2 className="font-editorial text-2xl font-semibold text-[#141517] mb-1">
-              No matching properties
+              No matching residences
             </h2>
             <p className="text-sm text-[#54575F]">
-              Try widening your square footage, switching location corridors, or
+              Try adjusting your bedroom count, switching Nairobi neighborhoods, or
               clearing active filters.
             </p>
           </div>
 
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#54575F]">
-              Explore active Kenyan corridors
+              Explore active Nairobi neighborhoods
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {RECOVERY_NODES.map((node) => (

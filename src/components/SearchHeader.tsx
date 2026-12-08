@@ -234,7 +234,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               onFocus={() => setShowSuggestions(true)}
               onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Westlands, Karen, JKIA, or Ref..."
+              placeholder="Kilimani, Runda, Peponi Rd, General Mathenge, or Ref..."
               className="w-full pl-8 sm:pl-9 pr-7 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#1B5E3A]"
             />
             {query && (

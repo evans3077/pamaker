@@ -5,10 +5,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  Briefcase,
   Building2,
   Compass,
   Home,
+  KeyRound,
   Layers,
   Lock,
   MessageCircle,
@@ -16,8 +16,7 @@ import {
   Navigation,
   Plus,
   RotateCcw,
-  Trees,
-  Warehouse,
+  Sparkles,
   X,
 } from 'lucide-react';
 import {
@@ -60,20 +59,18 @@ function renderCategoryPinIcon(
 ) {
   const colorClass = isActive
     ? 'text-white'
-    : category === 'office' || category === 'warehouse'
+    : category === 'penthouses' || category === 'short-stay'
     ? 'text-[#C89B3C]'
     : 'text-[#1B5E3A]';
   const cls = `w-3 h-3 shrink-0 ${colorClass}`;
   switch (category) {
-    case 'warehouse':
-      return <Warehouse className={cls} aria-hidden="true" />;
-    case 'office':
-      return <Briefcase className={cls} aria-hidden="true" />;
-    case 'apartment':
+    case 'penthouses':
+      return <Sparkles className={cls} aria-hidden="true" />;
+    case 'short-stay':
+      return <KeyRound className={cls} aria-hidden="true" />;
+    case 'apartments':
       return <Building2 className={cls} aria-hidden="true" />;
-    case 'land':
-      return <Trees className={cls} aria-hidden="true" />;
-    case 'house':
+    case 'villas':
     default:
       return <Home className={cls} aria-hidden="true" />;
   }
@@ -271,13 +268,14 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   const isSatellite = basemap === 'satellite';
 
   const zoneLabels = [
-    { name: 'Tatu City', lat: -1.142, lng: 36.865 },
-    { name: 'Ruiru', lat: -1.168, lng: 36.935 },
-    { name: 'Runda', lat: -1.198, lng: 36.812 },
-    { name: 'Westlands', lat: -1.246, lng: 36.772 },
-    { name: 'Industrial Area', lat: -1.288, lng: 36.846 },
-    { name: 'Mombasa Rd', lat: -1.345, lng: 36.888 },
-    { name: 'Karen', lat: -1.353, lng: 36.735 },
+    { name: 'Runda', lat: -1.212, lng: 36.812 },
+    { name: 'Ridgeways', lat: -1.214, lng: 36.854 },
+    { name: 'General Mathenge', lat: -1.246, lng: 36.794 },
+    { name: 'Loresho', lat: -1.242, lng: 36.752 },
+    { name: 'Westlands', lat: -1.258, lng: 36.816 },
+    { name: 'Lavington', lat: -1.278, lng: 36.758 },
+    { name: 'Kilimani', lat: -1.298, lng: 36.795 },
+    { name: 'Karen', lat: -1.351, lng: 36.735 },
   ];
 
   return (
@@ -309,10 +307,13 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         Skip map to property list ({properties.length})
       </button>
       <p className="sr-only">
-        Interactive corridor map showing {nairobiProperties.length} Nairobi and
-        Kiambu pins and {coastalProperties.length} Mombasa and Diani Coast pins.
-        Use the Skip map button or List View at any time to browse every listing
-        in accessible card order.
+        Interactive neighborhood map showing {nairobiProperties.length} Nairobi
+        residential property pins
+        {coastalProperties.length > 0
+          ? ` and ${coastalProperties.length} coastal pins`
+          : ''}
+        . Use the Skip map button or List View at any time to browse every
+        listing in accessible card order.
       </p>
       {/* Cartographic Arterial Corridors SVG (Nairobi / Kiambu) */}
       <svg
@@ -481,12 +482,12 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               <div className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium bg-[#141517]/80 text-white rounded shadow-xs whitespace-nowrap">
                 <Compass className="w-2.5 h-2.5 text-[#E5B883]" aria-hidden="true" />
                 <span>
-                  {lm.id === 'jkia'
-                    ? 'JKIA Cargo'
-                    : lm.id === 'icd'
-                    ? 'ICD Depot'
-                    : lm.id === 'expressway'
-                    ? 'Expressway Exit'
+                  {lm.id === 'village-market'
+                    ? 'Village Market'
+                    : lm.id === 'sarit'
+                    ? 'Sarit Centre'
+                    : lm.id === 'yaya'
+                    ? 'Yaya Centre'
                     : lm.id === 'nairobi-hosp'
                     ? 'Nairobi Hosp.'
                     : lm.name.split(',')[0]}
@@ -542,7 +543,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               aria-label={`${property.title}, ${pinLabel}`}
               title={
                 property.locationPrecision === 'approximate_radius'
-                  ? KENYAN_TRUST_SIGNALS.privacy_zone.shortNote
+                  ? KENYAN_TRUST_SIGNALS.privacy_zone.explanation
                   : `${property.locationNode} — Exact verified location pin`
               }
               className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shadow-sm border transition-all duration-150 whitespace-nowrap ${
@@ -619,20 +620,20 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           }`}
         >
           <span className="inline-flex items-center gap-1">
+            <Building2 className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
+            <span>Apartments</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
+            <span>Penthouses</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
             <Home className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
-            <span>Homes</span>
+            <span>Villas</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Briefcase className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
-            <span>Offices</span>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Warehouse className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
-            <span>Godowns</span>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Trees className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
-            <span>Land</span>
+            <KeyRound className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
+            <span>Short-Stay</span>
           </span>
         </div>
       )}

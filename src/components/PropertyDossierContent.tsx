@@ -13,7 +13,6 @@ import { KENYAN_TRUST_SIGNALS, KenyanTrustSignal } from '../data/trustSignals';
 import {
   buildGoogleMapsDirectionsUrl,
   buildSharePinWhatsAppUrl,
-  calculateCommercialSpaceEstimate,
   calculateMortgageEstimate,
 } from '../utils/propertySearch';
 
@@ -31,18 +30,10 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
   onTabChange,
 }) => {
   const [internalTab, setInternalTab] = useState<DossierTab>('overview');
-  const [customSqft, setCustomSqft] = useState<number>(
-    property.floorAreaSqft ?? 4000
-  );
   const [depositPct, setDepositPct] = useState<number>(20);
   const [interestRate, setInterestRate] = useState<number>(14);
   const [tenureYears, setTenureYears] = useState<number>(15);
   const [isUrban, setIsUrban] = useState<boolean>(true);
-
-  const [depositMonthsChoice, setDepositMonthsChoice] = useState<number>(
-    property.depositMonths ?? 3
-  );
-  const [escalationPct, setEscalationPct] = useState<number>(7.5);
 
   const activeTab = controlledTab ?? internalTab;
 
@@ -53,28 +44,11 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
 
   useEffect(() => {
     setInternalTab('overview');
-    setCustomSqft(property.floorAreaSqft ?? 4000);
     setDepositPct(20);
-    setDepositMonthsChoice(property.depositMonths ?? 3);
-    setEscalationPct(7.5);
-  }, [property.id, property.floorAreaSqft, property.depositMonths]);
+  }, [property.id]);
 
-  const isCommercialPerSqft =
-    property.pricingBasis === 'per_sqft_month' && Boolean(property.floorAreaSqft);
   const isSaleAsset = property.purpose === 'sale';
-  const isResidentialAsset =
-    property.category === 'house' || property.category === 'apartment';
-
-  const commercialCalc = isCommercialPerSqft
-    ? calculateCommercialSpaceEstimate({
-        sqft: customSqft,
-        rateKesPerSqft: property.priceKes,
-        serviceChargePerSqft: property.serviceChargeKes ?? 0,
-        vatApplicable: Boolean(property.vatApplicable),
-        depositMonths: depositMonthsChoice,
-        annualEscalationPct: escalationPct,
-      })
-    : null;
+  const isResidentialAsset = true;
 
   const mortgageCalc = isSaleAsset
     ? calculateMortgageEstimate({
@@ -108,7 +82,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
           Overview &amp; Specs
         </button>
 
-        {(isCommercialPerSqft || isSaleAsset) && (
+        {isSaleAsset && (
           <button
             type="button"
             role="tab"
@@ -121,11 +95,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             }`}
           >
             <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>
-              {isCommercialPerSqft
-                ? 'Rent, SC & VAT Estimator'
-                : 'Mortgage & Stamp Duty'}
-            </span>
+            <span>Mortgage &amp; Stamp Duty</span>
           </button>
         )}
 
@@ -180,22 +150,6 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                 <p className="text-xs font-semibold text-[#141517] mt-0.5 tabular-nums">
                   {property.landAcres} Acre
                   {property.plotDimensions ? ` (${property.plotDimensions})` : ''}
-                </p>
-              </div>
-            )}
-            {property.eaveHeightM && (
-              <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
-                <p className="text-[11px] text-[#54575F]">Clear Eave Height</p>
-                <p className="text-xs font-semibold text-[#141517] mt-0.5 tabular-nums">
-                  {property.eaveHeightM} Metres
-                </p>
-              </div>
-            )}
-            {property.powerKva && (
-              <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
-                <p className="text-[11px] text-[#54575F]">3-Phase Power</p>
-                <p className="text-xs font-semibold text-[#141517] mt-0.5 tabular-nums">
-                  {property.powerKva} kVA Transformer
                 </p>
               </div>
             )}
@@ -265,7 +219,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                     Security &amp; Household Fit
                   </p>
                   <p className="text-[11px] text-[#54575F] mt-1 leading-relaxed">
-                    {property.hasDsq ? 'Includes detached DSQ · ' : ''}
+                    {property.dsq ? 'Includes detached DSQ · ' : ''}
                     24/7 manned gate &amp; electric perimeter
                     {property.parkingBays
                       ? ` · ${property.parkingBays} parking bays`
@@ -295,17 +249,18 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             }
             if (
               property.statusLabel?.toLowerCase().includes('sectional') ||
-              property.category === 'apartment'
+              property.category === 'apartments' ||
+              property.category === 'penthouses'
             ) {
               applicableSignals.push(KENYAN_TRUST_SIGNALS.sectional);
             }
-            if (property.threePhasePower) {
-              applicableSignals.push(KENYAN_TRUST_SIGNALS.power_3phase);
+            if (property.borehole && property.backupGenerator) {
+              applicableSignals.push(KENYAN_TRUST_SIGNALS.backup_utilities);
             }
             if (property.locationPrecision === 'approximate_radius') {
               applicableSignals.push(KENYAN_TRUST_SIGNALS.privacy_zone);
             }
-            applicableSignals.push(KENYAN_TRUST_SIGNALS.earb);
+            applicableSignals.push(KENYAN_TRUST_SIGNALS.pamaker_advisory);
 
             return (
               <div className="pt-4 border-t border-[#E4E2DD] space-y-2.5">
@@ -336,122 +291,6 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               </div>
             );
           })()}
-        </div>
-      )}
-
-      {activeTab === 'calculator' && commercialCalc && (
-        <div className="space-y-4">
-          <div className="p-4 bg-[#FAF9F6] border border-[#E4E2DD] rounded-xl space-y-3">
-            <div className="flex items-center justify-between gap-4">
-              <label
-                htmlFor="commercial-sqft-input"
-                className="text-xs font-semibold text-[#141517]"
-              >
-                Required Floor Area (Sq. Ft.)
-              </label>
-              <input
-                id="commercial-sqft-input"
-                type="number"
-                min={500}
-                max={100000}
-                step={250}
-                value={customSqft}
-                onChange={(e) =>
-                  setCustomSqft(Math.max(0, Number(e.target.value) || 0))
-                }
-                className="w-32 px-3 py-1.5 text-sm font-mono tabular-nums bg-white border border-[#E4E2DD] rounded-lg text-right"
-              />
-            </div>
-            <input
-              type="range"
-              aria-label="Adjust required square footage"
-              min={1000}
-              max={Math.max(25000, property.floorAreaSqft ?? 20000)}
-              step={500}
-              value={customSqft}
-              onChange={(e) => setCustomSqft(Number(e.target.value))}
-              className="w-full accent-[#1B5E3A]"
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div>
-                <label
-                  htmlFor="commercial-deposit-months"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Security Deposit (Months)
-                </label>
-                <select
-                  id="commercial-deposit-months"
-                  value={depositMonthsChoice}
-                  onChange={(e) => setDepositMonthsChoice(Number(e.target.value))}
-                  className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#E4E2DD] rounded-lg"
-                >
-                  <option value={2}>2 Months Deposit</option>
-                  <option value={3}>3 Months Deposit (Standard)</option>
-                  <option value={6}>6 Months Deposit</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="commercial-escalation-pct"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Annual Lease Escalation (% p.a.)
-                </label>
-                <select
-                  id="commercial-escalation-pct"
-                  value={escalationPct}
-                  onChange={(e) => setEscalationPct(Number(e.target.value))}
-                  className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#E4E2DD] rounded-lg"
-                >
-                  <option value={5}>5.0% p.a.</option>
-                  <option value={7.5}>7.5% p.a. (Kenya Benchmark)</option>
-                  <option value={10}>10.0% p.a.</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-4 bg-white border border-[#E4E2DD] rounded-xl space-y-2 text-xs tabular-nums">
-            <p className="font-semibold text-[#141517] pb-1 border-b border-[#E4E2DD]">
-              Monthly Commercial Cost Breakdown ({customSqft.toLocaleString()} Sq. Ft.)
-            </p>
-            <div className="flex justify-between text-[#54575F]">
-              <span>Base Rent (KES {property.priceKes}/psf)</span>
-              <span>KES {commercialCalc.baseRent.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between text-[#54575F]">
-              <span>Service Charge (KES {property.serviceChargeKes ?? 0}/psf)</span>
-              <span>KES {commercialCalc.serviceCharge.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between text-[#54575F]">
-              <span>16% Kenya VAT</span>
-              <span>KES {commercialCalc.vat.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between font-bold text-sm text-[#141517] pt-2 border-t border-[#E4E2DD]">
-              <span>Total Monthly Payable</span>
-              <span className="text-[#1B5E3A]">
-                KES {commercialCalc.totalMonthly.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between text-[#54575F] pt-1">
-              <span>
-                Security Deposit ({depositMonthsChoice} Months)
-              </span>
-              <span className="font-semibold text-[#141517]">
-                KES {commercialCalc.depositRequired.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between text-[#141517] font-semibold pt-1 border-t border-dashed border-[#E4E2DD]">
-              <span>Total Initial Move-In Outlay (1st Mo + Deposit)</span>
-              <span>KES {commercialCalc.totalMoveInOutlay.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between text-[#54575F]">
-              <span>Year 2 Escalated Monthly (+{escalationPct}%)</span>
-              <span>KES {commercialCalc.year2Monthly.toLocaleString()}</span>
-            </div>
-          </div>
         </div>
       )}
 
@@ -630,7 +469,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
         </div>
       )}
 
-      {/* Assigned EARB Agent Strip */}
+      {/* Assigned Pamaker Advisory Desk Strip */}
       <div className="pt-3 border-t border-[#E4E2DD] flex flex-wrap items-center justify-between gap-2 text-xs text-[#54575F]">
         <div className="flex items-center gap-2">
           <ShieldCheck
@@ -639,7 +478,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
           />
           <span>
             <strong className="text-[#141517]">{property.agentName}</strong> ·{' '}
-            {property.agentTitle} · {property.agentEarbNo}
+            {property.agentTitle} · {property.agentCredential}
           </span>
         </div>
         <span>Zero Viewing Fees</span>

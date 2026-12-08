@@ -4,10 +4,10 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  Factory,
   Home,
-  Landmark,
+  KeyRound,
   MapPin,
+  Sparkles,
 } from 'lucide-react';
 import { CurrencyCode, Property, PropertyCategory } from '../types/property';
 import { LOCATION_HUBS } from '../data/locations';
@@ -32,10 +32,10 @@ interface LocationsPageProps {
 }
 
 const SECTOR_TABS: { value: LocationSectorFilter; label: string }[] = [
-  { value: 'all', label: 'All Kenyan Nodes (10)' },
-  { value: 'residential', label: 'Residential Suburbs' },
-  { value: 'commercial', label: 'Offices & Logistics' },
-  { value: 'land_coastal', label: 'Land & Coastal' },
+  { value: 'all', label: 'All Nairobi Hubs (12)' },
+  { value: 'urban_suites', label: 'Apartments & Short-Stay' },
+  { value: 'luxury_villas', label: 'Villas & Estates' },
+  { value: 'growth_corridors', label: 'Kiambu Rd & Kitengela' },
 ];
 
 export const LocationsPage: React.FC<LocationsPageProps> = ({
@@ -66,44 +66,36 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
     icon: React.ReactNode;
   }[] = [
     {
-      category: 'house',
-      label: 'Houses & Villas',
-      benchmarkKes: 'From KES 54M',
-      benchmarkUsd: 'From $ 418K',
-      note: 'Karen, Runda & Diani',
-      icon: <Home className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
-    },
-    {
-      category: 'apartment',
-      label: 'Apartments',
-      benchmarkKes: 'From KES 165K/mo',
-      benchmarkUsd: 'From $ 1,280/mo',
-      note: 'Kilimani & Westlands',
+      category: 'apartments',
+      label: 'Apartments & Suites',
+      benchmarkKes: 'From KES 24.5M',
+      benchmarkUsd: 'From $ 190K',
+      note: 'Kilimani, Kileleshwa & Lavington',
       icon: <Building2 className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
     },
     {
-      category: 'office',
-      label: 'Commercial Offices',
-      benchmarkKes: 'From KES 95/psf',
-      benchmarkUsd: 'From $ 0.74/psf',
-      note: 'Westlands & Upper Hill',
-      icon: <Building2 className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
+      category: 'penthouses',
+      label: 'Penthouses',
+      benchmarkKes: 'From KES 49.5M',
+      benchmarkUsd: 'From $ 384K',
+      note: 'Westlands & General Mathenge',
+      icon: <Sparkles className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
     },
     {
-      category: 'warehouse',
-      label: 'Warehouses & Godowns',
-      benchmarkKes: 'From KES 38/psf',
-      benchmarkUsd: 'From $ 0.29/psf',
-      note: 'Mombasa Rd, Tatu & Ind. Area',
-      icon: <Factory className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
+      category: 'villas',
+      label: 'Villas & Townhouses',
+      benchmarkKes: 'From KES 64M',
+      benchmarkUsd: 'From $ 496K',
+      note: 'Karen, Runda, Ridgeways & Loresho',
+      icon: <Home className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
     },
     {
-      category: 'land',
-      label: 'Land & Plots',
-      benchmarkKes: 'From KES 9.5M',
-      benchmarkUsd: 'From $ 73.6K',
-      note: 'Tatu City & Ruiru',
-      icon: <Landmark className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
+      category: 'short-stay',
+      label: 'Airbnb & Short-Stay',
+      benchmarkKes: 'From KES 9.5K/nt',
+      benchmarkUsd: 'From $ 74/nt',
+      note: 'Kilimani & Westlands Furnished',
+      icon: <KeyRound className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
     },
   ];
 
@@ -111,7 +103,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
     <>
       <main
         id="locations-page"
-        aria-label="Kenyan Property Locations and Corridors"
+        aria-label="Nairobi Property Neighborhoods and Investment Nodes"
         className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-10 lg:py-14"
       >
         <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-10">
@@ -127,12 +119,12 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                 <span>Back to Properties Search</span>
               </button>
               <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#141517] leading-tight">
-                Prime Kenyan Locations &amp; Corridors
+                Prime Nairobi Neighborhoods &amp; Investment Hubs
               </h1>
               <p className="text-sm sm:text-base text-[#54575F] leading-relaxed">
-                Compare local rate benchmarks, zoning rules, and infrastructure
-                across Nairobi, Kiambu, and the Kenyan Coast—then jump straight
-                into verified listings for any hub.
+                Compare residential price benchmarks, rental yields, and lifestyle
+                infrastructure across Nairobi&apos;s premier estates—then jump
+                straight into verified listings for any hub.
               </p>
             </div>
 
@@ -327,12 +319,12 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                 Explore by Property Category
               </h2>
               <p className="text-xs text-[#54575F] tabular-nums">
-                {properties.length} live verified assets across Nairobi, Kiambu
-                &amp; Kwale
+                {properties.length} live verified residential listings across
+                Nairobi &amp; satellite estates
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {verticalCards.map((v) => {
                 const count = counts[v.category];
                 return (

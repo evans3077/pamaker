@@ -14,7 +14,7 @@ describe('mapProjection & overlap pin separation', () => {
     expect(westlands.y).toBeLessThan(90);
   });
 
-  test('separates Westlands (prop-3, prop-12) and Tatu City (prop-5, prop-6) clusters deterministically', () => {
+  test('separates Westlands (prop-3, prop-12) and Kilimani (prop-4, prop-9) clusters deterministically', () => {
     const nairobiPins = PROPERTIES.filter((p) => p.lat > -2.0).map((p) => ({
       id: p.id,
       lat: p.lat,
@@ -35,10 +35,10 @@ describe('mapProjection & overlap pin separation', () => {
     expect(westlandsDist).toBeGreaterThan(5);
     expect(p3.offsetApplied || p12.offsetApplied).toBe(true);
 
-    const p5 = separated['prop-5'];
-    const p6 = separated['prop-6'];
-    const tatuDist = Math.hypot(p5.x - p6.x, p5.y - p6.y);
-    expect(tatuDist).toBeGreaterThan(5);
+    const p4 = separated['prop-4'];
+    const p9 = separated['prop-9'];
+    const kilimaniDist = Math.hypot(p4.x - p9.x, p4.y - p9.y);
+    expect(kilimaniDist).toBeGreaterThan(5);
 
     // Non-overlapping Karen villa keeps exact projected position
     const p2 = separated['prop-2'];

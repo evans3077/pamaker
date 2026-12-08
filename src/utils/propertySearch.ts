@@ -16,13 +16,14 @@ export const DEFAULT_FILTERS: SearchFilters = {
   minPriceKes: null,
   maxPriceKes: null,
   minBedrooms: null,
-  minSqft: null,
-  minAcres: null,
-  hasDsq: false,
-  threePhasePower: false,
-  truckAccess40ft: false,
-  borehole: false,
+  allEnsuite: false,
+  dsq: false,
   backupGenerator: false,
+  borehole: false,
+  swimmingPool: false,
+  gym: false,
+  lift: false,
+  gatedCommunity: false,
   readyTitleOnly: false,
   offPlanOnly: false,
 };
@@ -81,33 +82,28 @@ export function filterProperties(
       return false;
     }
 
-    if (
-      filters.minSqft !== null &&
-      (item.floorAreaSqft === undefined || item.floorAreaSqft < filters.minSqft)
-    ) {
+    if (filters.allEnsuite && !item.allEnsuite) {
       return false;
     }
-
-    if (
-      filters.minAcres !== null &&
-      (item.landAcres === undefined || item.landAcres < filters.minAcres)
-    ) {
+    if (filters.dsq && !item.dsq) {
       return false;
     }
-
-    if (filters.hasDsq && !item.hasDsq) {
-      return false;
-    }
-    if (filters.threePhasePower && !item.threePhasePower) {
-      return false;
-    }
-    if (filters.truckAccess40ft && !item.truckAccess40ft) {
+    if (filters.backupGenerator && !item.backupGenerator) {
       return false;
     }
     if (filters.borehole && !item.borehole) {
       return false;
     }
-    if (filters.backupGenerator && !item.backupGenerator) {
+    if (filters.swimmingPool && !item.swimmingPool) {
+      return false;
+    }
+    if (filters.gym && !item.gym) {
+      return false;
+    }
+    if (filters.lift && !item.lift) {
+      return false;
+    }
+    if (filters.gatedCommunity && !item.gatedCommunity) {
       return false;
     }
     if (filters.readyTitleOnly && !item.verifiedTitle) {
@@ -141,7 +137,11 @@ export function sortProperties(
       return copy.sort((a, b) => b.priceKes - a.priceKes);
     case 'size_desc':
       return copy.sort(
-        (a, b) => (b.floorAreaSqft ?? 0) - (a.floorAreaSqft ?? 0)
+        (a, b) =>
+          (b.bedrooms ?? 0) * 1000 +
+          (b.floorAreaSqft ?? (b.landAcres ?? 0) * 43560) -
+          ((a.bedrooms ?? 0) * 1000 +
+            (a.floorAreaSqft ?? (a.landAcres ?? 0) * 43560))
       );
     case 'newest':
     default:
@@ -157,15 +157,13 @@ export function formatPropertyPrice(
   const amount = currency === 'KES' ? property.priceKes : property.priceUsd;
   const prefix = currency === 'KES' ? 'KES' : '$';
 
-  if (property.pricingBasis === 'per_sqft_month') {
-    const formatted =
-      currency === 'KES' ? `${amount}` : `${amount.toFixed(2)}`;
-    return compactPin
-      ? `${prefix} ${formatted}/psf`
-      : `${prefix} ${formatted} / sq. ft.`;
-  }
-
   if (compactPin) {
+    if (property.pricingBasis === 'per_night') {
+      if (amount >= 1_000) {
+        return `${prefix} ${(amount / 1_000).toFixed(1).replace(/\.0$/, '')}K/nt`;
+      }
+      return `${prefix} ${amount}/nt`;
+    }
     if (amount >= 1_000_000) {
       return `${prefix} ${(amount / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
     }
@@ -179,73 +177,13 @@ export function formatPropertyPrice(
     maximumFractionDigits: 0,
   }).format(amount);
 
+  if (property.pricingBasis === 'per_night') {
+    return `${prefix} ${formattedNum} / night`;
+  }
   if (property.pricingBasis === 'per_month') {
     return `${prefix} ${formattedNum} / mo`;
   }
-  if (property.pricingBasis === 'per_acre') {
-    return `${prefix} ${formattedNum} / acre`;
-  }
   return `${prefix} ${formattedNum}`;
-}
-
-export function calculateCommercialMonthlyTotalKes(property: Property): {
-  baseRent: number;
-  serviceCharge: number;
-  vat: number;
-  totalMonthly: number;
-} | null {
-  if (
-    property.pricingBasis !== 'per_sqft_month' ||
-    !property.floorAreaSqft
-  ) {
-    return null;
-  }
-  return calculateCommercialSpaceEstimate({
-    sqft: property.floorAreaSqft,
-    rateKesPerSqft: property.priceKes,
-    serviceChargePerSqft: property.serviceChargeKes ?? 0,
-    vatApplicable: Boolean(property.vatApplicable),
-    depositMonths: property.depositMonths ?? 3,
-  });
-}
-
-export function calculateCommercialSpaceEstimate(params: {
-  sqft: number;
-  rateKesPerSqft: number;
-  serviceChargePerSqft: number;
-  vatApplicable: boolean;
-  depositMonths?: number;
-  annualEscalationPct?: number;
-}): {
-  baseRent: number;
-  serviceCharge: number;
-  vat: number;
-  totalMonthly: number;
-  depositRequired: number;
-  totalMoveInOutlay: number;
-  year2Monthly: number;
-} {
-  const safeSqft = Math.max(0, params.sqft);
-  const baseRent = Math.round(params.rateKesPerSqft * safeSqft);
-  const serviceCharge = Math.round(params.serviceChargePerSqft * safeSqft);
-  const subtotal = baseRent + serviceCharge;
-  const vat = params.vatApplicable ? Math.round(subtotal * 0.16) : 0;
-  const totalMonthly = subtotal + vat;
-  const depositMonths = params.depositMonths ?? 3;
-  const depositRequired = totalMonthly * depositMonths;
-  const totalMoveInOutlay = totalMonthly + depositRequired;
-  const escalation = Math.max(0, params.annualEscalationPct ?? 7.5);
-  const year2Monthly = Math.round(totalMonthly * (1 + escalation / 100));
-
-  return {
-    baseRent,
-    serviceCharge,
-    vat,
-    totalMonthly,
-    depositRequired,
-    totalMoveInOutlay,
-    year2Monthly,
-  };
 }
 
 export function calculateMortgageEstimate(params: {
@@ -299,42 +237,40 @@ export function calculateMortgageEstimate(params: {
 }
 
 export function formatSpecSummary(property: Property): string[] {
+  const beds = property.bedrooms ? `${property.bedrooms} Bed` : '';
+  const baths = property.bathrooms ? `${property.bathrooms} Bath` : '';
+
   switch (property.category) {
-    case 'warehouse':
+    case 'penthouses':
       return [
+        beds,
+        baths,
+        property.lift ? 'Private Lift' : '',
         property.floorAreaSqft
           ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
           : '',
-        property.eaveHeightM ? `${property.eaveHeightM}m Eave` : '',
-        property.threePhasePower ? '3-Phase' : '',
-        property.truckAccess40ft ? '40ft Truck Yard' : '',
       ].filter(Boolean);
-    case 'office':
+    case 'short-stay':
       return [
-        property.floorAreaSqft
-          ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
-          : '',
-        property.grade ? `Grade ${property.grade}` : '',
-        property.parkingBays ? `${property.parkingBays} Parking` : '',
-        property.backupGenerator ? 'Full Backup' : '',
+        beds,
+        baths,
+        property.furnished ? 'Furnished' : '',
+        property.swimmingPool ? 'Heated Pool' : '',
       ].filter(Boolean);
-    case 'land':
+    case 'villas':
       return [
+        beds,
+        baths,
+        property.dsq ? 'DSQ' : '',
         property.landAcres ? `${property.landAcres} Acre` : '',
-        property.plotDimensions ?? '',
-        property.tenure ?? '',
-        property.verifiedTitle ? 'Ready Title' : '',
       ].filter(Boolean);
-    case 'house':
-    case 'apartment':
+    case 'apartments':
     default:
       return [
-        property.bedrooms ? `${property.bedrooms} Bed` : '',
-        property.bathrooms ? `${property.bathrooms} Bath` : '',
-        property.hasDsq ? 'DSQ' : '',
-        property.landAcres
-          ? `${property.landAcres} Acre`
-          : property.floorAreaSqft
+        beds,
+        baths,
+        property.dsq ? 'DSQ' : property.allEnsuite ? 'All En-Suite' : '',
+        property.floorAreaSqft
           ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
           : '',
       ].filter(Boolean);
@@ -468,18 +404,22 @@ export type HeroQuickIntent =
   | 'all'
   | 'sale'
   | 'rent'
-  | 'office'
-  | 'warehouse'
-  | 'land';
+  | 'short-stay'
+  | 'apartments'
+  | 'penthouses'
+  | 'villas';
 
 export function deriveHeroIntentFromFilters(
   filters: SearchFilters
 ): HeroQuickIntent {
-  if (filters.category === 'office') return 'office';
-  if (filters.category === 'warehouse') return 'warehouse';
-  if (filters.category === 'land') return 'land';
+  if (filters.category === 'apartments') return 'apartments';
+  if (filters.category === 'penthouses') return 'penthouses';
+  if (filters.category === 'villas') return 'villas';
+  if (filters.category === 'short-stay' || filters.purpose === 'short-stay') {
+    return 'short-stay';
+  }
   if (filters.purpose === 'sale') return 'sale';
-  if (filters.purpose === 'rent' || filters.purpose === 'lease') return 'rent';
+  if (filters.purpose === 'rent') return 'rent';
   return 'all';
 }
 
@@ -490,8 +430,6 @@ export function applyHeroQuickSearch(
     query?: string;
     locationNode: string;
     minBedrooms?: number | null;
-    minSqft?: number | null;
-    minAcres?: number | null;
   }
 ): SearchFilters {
   const next: SearchFilters = {
@@ -499,8 +437,6 @@ export function applyHeroQuickSearch(
     query: params.query !== undefined ? params.query.trim() : base.query,
     locationNodes: params.locationNode ? [params.locationNode] : [],
     minBedrooms: params.minBedrooms ?? null,
-    minSqft: params.minSqft ?? null,
-    minAcres: params.minAcres ?? null,
   };
 
   switch (params.intent) {
@@ -510,14 +446,18 @@ export function applyHeroQuickSearch(
     case 'rent':
       next.purpose = 'rent';
       break;
-    case 'office':
-      next.category = 'office';
+    case 'short-stay':
+      next.purpose = 'short-stay';
+      next.category = 'short-stay';
       break;
-    case 'warehouse':
-      next.category = 'warehouse';
+    case 'apartments':
+      next.category = 'apartments';
       break;
-    case 'land':
-      next.category = 'land';
+    case 'penthouses':
+      next.category = 'penthouses';
+      break;
+    case 'villas':
+      next.category = 'villas';
       break;
     case 'all':
     default:
@@ -532,11 +472,10 @@ export function computeVerticalCounts(
   properties: Property[]
 ): Record<Exclude<PropertyCategory, 'all'>, number> {
   return {
-    house: properties.filter((p) => p.category === 'house').length,
-    apartment: properties.filter((p) => p.category === 'apartment').length,
-    office: properties.filter((p) => p.category === 'office').length,
-    warehouse: properties.filter((p) => p.category === 'warehouse').length,
-    land: properties.filter((p) => p.category === 'land').length,
+    apartments: properties.filter((p) => p.category === 'apartments').length,
+    penthouses: properties.filter((p) => p.category === 'penthouses').length,
+    villas: properties.filter((p) => p.category === 'villas').length,
+    'short-stay': properties.filter((p) => p.category === 'short-stay').length,
   };
 }
 
@@ -564,7 +503,7 @@ export function buildAgencyJsonLd(params: {
         '@type': 'RealEstateAgent',
         name: params.brandName,
         telephone: params.phone,
-        priceRange: 'KES 45,000 - KES 145,000,000',
+        priceRange: 'KES 9,500 - KES 250,000,000',
         address: {
           '@type': 'PostalAddress',
           streetAddress: params.officeAddress,
@@ -573,7 +512,7 @@ export function buildAgencyJsonLd(params: {
           postalCode: '00100',
           addressCountry: 'KE',
         },
-        areaServed: ['Nairobi', 'Kiambu', 'Mombasa', 'Kwale', 'Kajiado'],
+        areaServed: ['Nairobi', 'Kiambu', 'Kajiado'],
         aggregateRating: {
           '@type': 'AggregateRating',
           ratingValue: params.ratingValue,

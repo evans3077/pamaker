@@ -43,14 +43,14 @@ interface ContextPreset {
 
 function getCategoryDefaultOption(category?: PropertyCategory): string {
   switch (category) {
-    case 'office':
-      return 'Commercial Office Lease';
-    case 'warehouse':
-      return 'Warehouse / Industrial Godown';
-    case 'land':
-      return 'Serviced Land / Plot';
+    case 'apartments':
+    case 'penthouses':
+      return 'Buy an Apartment / Penthouse';
+    case 'short-stay':
+      return 'Furnished / Airbnb Short-Stay';
+    case 'villas':
     default:
-      return 'Residential Purchase / Sale';
+      return 'Buy a Villa / Townhouse';
   }
 }
 
@@ -63,11 +63,11 @@ function getContextPreset(
     return {
       eyebrow: `Direct Listing Desk · ${activeProperty.refCode}`,
       heading: `Request Title Verification or Callback for ${activeProperty.locationNode}`,
-      description: `Connect directly with ${activeProperty.agentName} (${activeProperty.agentEarbNo}) regarding "${activeProperty.title}". Receive the Ardhisasa summary, floor measurements, or schedule an accompanied tour.`,
+      description: `Connect directly with ${activeProperty.agentName} (${activeProperty.agentCredential}) regarding "${activeProperty.title}". Receive the Ardhisasa summary, floorplan notes, or schedule an accompanied tour.`,
       ctaLabel: 'Request Property Callback',
       messagePlaceholder: `Preferred viewing time or questions for ${activeProperty.refCode}...`,
       trustPoints: [
-        `${activeProperty.agentName} · ${activeProperty.agentEarbNo}`,
+        `${activeProperty.agentName} · ${activeProperty.agentCredential}`,
         activeProperty.locationPrecision === 'approximate_radius'
           ? 'Gate pin unlocked on confirmation'
           : 'Exact Google Maps coordinates ready',
@@ -76,7 +76,7 @@ function getContextPreset(
       options: [
         `Schedule Inspection (${activeProperty.refCode})`,
         `Request Ardhisasa Title Search (${activeProperty.refCode})`,
-        `Negotiate Lease / Sale Terms (${activeProperty.refCode})`,
+        `Negotiate Sale / Rental Terms (${activeProperty.refCode})`,
         `Live Video Walkthrough (${activeProperty.refCode})`,
       ],
       defaultOption: `Schedule Inspection (${activeProperty.refCode})`,
@@ -86,59 +86,59 @@ function getContextPreset(
   switch (pageContext) {
     case 'locations':
       return {
-        eyebrow: 'Kenyan Corridor & Zoning Advisory',
-        heading: 'Compare Karen, Westlands, Tatu City or Mombasa Road Benchmarks',
+        eyebrow: 'Nairobi Neighborhood & Investment Advisory',
+        heading: 'Compare Kilimani, Westlands, Runda or Karen Benchmarks',
         description:
-          'Tell us your preferred county, commute radius, or container logistics requirement. We compile a verified corridor shortlist with exact travel-time benchmarks.',
-        ctaLabel: 'Request Corridor Shortlist',
+          'Tell us your preferred neighborhood, school run radius, or rental yield goal. We compile a verified residential shortlist with exact commute and utility benchmarks.',
+        ctaLabel: 'Request Neighborhood Shortlist',
         messagePlaceholder:
-          'Target estates (e.g. Karen vs. Runda, or Tatu City vs. Mombasa Rd)...',
+          'Target neighborhoods (e.g. Runda vs. Karen, or Kilimani vs. Kileleshwa)...',
         trustPoints: [
-          '10 vetted Kenyan hubs covered',
-          'Zoning & county rates verified',
+          '12 vetted Nairobi & satellite hubs',
+          'Borehole & backup power screened',
           '15-min EAT advisor response',
         ],
         options: [
-          'Nairobi Residential (Karen / Runda / Kilimani)',
-          'Commercial Grade-A (Westlands / Upper Hill)',
-          'Industrial & SEZ (Mombasa Rd / Tatu City)',
-          'Coastal Villas & Land (Diani / Nyali)',
+          'Urban Apartments & Penthouses (Kilimani / Westlands)',
+          'Family Villas & Townhouses (Karen / Runda / Ridgeways)',
+          'Furnished & Airbnb Investment Units',
+          'Kiambu Road & Kitengela Growth Estates',
         ],
-        defaultOption: 'Nairobi Residential (Karen / Runda / Kilimani)',
+        defaultOption: 'Urban Apartments & Penthouses (Kilimani / Westlands)',
       };
 
     case 'services':
       return {
         eyebrow: 'Pamaker Homes Mandate & Advisory Desk',
-        heading: 'Instruct an Advisor or Request a Sale / Lease Proposal',
+        heading: 'Instruct an Advisor or Request a Sale / Letting Proposal',
         description:
-          'Whether disposing of an estate asset, placing a corporate tenant, or appointing diaspora property management, receive a clear written mandate plan.',
+          'Whether selling a villa, letting a portfolio of apartments, or appointing diaspora property advisory, receive a clear written mandate plan.',
         ctaLabel: 'Request Advisory Proposal',
         messagePlaceholder:
-          'Property location, title status, or corporate relocation mandate...',
+          'Property location, bedroom count, title status, or diaspora investment goal...',
         trustPoints: [
           '19.5K+ Community · 18,700+ Properties Marketed',
           'Ardhisasa pre-listing screening',
           'Dedicated diaspora investment desk',
         ],
         options: [
-          'List Property for Sale or Lease',
-          'Corporate Office / Warehouse Tenant Rep',
-          'Diaspora End-to-End Asset Management',
+          'List Residential Property for Sale or Rent',
+          'Diaspora Property Investment Advisory',
+          'Executive Rental & Short-Stay Placement',
           'Ardhisasa Title & Valuation Due Diligence',
         ],
-        defaultOption: 'List Property for Sale or Lease',
+        defaultOption: 'List Residential Property for Sale or Rent',
       };
 
     case 'reviews':
       return {
         eyebrow: '4.9★ Verified Client Advisory',
-        heading: 'Work With Pamaker Homes Recommended by 140+ Kenyan Clients',
+        heading: 'Work With Pamaker Homes Recommended by Nairobi Homeowners & Investors',
         description:
-          'Experience transparent KES/USD pricing, vetted Ardhisasa titles, and zero upfront viewing fees across residential, commercial, and diaspora deals.',
+          'Experience transparent KES/USD pricing, vetted Ardhisasa titles, and zero upfront viewing fees across sales, rentals, short-stays, and diaspora deals.',
         ctaLabel: 'Connect with an Advisor',
         messagePlaceholder:
-          'How can our residential, commercial, or diaspora team help you?',
+          'How can our residential sales, rentals, or diaspora team help you?',
         trustPoints: [
           '4.9 / 5.0 verified client rating',
           'Zero viewing or facilitation fees',
@@ -146,8 +146,8 @@ function getContextPreset(
         ],
         options: [
           'Book a Zero-Fee Viewing',
-          'Speak with Diaspora Client Desk',
-          'Commercial Corporate Inspection',
+          'Speak with Diaspora Investment Desk',
+          'Executive Apartment / Penthouse Tour',
           'Owner Listing Consultation',
         ],
         defaultOption: 'Book a Zero-Fee Viewing',
@@ -155,25 +155,25 @@ function getContextPreset(
 
     case 'guides':
       return {
-        eyebrow: '2026 Kenya Rate & Closing Cost Desk',
-        heading: 'Request a Custom Stamp Duty, 16% VAT or Lease Cost Sheet',
+        eyebrow: '2026 Nairobi Yield & Closing Cost Desk',
+        heading: 'Request a Custom Stamp Duty, Mortgage or Rental Yield Sheet',
         description:
-          'Turn our 2026 market tables into a tailored acquisition or lease budget—including urban/rural stamp duty, service charge schedules, and closing timelines.',
-        ctaLabel: 'Request Custom Cost Schedule',
+          'Turn our 2026 market tables into a tailored acquisition or rental budget—including urban/rural stamp duty, Airbnb net yields, and Ardhisasa closing timelines.',
+        ctaLabel: 'Request Custom Yield Sheet',
         messagePlaceholder:
-          'Asset type, target price/sqft rate, or financing question...',
+          'Target neighborhood, bedroom count, off-plan deposit, or financing question...',
         trustPoints: [
           '4% urban vs 2% rural stamp duty',
-          'Commercial rent + SC + 16% VAT',
+          'Airbnb & long-term yield models',
           'Ardhisasa completion checklist',
         ],
         options: [
-          'Custom Commercial Rent + SC + VAT Sheet',
           'Residential Mortgage & Stamp Duty Model',
-          'Ardhisasa Title & LCB Consent Guide',
+          'Kilimani & Westlands Airbnb Yield Sheet',
+          'Ardhisasa Title & Sectional Verification',
           'Diaspora Power-of-Attorney Closing',
         ],
-        defaultOption: 'Custom Commercial Rent + SC + VAT Sheet',
+        defaultOption: 'Residential Mortgage & Stamp Duty Model',
       };
 
     case 'properties':
@@ -186,21 +186,21 @@ function getContextPreset(
         eyebrow: 'Bespoke Nairobi Property Match',
         heading: `Need Curated Options${nodeContext || ' Beyond the Live Grid'}?`,
         description:
-          'Share your target estate, bedroom or sq. ft. spec, and KES/USD budget. A Pamaker Homes advisor sends vetted listings—including quiet off-market stock—within 15 minutes.',
+          'Share your target neighborhood, bedroom count, and KES/USD budget. A Pamaker Homes advisor sends vetted homes, penthouses, and villas—including quiet off-market stock—within 15 minutes.',
         ctaLabel: 'Request Matched Options',
         messagePlaceholder:
-          'Preferred estate, sq. ft. / bedrooms, 3-phase power, or move-in date...',
+          'Preferred estate, bedrooms, DSQ, backup generator, or move-in date...',
         trustPoints: [
-          'Off-market Kenyan inventory',
+          'Off-market Nairobi residential inventory',
           'KES & USD benchmark quotes',
           'Zero viewing fees · Nairobi, Kenya',
         ],
         options: [
-          'Residential Purchase / Sale',
-          'Commercial Office Lease',
-          'Warehouse / Industrial Godown',
-          'Serviced Land / Plot',
-          'Diaspora Property Management',
+          'Buy a Villa / Townhouse',
+          'Buy an Apartment / Penthouse',
+          'Rent an Apartment / Villa',
+          'Furnished / Airbnb Short-Stay',
+          'Diaspora Property Investment',
         ],
         defaultOption: getCategoryDefaultOption(filters?.category),
       };

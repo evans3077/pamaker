@@ -198,7 +198,7 @@ export function validateListPropertyForm(input: {
     return {
       valid: false,
       field: 'askingPrice',
-      error: 'Please enter a numeric target price or monthly rate (e.g. KES 65M or KES 45/psf).',
+      error: 'Please enter a numeric target price or monthly rate (e.g. KES 45M or KES 180K/mo).',
     };
   }
   return {

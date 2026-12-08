@@ -55,7 +55,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     );
 
     const form = screen.getByRole('form', {
-      name: /Property category and corridor launcher/i,
+      name: /Property category and neighborhood launcher/i,
     });
     expect(form).toHaveAttribute('data-glass-state', 'resting');
     expect(form.className).toContain('bg-[#141517]/[0.10]');
@@ -78,7 +78,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     expect(form).toHaveAttribute('data-glass-state', 'resting');
 
     // Focus-within expands, Escape collapses
-    const corridorSelect = screen.getByLabelText(/Select prime Kenyan corridor/i);
+    const corridorSelect = screen.getByLabelText(/Select Nairobi neighborhood/i);
     fireEvent.focus(corridorSelect);
     expect(form).toHaveAttribute('data-glass-state', 'expanded');
 

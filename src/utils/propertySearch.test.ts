@@ -14,8 +14,6 @@ import {
   filterProperties,
   sortProperties,
   formatPropertyPrice,
-  calculateCommercialMonthlyTotalKes,
-  calculateCommercialSpaceEstimate,
   calculateMortgageEstimate,
   formatSpecSummary,
   buildWhatsAppInquiryUrl,
@@ -33,47 +31,56 @@ import {
 
 test('applyHeroQuickSearch and deriveHeroIntentFromFilters keep two-way sync', () => {
   const result = applyHeroQuickSearch(DEFAULT_FILTERS, {
-    intent: 'warehouse',
-    query: 'JKIA',
-    locationNode: 'Mombasa Road',
-    minSqft: 8000,
+    intent: 'villas',
+    query: 'Galleria',
+    locationNode: 'Karen',
+    minBedrooms: 4,
   });
-  assert.equal(result.category, 'warehouse');
+  assert.equal(result.category, 'villas');
   assert.equal(result.purpose, 'all');
-  assert.equal(result.query, 'JKIA');
-  assert.equal(result.minSqft, 8000);
-  assert.deepEqual(result.locationNodes, ['Mombasa Road']);
-  assert.equal(deriveHeroIntentFromFilters(result), 'warehouse');
+  assert.equal(result.query, 'Galleria');
+  assert.equal(result.minBedrooms, 4);
+  assert.deepEqual(result.locationNodes, ['Karen']);
+  assert.equal(deriveHeroIntentFromFilters(result), 'villas');
   assert.equal(
     deriveHeroIntentFromFilters({ ...DEFAULT_FILTERS, purpose: 'sale' }),
     'sale'
   );
   assert.equal(
-    deriveHeroIntentFromFilters({ ...DEFAULT_FILTERS, purpose: 'lease' }),
+    deriveHeroIntentFromFilters({ ...DEFAULT_FILTERS, purpose: 'rent' }),
     'rent'
+  );
+  assert.equal(
+    deriveHeroIntentFromFilters({ ...DEFAULT_FILTERS, purpose: 'short-stay' }),
+    'short-stay'
   );
 });
 
-test('filterProperties filters by warehouse category and 3-phase power', () => {
-  const warehouses = filterProperties(PROPERTIES, {
+test('filterProperties filters by apartments category, lift, swimmingPool, and minBedrooms', () => {
+  const apartments = filterProperties(PROPERTIES, {
     ...DEFAULT_FILTERS,
-    category: 'warehouse',
-    threePhasePower: true,
-    minSqft: 12000,
+    category: 'apartments',
+    lift: true,
+    swimmingPool: true,
+    minBedrooms: 3,
   });
-  assert.equal(warehouses.length, 1);
-  assert.equal(warehouses[0].refCode, 'KE-WH-118');
+  assert.equal(apartments.length, 2);
+  assert.deepEqual(
+    apartments.map((a) => a.refCode),
+    ['KE-APT-419', 'PM-APT-518']
+  );
 });
 
-test('filterProperties filters residential houses by DSQ and location node', () => {
-  const houses = filterProperties(PROPERTIES, {
+test('filterProperties filters residential villas by DSQ, allEnsuite, and location node', () => {
+  const villas = filterProperties(PROPERTIES, {
     ...DEFAULT_FILTERS,
-    category: 'house',
+    category: 'villas',
     locationNodes: ['Karen'],
-    hasDsq: true,
+    dsq: true,
+    allEnsuite: true,
   });
-  assert.equal(houses.length, 1);
-  assert.equal(houses[0].refCode, 'KE-RES-208');
+  assert.equal(villas.length, 1);
+  assert.equal(villas[0].refCode, 'KE-RES-208');
 });
 
 test('filterProperties applies map bounding box accurately', () => {
@@ -81,7 +88,7 @@ test('filterProperties applies map bounding box accurately', () => {
     north: -1.25,
     south: -1.275,
     east: 36.82,
-    west: 36.79,
+    west: 36.795,
   });
   assert.equal(westlandsOnly.length, 2);
   assert.ok(westlandsOnly.every((p) => p.locationNode === 'Westlands'));
@@ -89,48 +96,24 @@ test('filterProperties applies map bounding box accurately', () => {
 
 test('sortProperties sorts by price descending and size descending', () => {
   const bySize = sortProperties(PROPERTIES, 'size_desc');
-  assert.equal(bySize[0].refCode, 'KE-WH-118');
+  assert.equal(bySize[0].refCode, 'KE-RES-208');
 
   const byPrice = sortProperties(PROPERTIES, 'price_desc');
   assert.equal(byPrice[0].refCode, 'KE-RES-208');
 });
 
-test('formatPropertyPrice handles KES, USD, and compact map pins', () => {
-  const warehouse = PROPERTIES[0];
-  assert.equal(formatPropertyPrice(warehouse, 'KES'), 'KES 45 / sq. ft.');
-  assert.equal(formatPropertyPrice(warehouse, 'KES', true), 'KES 45/psf');
-  assert.equal(formatPropertyPrice(warehouse, 'USD', true), '$ 0.35/psf');
+test('formatPropertyPrice handles KES, USD, monthly rent, nightly short-stay, and compact map pins', () => {
+  const monthlyApt = PROPERTIES[0];
+  assert.equal(formatPropertyPrice(monthlyApt, 'KES'), 'KES 195,000 / mo');
+  assert.equal(formatPropertyPrice(monthlyApt, 'KES', true), 'KES 195K');
+
+  const shortStay = PROPERTIES[8]; // PM-AIR-601, 9500 KES / 74 USD per night
+  assert.equal(formatPropertyPrice(shortStay, 'KES'), 'KES 9,500 / night');
+  assert.equal(formatPropertyPrice(shortStay, 'KES', true), 'KES 9.5K/nt');
+  assert.equal(formatPropertyPrice(shortStay, 'USD', true), '$ 74/nt');
 
   const villa = PROPERTIES[1];
   assert.equal(formatPropertyPrice(villa, 'KES', true), 'KES 98M');
-});
-
-test('calculateCommercialMonthlyTotalKes computes rent + service charge + 16% VAT', () => {
-  const warehouse = PROPERTIES[0]; // 10,000 sqft * (45 + 5) = 500,000 + 16% VAT = 580,000
-  const calc = calculateCommercialMonthlyTotalKes(warehouse);
-  assert.ok(calc);
-  assert.equal(calc.baseRent, 450000);
-  assert.equal(calc.serviceCharge, 50000);
-  assert.equal(calc.vat, 80000);
-  assert.equal(calc.totalMonthly, 580000);
-});
-
-test('calculateCommercialSpaceEstimate computes custom subdivision, deposit, move-in outlay, and escalation', () => {
-  const est = calculateCommercialSpaceEstimate({
-    sqft: 5000,
-    rateKesPerSqft: 100,
-    serviceChargePerSqft: 20,
-    vatApplicable: true,
-    depositMonths: 3,
-    annualEscalationPct: 10,
-  });
-  assert.equal(est.baseRent, 500000);
-  assert.equal(est.serviceCharge, 100000);
-  assert.equal(est.vat, 96000);
-  assert.equal(est.totalMonthly, 696000);
-  assert.equal(est.depositRequired, 2088000);
-  assert.equal(est.totalMoveInOutlay, 2784000);
-  assert.equal(est.year2Monthly, 765600);
 });
 
 test('calculateMortgageEstimate computes principal, monthly payment, and 4% urban stamp duty', () => {
@@ -147,30 +130,36 @@ test('calculateMortgageEstimate computes principal, monthly payment, and 4% urba
   assert.ok(est.monthlyPayment > 500_000 && est.monthlyPayment < 560_000);
 });
 
-test('formatSpecSummary returns category-specific metrics without residential bleed', () => {
-  const warehouseSpecs = formatSpecSummary(PROPERTIES[0]);
-  assert.ok(warehouseSpecs.includes('3-Phase'));
-  assert.ok(!warehouseSpecs.some((s) => s.includes('Bed')));
+test('formatSpecSummary returns residential category-specific metrics cleanly', () => {
+  const aptSpecs = formatSpecSummary(PROPERTIES[0]);
+  assert.ok(aptSpecs.includes('2 Bed'));
+  assert.ok(aptSpecs.includes('All En-Suite'));
+  assert.ok(aptSpecs.includes('1,680 Sq. Ft.'));
+
+  const villaSpecs = formatSpecSummary(PROPERTIES[1]);
+  assert.ok(villaSpecs.includes('5 Bed'));
+  assert.ok(villaSpecs.includes('DSQ'));
+  assert.ok(villaSpecs.includes('0.5 Acre'));
 });
 
 test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhatsAppUrl, buildViewingCalendarUrl, buildSharePinWhatsAppUrl, and buildGoogleMapsDirectionsUrl encode details and canonical listing links', () => {
-  const url = buildWhatsAppInquiryUrl(PROPERTIES[0], 'KES', 'https://savannaestates.co.ke');
-  assert.ok(url.includes('KE-WH-104'));
-  assert.ok(url.includes('https://wa.me/254712345678'));
+  const url = buildWhatsAppInquiryUrl(PROPERTIES[0], 'KES', 'https://pamakerhomes.co.ke');
+  assert.ok(url.includes('PM-APT-104'));
+  assert.ok(url.includes('https://wa.me/254712942742'));
   assert.ok(
     decodeURIComponent(url).includes(
-      `https://savannaestates.co.ke/property/${PROPERTIES[0].slug}`
+      `https://pamakerhomes.co.ke/property/${PROPERTIES[0].slug}`
     )
   );
 
   const batchUrl = buildBatchShortlistWhatsAppUrl(
     [PROPERTIES[0], PROPERTIES[1]],
     'USD',
-    '+254 712 345 678',
-    'https://savannaestates.co.ke'
+    '+254 712 942 742',
+    'https://pamakerhomes.co.ke'
   );
-  assert.ok(batchUrl.startsWith('https://wa.me/254712345678?text='));
-  assert.ok(decodeURIComponent(batchUrl).includes('KE-WH-104'));
+  assert.ok(batchUrl.startsWith('https://wa.me/254712942742?text='));
+  assert.ok(decodeURIComponent(batchUrl).includes('PM-APT-104'));
   assert.ok(decodeURIComponent(batchUrl).includes('KE-RES-208'));
   assert.ok(decodeURIComponent(batchUrl).includes('759,690'));
   assert.ok(decodeURIComponent(batchUrl).includes(`/property/${PROPERTIES[0].slug}`));
@@ -179,14 +168,14 @@ test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhats
   const bookingUrl = buildBookingWhatsAppUrl({
     property: PROPERTIES[1],
     currency: 'KES',
-    deskWhatsapp: '254712345678',
+    deskWhatsapp: '254712942742',
     bookingRef: 'SE-VW-1024',
     fullName: 'Grace Mwangi',
     preferredDate: '2026-12-20',
     tourMode: 'in_person',
-    siteOrigin: 'https://savannaestates.co.ke',
+    siteOrigin: 'https://pamakerhomes.co.ke',
   });
-  assert.ok(bookingUrl.startsWith('https://wa.me/254722112233?text='));
+  assert.ok(bookingUrl.startsWith('https://wa.me/254712942742?text='));
   assert.ok(decodeURIComponent(bookingUrl).includes('SE-VW-1024'));
   assert.ok(decodeURIComponent(bookingUrl).includes('KE-RES-208'));
   assert.ok(decodeURIComponent(bookingUrl).includes(`/property/${PROPERTIES[1].slug}`));
@@ -201,27 +190,30 @@ test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhats
   assert.ok(calendarUrl.includes('20261220T070000Z'));
   assert.ok(decodeURIComponent(calendarUrl).includes('SE-VW-1024'));
 
-  const sharePin = buildSharePinWhatsAppUrl(PROPERTIES[0], 'https://savannaestates.co.ke');
-  assert.ok(sharePin.includes('KE-WH-104'));
-  assert.ok(sharePin.includes('Airport%20North%20Road'));
+  const sharePin = buildSharePinWhatsAppUrl(PROPERTIES[0], 'https://pamakerhomes.co.ke');
+  assert.ok(sharePin.includes('PM-APT-104'));
+  assert.ok(sharePin.includes('Chiromo%20Lane'));
   assert.ok(decodeURIComponent(sharePin).includes(`/property/${PROPERTIES[0].slug}`));
 
   const dirUrl = buildGoogleMapsDirectionsUrl(PROPERTIES[0]);
-  assert.ok(dirUrl.includes('destination=-1.325,36.898'));
+  assert.ok(dirUrl.includes('destination=-1.271,36.794'));
 });
 
 test('computeVerticalCounts, computeNodeInventoryStats, and buildAgencyJsonLd produce valid aggregates', () => {
   const counts = computeVerticalCounts(PROPERTIES);
-  assert.equal(counts.house + counts.apartment + counts.office + counts.warehouse + counts.land, PROPERTIES.length);
+  assert.equal(
+    counts.apartments + counts.penthouses + counts.villas + counts['short-stay'],
+    PROPERTIES.length
+  );
 
   const westlands = computeNodeInventoryStats(PROPERTIES, 'Westlands');
   assert.equal(westlands.count, 2);
 
   const jsonLd = JSON.parse(
     buildAgencyJsonLd({
-      brandName: 'Savanna Estates',
-      officeAddress: 'Westlands, Nairobi',
-      phone: '+254712345678',
+      brandName: 'Pamaker Homes & Properties Kenya',
+      officeAddress: 'Nairobi, Kenya',
+      phone: '+254712942742',
       ratingValue: '4.9',
       reviewCount: 142,
       faqs: FAQ_ITEMS,
@@ -256,13 +248,13 @@ test('getFaqsForPage returns contextual FAQs for each dedicated page', () => {
   });
 });
 
-test('classifyLocationSector classifies Kenyan hubs into residential, commercial, or land_coastal', () => {
+test('classifyLocationSector classifies Nairobi hubs into luxury_villas, urban_suites, or growth_corridors', () => {
   const karen = LOCATION_HUBS.find((h) => h.name === 'Karen');
   const westlands = LOCATION_HUBS.find((h) => h.name === 'Westlands');
-  const diani = LOCATION_HUBS.find((h) => h.name === 'Nyali & Diani');
-  assert.ok(karen && westlands && diani);
-  assert.equal(classifyLocationSector(karen), 'residential');
-  assert.equal(classifyLocationSector(westlands), 'commercial');
-  assert.equal(classifyLocationSector(diani), 'land_coastal');
+  const kiambu = LOCATION_HUBS.find((h) => h.name === 'Kiambu Road & Kitengela');
+  assert.ok(karen && westlands && kiambu);
+  assert.equal(classifyLocationSector(karen), 'luxury_villas');
+  assert.equal(classifyLocationSector(westlands), 'urban_suites');
+  assert.equal(classifyLocationSector(kiambu), 'growth_corridors');
 });
 

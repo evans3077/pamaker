@@ -190,7 +190,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     expect(liveStatus).toHaveAttribute('aria-live', 'polite');
 
     const emptyStatus = screen.getByRole('status');
-    expect(emptyStatus).toHaveTextContent(/no matching properties/i);
+    expect(emptyStatus).toHaveTextContent(/no matching residences/i);
 
     // Click Karen recovery suggestion -> restores Karen result
     fireEvent.click(within(emptyStatus).getByRole('button', { name: 'Karen' }));
@@ -233,10 +233,10 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
 
   test('ContextualConversionBand adapts outside footer across /locations, /services, /reviews, /guides, and /property/:slug', () => {
     const routes: { path: string; cta: RegExp }[] = [
-      { path: '/locations', cta: /Request Corridor Shortlist/i },
+      { path: '/locations', cta: /Request Neighborhood Shortlist/i },
       { path: '/services', cta: /Request Advisory Proposal/i },
       { path: '/reviews', cta: /Connect with an Advisor/i },
-      { path: '/guides', cta: /Request Custom Cost Schedule/i },
+      { path: '/guides', cta: /Request Custom Yield Sheet/i },
       {
         path: '/property/5-bedroom-architectural-villa-karen',
         cta: /Request Property Callback/i,
@@ -261,20 +261,20 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     }
   });
 
-  test('Semantic corridor landing routes pre-apply filters and display corridor context banner', () => {
+  test('Semantic corridor landing routes pre-apply filters and display neighborhood context banner', () => {
     render(
-      <MemoryRouter initialEntries={['/warehouses/mombasa-road']}>
+      <MemoryRouter initialEntries={['/villas/karen']}>
         <App />
       </MemoryRouter>
     );
 
     expect(
       screen.getByRole('heading', {
-        name: /Mombasa Road Warehouses & 40ft Logistics Godowns/i,
+        name: /Karen Half-Acre Villas & Freehold Estates/i,
       })
     ).toBeInTheDocument();
-    expect(document.title).toMatch(/Mombasa Road Warehouses/i);
-    expect(screen.getByText(/KE-WH-104/i)).toBeInTheDocument();
+    expect(document.title).toMatch(/Karen Luxury Villas/i);
+    expect(screen.getByText(/KE-RES-208/i)).toBeInTheDocument();
   });
 
   test('Phase C upgrades appear cleanly across Locations, Services, Guides, Reviews, Footer, and Property Detail print view', async () => {
@@ -307,10 +307,10 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       </MemoryRouter>
     );
     expect(
-      await screen.findByRole('button', { name: /Request Landlord Mandate Pack/i })
+      await screen.findByRole('button', { name: /Request Home Valuation Pack/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /Request Corporate Tenant Brief/i })
+      screen.getByRole('button', { name: /Book Guided Residence Tour/i })
     ).toBeInTheDocument();
     services.unmount();
 
@@ -321,8 +321,8 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     );
     expect(await screen.findByText(/Updated 18 Nov 2026/i)).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /Browse Mombasa Rd Godowns/i })
-    ).toHaveAttribute('href', '/warehouses/mombasa-road');
+      screen.getByRole('link', { name: /Browse Kilimani Apartments/i })
+    ).toHaveAttribute('href', '/apartments/kilimani');
     guides.unmount();
 
     const reviews = render(
@@ -331,7 +331,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       </MemoryRouter>
     );
     expect(
-      await screen.findByText(/Industrial Lease · 3-Phase Power & Yard Audited/i)
+      await screen.findByText(/Residential Letting · Zero Viewing Fees & Utility Audited/i)
     ).toBeInTheDocument();
     reviews.unmount();
 

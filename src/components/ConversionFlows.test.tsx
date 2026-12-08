@@ -10,10 +10,10 @@ beforeEach(() => {
 });
 
 describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
-  test('renders dedicated /property/:slug dossier page with calculators, wayfinding, and unknown slug fallback', async () => {
+  test('renders dedicated /property/:slug dossier page with mortgage calculator, wayfinding, and back-to-search filters', async () => {
     render(
       <MemoryRouter
-        initialEntries={['/property/10000-sqft-grade-a-godown-mombasa-road']}
+        initialEntries={['/property/5-bedroom-architectural-villa-karen']}
       >
         <App />
       </MemoryRouter>
@@ -22,27 +22,19 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /10,000 Sq\. Ft\. Grade-A Logistics Godown/i,
+        name: /5-Bedroom Contemporary Stone & Cedar Villa on Half Acre/i,
       })
     ).toBeInTheDocument();
-    expect(document.title).toContain('Mombasa Road');
+    expect(document.title).toContain('Karen');
 
-    // Switch to Commercial Rent, SC & VAT Estimator tab
+    // Switch to Mortgage & Stamp Duty tab
     const calcTab = screen.getByRole('tab', {
-      name: /Rent, SC & VAT Estimator/i,
+      name: /Mortgage & Stamp Duty/i,
     });
     fireEvent.click(calcTab);
-    expect(screen.getByText(/Total Monthly Payable/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Total Initial Move-In Outlay/i)
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Year 2 Escalated Monthly/i)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Annual Lease Escalation/i), {
-      target: { value: '10' },
-    });
-    expect(
-      screen.getByText(/Year 2 Escalated Monthly \(\+10%\)/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Estimated Monthly Mortgage/i)).toBeInTheDocument();
+    expect(screen.getByText(/Kenya Stamp Duty \(4%\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Total Upfront Cash Required/i)).toBeInTheDocument();
 
     // Switch to Wayfinding tab
     const wayfindingTab = screen.getByRole('tab', {
@@ -50,13 +42,13 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     fireEvent.click(wayfindingTab);
     expect(
-      screen.getByText(/Savanna Logistics Court Gate B/i)
+      screen.getByText(/Galleria Mall roundabout/i)
     ).toBeInTheDocument();
   });
 
   test('navigating from filtered search card to /property/:slug preserves back-to-search filters', async () => {
     render(
-      <MemoryRouter initialEntries={['/?category=warehouse&currency=USD']}>
+      <MemoryRouter initialEntries={['/?category=villas&currency=USD']}>
         <App />
       </MemoryRouter>
     );
@@ -74,7 +66,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       screen.getByRole('link', { name: /Back to Search Results/i })
     );
     expect(
-      screen.getByText(/Warehouses & Logistics Godowns/i)
+      screen.getByText(/Villas & Townhouses Across Nairobi/i)
     ).toBeInTheDocument();
   });
 
@@ -110,7 +102,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     const href = whatsappLink.getAttribute('href') ?? '';
     expect(href).toMatch(/^https:\/\/wa\.me\/254712942742\?text=/);
-    expect(decodeURIComponent(href)).toContain('KE-WH-104');
+    expect(decodeURIComponent(href)).toContain('PM-APT-104');
     expect(decodeURIComponent(href)).toContain('KE-RES-208');
 
     // Book Combined Viewing Tour inside drawer
@@ -212,7 +204,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       name: /Continue on WhatsApp/i,
     });
     expect(waCta.getAttribute('href')).toMatch(
-      /^https:\/\/wa\.me\/254722112233\?text=/
+      /^https:\/\/wa\.me\/254712942742\?text=/
     );
   });
 
@@ -304,7 +296,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     const locationsBand = document.getElementById('conversion-band')!;
     expect(
       within(locationsBand).getByRole('button', {
-        name: /Request Corridor Shortlist/i,
+        name: /Request Neighborhood Shortlist/i,
       })
     ).toBeInTheDocument();
     unmount();
@@ -317,7 +309,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     const guidesBand = document.getElementById('conversion-band')!;
     expect(
       within(guidesBand).getByRole('button', {
-        name: /Request Custom Cost Schedule/i,
+        name: /Request Custom Yield Sheet/i,
       })
     ).toBeInTheDocument();
     guidesRender.unmount();

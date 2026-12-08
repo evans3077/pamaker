@@ -110,7 +110,7 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
 
     // Click separated Westlands pins individually (prop-3 & prop-12)
     const pin3 = within(mapPane).getByRole('button', {
-      name: /4,200 Sq\. Ft\. Fitted Grade-A Office Floor Overlooking Skyline/i,
+      name: /4-Bedroom Duplex Sky Penthouse with Private Lift in Westlands/i,
     });
     fireEvent.click(pin3);
     expect(
@@ -118,14 +118,14 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     ).not.toBeInTheDocument();
 
     const popover = within(mapPane).getByRole('dialog', {
-      name: /Map preview for 4,200 Sq\. Ft\. Fitted Grade-A Office Floor Overlooking Skyline/i,
+      name: /Map preview for 4-Bedroom Duplex Sky Penthouse with Private Lift in Westlands/i,
     });
     expect(popover).toBeInTheDocument();
     expect(
       within(popover).getByRole('link', { name: /Full Dossier/i })
     ).toHaveAttribute(
       'href',
-      '/property/4200-sqft-fitted-office-suite-westlands'
+      '/property/4-bedroom-sky-penthouse-westlands'
     );
 
     const pin12 = within(mapPane).getByRole('button', {

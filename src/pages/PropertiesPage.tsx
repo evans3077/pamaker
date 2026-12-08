@@ -43,8 +43,6 @@ interface PropertiesPageProps {
     intent: HeroQuickIntent;
     locationNode: string;
     minBedrooms?: number | null;
-    minSqft?: number | null;
-    minAcres?: number | null;
     scrollToResults?: boolean;
   }) => void;
   onExploreAll: () => void;

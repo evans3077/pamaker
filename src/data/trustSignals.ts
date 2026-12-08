@@ -1,7 +1,7 @@
 export interface KenyanTrustSignal {
-  id: 'ardhisasa' | 'earb' | 'power_3phase' | 'privacy_zone' | 'sectional';
+  id: 'ardhisasa' | 'pamaker_advisory' | 'backup_utilities' | 'privacy_zone' | 'sectional';
   label: string;
-  shortNote: string;
+  shortLabel: string;
   explanation: string;
 }
 
@@ -12,36 +12,36 @@ export const KENYAN_TRUST_SIGNALS: Record<
   ardhisasa: {
     id: 'ardhisasa',
     label: 'Ardhisasa Title Screened',
-    shortNote: 'Official Lands Registry Search',
+    shortLabel: 'Verified Title',
     explanation:
       'Title deed ownership, encumbrances, and county land rates verified via the Ministry of Lands Ardhisasa platform before listing.',
   },
-  earb: {
-    id: 'earb',
-    label: 'EARB Cap 533 Licensed',
-    shortNote: 'Zero Viewing Fees',
+  pamaker_advisory: {
+    id: 'pamaker_advisory',
+    label: 'Pamaker Verified Advisory',
+    shortLabel: 'Zero Viewing Fees',
     explanation:
-      'Managed by an Estate Agents Registration Board (Cap 533) licensed advisor. Zero upfront viewing or inspection fees charged.',
+      'Curated by Pamaker Homes & Properties Kenya (@pamaker_ke) with zero viewing fees, verified developer credentials, and transparent KES/USD terms.',
   },
-  power_3phase: {
-    id: 'power_3phase',
-    label: '3-Phase KPLC Supply',
-    shortNote: '415V Commercial & Industrial',
+  backup_utilities: {
+    id: 'backup_utilities',
+    label: 'Borehole & Backup Power Audited',
+    shortLabel: 'Full Backup & Borehole',
     explanation:
-      'Equipped with dedicated 3-phase transformer capacity suitable for racking systems, manufacturing loads, and commercial HVAC.',
+      'Physical inspection verifies on-site borehole water supply and full backup generator coverage across residences and common lifts.',
   },
   privacy_zone: {
     id: 'privacy_zone',
     label: '400m Privacy Zone',
-    shortNote: 'Exact Pin Released on Booking',
+    shortLabel: 'Privacy Radius',
     explanation:
       'To protect homeowner privacy, public map coordinates show the nearest landmark junction; exact gate pin unlocks upon scheduling.',
   },
   sectional: {
     id: 'sectional',
-    label: 'Sectional Properties Act Ready',
-    shortNote: 'Individual Unit Title',
+    label: 'Sectional Title Act Compliant',
+    shortLabel: 'Sectional Title',
     explanation:
-      'Registered under the Sectional Properties Act with individual sub-lease/title and audited common-area management.',
+      'Individual apartment and penthouse units registered under the Sectional Properties Act (2020) for clear mortgageability and clean resale.',
   },
 };

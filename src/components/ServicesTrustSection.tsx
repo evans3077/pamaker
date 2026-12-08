@@ -45,9 +45,9 @@ export const ServicesTrustSection: React.FC<ServicesTrustSectionProps> = ({
               Advisory Built for Kenyan Real Estate Reality.
             </h1>
             <p className="text-sm sm:text-base text-[#54575F] leading-relaxed max-w-2xl">
-              From Ardhisasa title searches and Nairobi commercial VAT modeling to
-              live video walkthroughs for diaspora buyers, every mandate runs on
-              documented due diligence.
+              From Ardhisasa title searches and residential Stamp Duty &amp;
+              yield modeling to live video walkthroughs for diaspora buyers,
+              every mandate runs on documented due diligence.
             </p>
           </div>
 
@@ -131,12 +131,12 @@ export const ServicesTrustSection: React.FC<ServicesTrustSectionProps> = ({
         <div className="p-6 bg-[#141517] text-white rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-1 max-w-2xl">
             <h3 className="font-editorial text-2xl font-semibold text-white">
-              Selling, Leasing, or Seeking Diaspora Management?
+              Selling, Letting, or Seeking Diaspora Advisory?
             </h3>
             <p className="text-sm text-[#E7E3D8]">
               Submit your property details for a strategic valuation and
-              same-week architectural photography across Nairobi, Kiambu, or
-              Kwale.
+              same-week architectural photography across Nairobi&apos;s premier
+              neighborhoods and satellite estates.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

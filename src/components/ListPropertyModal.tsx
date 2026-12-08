@@ -21,7 +21,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
 }) => {
   const [ownerName, setOwnerName] = useState('');
   const [phone, setPhone] = useState('');
-  const [category, setCategory] = useState('House / Villa');
+  const [category, setCategory] = useState('Villa / Townhouse');
   const [locationNode, setLocationNode] = useState<string>(KENYAN_NODES[0]);
   const [purpose, setPurpose] = useState('For Sale');
   const [askingPrice, setAskingPrice] = useState('');
@@ -226,8 +226,8 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   <option value="For Sale">For Sale</option>
-                  <option value="To Rent / Lease">To Rent / Lease</option>
-                  <option value="Property Management">Management</option>
+                  <option value="To Rent">To Rent</option>
+                  <option value="Short-Stay / Airbnb">Short-Stay / Airbnb</option>
                 </select>
               </div>
               <div>
@@ -243,11 +243,10 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
-                  <option value="House / Villa">House / Villa</option>
-                  <option value="Apartment">Apartment</option>
-                  <option value="Commercial Office">Commercial Office</option>
-                  <option value="Warehouse / Godown">Warehouse / Godown</option>
-                  <option value="Land / Plot">Land / Plot</option>
+                  <option value="Villa / Townhouse">Villa / Townhouse</option>
+                  <option value="Apartment / Suite">Apartment / Suite</option>
+                  <option value="Penthouse">Penthouse</option>
+                  <option value="Airbnb / Short-Stay">Airbnb / Short-Stay</option>
                 </select>
               </div>
               <div>
@@ -287,7 +286,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   aria-invalid={Boolean(error && errorField === 'askingPrice')}
                   aria-describedby={error && errorField === 'askingPrice' ? errorId : undefined}
                   onChange={(e) => setAskingPrice(e.target.value)}
-                  placeholder="e.g. KES 65M or KES 45/psf"
+                  placeholder="e.g. KES 45M or KES 180K/mo"
                   className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>

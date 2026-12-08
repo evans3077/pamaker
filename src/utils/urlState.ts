@@ -23,16 +23,15 @@ const VALID_PURPOSES: ReadonlySet<ListingPurpose> = new Set([
   'all',
   'sale',
   'rent',
-  'lease',
+  'short-stay',
 ]);
 
 const VALID_CATEGORIES: ReadonlySet<PropertyCategory> = new Set([
   'all',
-  'house',
-  'apartment',
-  'office',
-  'warehouse',
-  'land',
+  'apartments',
+  'penthouses',
+  'villas',
+  'short-stay',
 ]);
 
 const VALID_SORTS: ReadonlySet<SortOption> = new Set([
@@ -45,8 +44,8 @@ const VALID_SORTS: ReadonlySet<SortOption> = new Set([
 const VALID_VIEWS: ReadonlySet<ViewMode> = new Set(['split', 'grid', 'map']);
 const VALID_NODES: ReadonlySet<string> = new Set(KENYAN_NODES);
 
-const STORAGE_CURRENCY_KEY = 'savanna_estates_currency_v1';
-const STORAGE_SHORTLIST_KEY = 'savanna_estates_shortlist_v1';
+const STORAGE_CURRENCY_KEY = 'pamaker_homes_currency_v1';
+const STORAGE_SHORTLIST_KEY = 'pamaker_homes_shortlist_v1';
 
 function parsePositiveNumber(raw: string | null): number | null {
   if (!raw) return null;
@@ -75,17 +74,14 @@ export function searchParamsFromState(state: UrlWorkspaceState): URLSearchParams
   if (filters.minBedrooms !== null) {
     params.set('beds', String(filters.minBedrooms));
   }
-  if (filters.minSqft !== null) {
-    params.set('sqft', String(filters.minSqft));
-  }
-  if (filters.minAcres !== null) {
-    params.set('acres', String(filters.minAcres));
-  }
-  if (filters.hasDsq) params.set('dsq', '1');
-  if (filters.threePhasePower) params.set('power', '1');
-  if (filters.truckAccess40ft) params.set('truck', '1');
-  if (filters.borehole) params.set('borehole', '1');
+  if (filters.allEnsuite) params.set('ensuite', '1');
+  if (filters.dsq) params.set('dsq', '1');
   if (filters.backupGenerator) params.set('gen', '1');
+  if (filters.borehole) params.set('borehole', '1');
+  if (filters.swimmingPool) params.set('pool', '1');
+  if (filters.gym) params.set('gym', '1');
+  if (filters.lift) params.set('lift', '1');
+  if (filters.gatedCommunity) params.set('gated', '1');
   if (filters.readyTitleOnly) params.set('title', '1');
   if (filters.offPlanOnly) params.set('offplan', '1');
 
@@ -142,13 +138,14 @@ export function stateFromSearchParams(
     minPriceKes: parsePositiveNumber(params.get('minPrice')),
     maxPriceKes: parsePositiveNumber(params.get('maxPrice')),
     minBedrooms: parsePositiveNumber(params.get('beds')),
-    minSqft: parsePositiveNumber(params.get('sqft')),
-    minAcres: parsePositiveNumber(params.get('acres')),
-    hasDsq: params.get('dsq') === '1',
-    threePhasePower: params.get('power') === '1',
-    truckAccess40ft: params.get('truck') === '1',
-    borehole: params.get('borehole') === '1',
+    allEnsuite: params.get('ensuite') === '1',
+    dsq: params.get('dsq') === '1',
     backupGenerator: params.get('gen') === '1',
+    borehole: params.get('borehole') === '1',
+    swimmingPool: params.get('pool') === '1',
+    gym: params.get('gym') === '1',
+    lift: params.get('lift') === '1',
+    gatedCommunity: params.get('gated') === '1',
     readyTitleOnly: params.get('title') === '1',
     offPlanOnly: params.get('offplan') === '1',
   };
@@ -238,9 +235,9 @@ export const ROUTE_META: Record<
   },
   locations: {
     title:
-      'Prime Nairobi & Kenyan Locations — Pamaker Homes & Properties Kenya',
+      'Prime Nairobi Neighborhoods & Locations — Pamaker Homes & Properties Kenya',
     description:
-      'Compare Nairobi, Kiambu, and Kenyan Coast submarket rate benchmarks, zoning rules, and verified residential and investment inventory.',
+      'Compare Nairobi residential neighborhood benchmarks across Kilimani, Kileleshwa, Lavington, Westlands, General Mathenge, Runda, Ridgeways, Loresho, Riverside, Lower Kabete, Karen, and Kiambu Road & Kitengela.',
   },
   services: {
     title:
@@ -252,13 +249,13 @@ export const ROUTE_META: Record<
     title:
       'Client Reviews & Verified Kenyan Transactions — Pamaker Homes & Properties Kenya',
     description:
-      'Verified residential, corporate lease, and diaspora buyer feedback rated 4.9/5 across Nairobi and Kenya.',
+      'Verified residential, luxury investment, and diaspora buyer feedback rated 4.9/5 across Nairobi and Kenya.',
   },
   guides: {
     title:
-      '2026 Kenya Real Estate Guides & Rate Benchmarks — Pamaker Homes & Properties Kenya',
+      '2026 Nairobi Real Estate Guides & Yield Benchmarks — Pamaker Homes & Properties Kenya',
     description:
-      'Kenyan Stamp Duty (4% vs 2%), 16% commercial VAT, service charge benchmarks, and land title verification guides.',
+      'Nairobi apartment & Airbnb yield tables, Karen & Runda villa pricing guides, Stamp Duty (4% vs 2%), and Ardhisasa verification.',
   },
 };
 

@@ -32,13 +32,13 @@ describe('urlState serialization and parsing', () => {
     const params = searchParamsFromState({
       filters: {
         ...DEFAULT_FILTERS,
-        query: 'JKIA',
-        purpose: 'lease',
-        category: 'warehouse',
-        locationNodes: ['Mombasa Road', 'Tatu City'],
-        minSqft: 8000,
-        threePhasePower: true,
-        truckAccess40ft: true,
+        query: 'Sarit',
+        purpose: 'short-stay',
+        category: 'penthouses',
+        locationNodes: ['Westlands', 'General Mathenge'],
+        minBedrooms: 3,
+        allEnsuite: true,
+        lift: true,
         readyTitleOnly: true,
       },
       sort: 'size_desc',
@@ -50,13 +50,13 @@ describe('urlState serialization and parsing', () => {
     expect(restored.currency).toBe('USD');
     expect(restored.sort).toBe('size_desc');
     expect(restored.viewMode).toBe('map');
-    expect(restored.filters.query).toBe('JKIA');
-    expect(restored.filters.purpose).toBe('lease');
-    expect(restored.filters.category).toBe('warehouse');
-    expect(restored.filters.locationNodes).toEqual(['Mombasa Road', 'Tatu City']);
-    expect(restored.filters.minSqft).toBe(8000);
-    expect(restored.filters.threePhasePower).toBe(true);
-    expect(restored.filters.truckAccess40ft).toBe(true);
+    expect(restored.filters.query).toBe('Sarit');
+    expect(restored.filters.purpose).toBe('short-stay');
+    expect(restored.filters.category).toBe('penthouses');
+    expect(restored.filters.locationNodes).toEqual(['Westlands', 'General Mathenge']);
+    expect(restored.filters.minBedrooms).toBe(3);
+    expect(restored.filters.allEnsuite).toBe(true);
+    expect(restored.filters.lift).toBe(true);
     expect(restored.filters.readyTitleOnly).toBe(true);
   });
 
@@ -75,7 +75,7 @@ describe('urlState serialization and parsing', () => {
   });
 
   test('parses #ref= deep links into uppercase property reference codes', () => {
-    expect(parseHashPropertyRef('#ref=ke-wh-104')).toBe('KE-WH-104');
+    expect(parseHashPropertyRef('#ref=pm-apt-104')).toBe('PM-APT-104');
     expect(parseHashPropertyRef('#ref=KE-RES-208')).toBe('KE-RES-208');
     expect(parseHashPropertyRef('#/locations')).toBeNull();
     expect(parseHashPropertyRef('')).toBeNull();

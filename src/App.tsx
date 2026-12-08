@@ -265,7 +265,7 @@ export default function App() {
 
   // Inject Schema.org RealEstateAgent + AggregateRating + FAQPage JSON-LD
   useEffect(() => {
-    const scriptId = 'savanna-jsonld-graph';
+    const scriptId = 'pamaker-jsonld-graph';
     let scriptEl = document.getElementById(
       scriptId
     ) as HTMLScriptElement | null;
@@ -306,13 +306,14 @@ export default function App() {
     count += filters.locationNodes.length;
     if (filters.minPriceKes !== null || filters.maxPriceKes !== null) count++;
     if (filters.minBedrooms !== null) count++;
-    if (filters.minSqft !== null) count++;
-    if (filters.minAcres !== null) count++;
-    if (filters.hasDsq) count++;
-    if (filters.threePhasePower) count++;
-    if (filters.truckAccess40ft) count++;
-    if (filters.borehole) count++;
+    if (filters.allEnsuite) count++;
+    if (filters.dsq) count++;
     if (filters.backupGenerator) count++;
+    if (filters.borehole) count++;
+    if (filters.swimmingPool) count++;
+    if (filters.gym) count++;
+    if (filters.lift) count++;
+    if (filters.gatedCommunity) count++;
     if (filters.readyTitleOnly) count++;
     if (filters.offPlanOnly) count++;
     return count;
@@ -389,8 +390,6 @@ export default function App() {
     intent: HeroQuickIntent;
     locationNode: string;
     minBedrooms?: number | null;
-    minSqft?: number | null;
-    minAcres?: number | null;
     scrollToResults?: boolean;
   }) => {
     setFilters((prev) => applyHeroQuickSearch(prev, params));

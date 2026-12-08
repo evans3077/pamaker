@@ -29,8 +29,6 @@ interface HeroBannerProps {
     intent: HeroQuickIntent;
     locationNode: string;
     minBedrooms?: number | null;
-    minSqft?: number | null;
-    minAcres?: number | null;
     scrollToResults?: boolean;
   }) => void;
   onExploreAll: () => void;
@@ -41,9 +39,10 @@ const INTENT_TABS: { value: HeroQuickIntent; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'sale', label: 'Buy' },
   { value: 'rent', label: 'Rent' },
-  { value: 'office', label: 'Offices' },
-  { value: 'warehouse', label: 'Warehouses' },
-  { value: 'land', label: 'Land & Plots' },
+  { value: 'short-stay', label: 'Short-Stay' },
+  { value: 'apartments', label: 'Apartments' },
+  { value: 'penthouses', label: 'Penthouses' },
+  { value: 'villas', label: 'Villas' },
 ];
 
 interface HeroSlide {
@@ -65,24 +64,24 @@ const HERO_SLIDES: HeroSlide[] = [
     imageUrl: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
     webpSrcSet:
       '/src/assets/images/hero_savanna_estates_1795885425300-mobile.webp 768w, /src/assets/images/hero_savanna_estates_1795885425300.webp 1280w',
-    alt: 'Contemporary Kenyan stone and cedar estate overlooking the Nairobi skyline at twilight',
+    alt: 'Contemporary Kenyan stone and cedar villa overlooking landscaped Nairobi gardens at twilight',
     propertyRef: 'KE-RES-208',
   },
   {
-    id: 'upperhill-office',
-    label: '02. Grade-A Offices',
-    sublabel: 'Westlands & Upper Hill Corporate Floors · Full Backup',
+    id: 'westlands-penthouse',
+    label: '02. Sky Penthouses',
+    sublabel: 'Westlands & General Mathenge · Private Lifts & Pools',
     imageUrl: '/src/assets/images/prop_upperhill_tower_1795886446595.jpg',
-    alt: 'Modern glass curtain-wall Grade-A corporate office tower in Upper Hill Nairobi',
-    propertyRef: 'KE-OFF-325',
+    alt: 'Contemporary residential high-rise penthouse tower overlooking Westlands Nairobi',
+    propertyRef: 'PM-PH-312',
   },
   {
-    id: 'mombasa-logistics',
-    label: '03. Logistics Parks',
-    sublabel: 'Mombasa Rd & Tatu City Godowns · 40ft Container Yards',
-    imageUrl: '/src/assets/images/prop_industrial_godown_1795886447599.jpg',
-    alt: 'Modern Grade-A Kenyan industrial logistics park with cabro turning yard and loading docks',
-    propertyRef: 'KE-WH-118',
+    id: 'runda-townhouse',
+    label: '03. Runda Estates',
+    sublabel: 'Runda & Lavington Gated Homes · DSQ & Diplomatic Security',
+    imageUrl: '/src/assets/images/prop_runda_townhouse_1795886446738.jpg',
+    alt: 'Gated contemporary stone townhouse residence in Runda Nairobi',
+    propertyRef: 'KE-RES-229',
   },
 ];
 
@@ -143,7 +142,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     }
   };
 
-  // Collapse on outside pointer tap/click so users can inspect hero photography unobstructed
   useEffect(() => {
     if (!isTappedOpen && !isFocusWithin) return;
     const handleOutsidePointerDown = (e: PointerEvent) => {
@@ -165,37 +163,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const intent = deriveHeroIntentFromFilters(filters);
   const selectedNode =
     filters.locationNodes.length === 1 ? filters.locationNodes[0] : '';
-  const isCommercial = intent === 'office' || intent === 'warehouse';
-  const isLand = intent === 'land';
-
-  const specFilterValue = isCommercial
-    ? filters.minSqft !== null
-      ? String(filters.minSqft)
-      : ''
-    : isLand
-    ? filters.minAcres !== null
-      ? String(filters.minAcres)
-      : ''
-    : filters.minBedrooms !== null
-    ? String(filters.minBedrooms)
-    : '';
+  const specFilterValue =
+    filters.minBedrooms !== null ? String(filters.minBedrooms) : '';
 
   const emitSearch = (
     nextIntent: HeroQuickIntent,
     nextNode: string,
-    nextSpec: string,
+    nextBedrooms: string,
     scrollToResults = false
   ) => {
-    const numericSpec = nextSpec ? Number(nextSpec) : null;
-    const commercial = nextIntent === 'office' || nextIntent === 'warehouse';
-    const land = nextIntent === 'land';
-
     onQuickSearch({
       intent: nextIntent,
       locationNode: nextNode,
-      minBedrooms: !commercial && !land ? numericSpec : null,
-      minSqft: commercial ? numericSpec : null,
-      minAcres: land ? numericSpec : null,
+      minBedrooms: nextBedrooms ? Number(nextBedrooms) : null,
       scrollToResults,
     });
   };
@@ -214,7 +194,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       aria-label="Pamaker Homes & Properties Kenya Hero"
       className="relative w-full bg-[#141517] overflow-hidden"
     >
-      {/* Prominent Media-First Hero Canvas (Full Bleed Photo/Video Backdrop) */}
       <div className="relative w-full min-h-[440px] sm:min-h-[540px] lg:min-h-[620px] xl:min-h-[650px] flex flex-col justify-between">
         <div
           key={activeSlide.id}
@@ -261,7 +240,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           )}
         </div>
 
-        {/* Measured Contrast Scrims: protect upper-left editorial copy while leaving lower hero photography luminous behind the resting glass bar */}
+        {/* Contrast Scrims */}
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-b from-[#141517]/55 via-[#141517]/10 to-[#141517]/18 pointer-events-none"
@@ -283,17 +262,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </p>
 
             <h1 className="font-editorial text-[1.75rem] sm:text-5xl lg:text-[3.65rem] font-semibold text-white leading-[1.08] tracking-tight">
-              Curated Homes, Offices &amp; Logistics Spaces Across Kenya.
+              Curated Luxury Homes, Apartments &amp; Villas Across Nairobi.
             </h1>
 
             <p className="text-xs sm:text-base text-[#E7E3D8] max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
-              Guiding clients with strategic insights in property investment
-              opportunities across Nairobi&apos;s premier residential
-              neighborhoods, Grade-A offices, and serviced land.
+              Guiding homeowners, tenants, and investors with strategic insights
+              across Runda, Westlands, General Mathenge, Kilimani, Kileleshwa,
+              and Lavington.
             </p>
 
             <div className="pt-0.5 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-[#E7E3D8]">
-              <span className="font-semibold text-white">19.5K+ Community · 18,700+ Properties Marketed</span>
+              <span className="font-semibold text-white">
+                19.5K+ Community · 18,700+ Properties Marketed
+              </span>
               <span aria-hidden="true">·</span>
               <span className="hidden sm:inline">4.9 ★ Client Reviews</span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
@@ -374,7 +355,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
         </div>
 
-        {/* Bottom Subtle Glass Filter Overlay (almost transparent at rest; reveals crisp clarity on hover / focus / tap) */}
+        {/* Bottom Subtle Glass Filter Overlay */}
         <div className="relative z-20 max-w-[1200px] mx-auto w-full px-3 sm:px-6 pb-4 sm:pb-7 pt-2">
           <form
             ref={dockRef}
@@ -406,7 +387,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               }
             }}
             data-glass-state={isOverlayExpanded ? 'expanded' : 'resting'}
-            aria-label="Property category and corridor launcher"
+            aria-label="Property category and neighborhood launcher"
             className={`rounded-xl border transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isOverlayExpanded
                 ? 'bg-white/95 backdrop-blur-xl border-[#E4E2DD] text-[#141517] shadow-2xl p-2.5 sm:p-3.5 space-y-2 sm:space-y-3'
@@ -422,7 +403,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <div
                 role="group"
                 aria-label="Quick search property vertical"
-                className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 flex-1"
+                className="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1 flex-1"
               >
                 {INTENT_TABS.map((tab) => {
                   const active = intent === tab.value;
@@ -475,11 +456,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               )}
             </div>
 
-            {/* Corridor + Adaptive Spec + Live Result Jump CTA */}
+            {/* Neighborhood + Bedrooms + Live Result Jump CTA */}
             <div className="grid grid-cols-2 md:grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch">
               <div className="col-span-1 md:col-span-4 relative">
                 <label htmlFor="hero-quick-node" className="sr-only">
-                  Select prime Kenyan corridor
+                  Select Nairobi neighborhood
                 </label>
                 <MapPin
                   className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
@@ -495,7 +476,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   }
                   className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
                 >
-                  <option value="">All Kenyan Nodes</option>
+                  <option value="">All Nairobi Neighborhoods</option>
                   {KENYAN_NODES.map((node) => (
                     <option key={node} value={node}>
                       {node}
@@ -506,11 +487,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
               <div className="col-span-1 md:col-span-4 relative">
                 <label htmlFor="hero-quick-spec" className="sr-only">
-                  {isCommercial
-                    ? 'Minimum floor area'
-                    : isLand
-                    ? 'Minimum plot size'
-                    : 'Minimum bedrooms'}
+                  Minimum bedrooms
                 </label>
                 <Sliders
                   className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
@@ -518,50 +495,21 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   }`}
                   aria-hidden="true"
                 />
-                {isCommercial ? (
-                  <select
-                    id="hero-quick-spec"
-                    value={specFilterValue}
-                    onChange={(e) =>
-                      emitSearch(intent, selectedNode, e.target.value, false)
-                    }
-                    className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
-                  >
-                    <option value="">Any Sq. Ft.</option>
-                    <option value="2000">2,000+ Sq. Ft.</option>
-                    <option value="4000">4,000+ Sq. Ft.</option>
-                    <option value="8000">8,000+ Sq. Ft.</option>
-                    <option value="12000">12,000+ Sq. Ft.</option>
-                  </select>
-                ) : isLand ? (
-                  <select
-                    id="hero-quick-spec"
-                    value={specFilterValue}
-                    onChange={(e) =>
-                      emitSearch(intent, selectedNode, e.target.value, false)
-                    }
-                    className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
-                  >
-                    <option value="">Any Plot Size</option>
-                    <option value="0.25">1/4 Acre+</option>
-                    <option value="0.5">0.5 Acre+</option>
-                  </select>
-                ) : (
-                  <select
-                    id="hero-quick-spec"
-                    value={specFilterValue}
-                    onChange={(e) =>
-                      emitSearch(intent, selectedNode, e.target.value, false)
-                    }
-                    className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
-                  >
-                    <option value="">Any Beds</option>
-                    <option value="2">2+ Bedrooms</option>
-                    <option value="3">3+ Bedrooms</option>
-                    <option value="4">4+ Bedrooms</option>
-                    <option value="5">5+ Bedrooms</option>
-                  </select>
-                )}
+                <select
+                  id="hero-quick-spec"
+                  value={specFilterValue}
+                  onChange={(e) =>
+                    emitSearch(intent, selectedNode, e.target.value, false)
+                  }
+                  className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
+                >
+                  <option value="">Any Bedrooms</option>
+                  <option value="1">1+ Bedroom</option>
+                  <option value="2">2+ Bedrooms</option>
+                  <option value="3">3+ Bedrooms</option>
+                  <option value="4">4+ Bedrooms</option>
+                  <option value="5">5+ Bedrooms</option>
+                </select>
               </div>
 
               <div className="col-span-2 md:col-span-4">

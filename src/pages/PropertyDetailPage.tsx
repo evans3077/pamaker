@@ -442,8 +442,8 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 <p className="text-[11px] font-mono uppercase tracking-wider text-[#54575F]">
                   {property.purpose === 'sale'
                     ? 'Asking Sale Price'
-                    : property.purpose === 'lease'
-                    ? 'Commercial Lease Rate'
+                    : property.purpose === 'short-stay'
+                    ? 'Nightly Short-Stay Rate'
                     : 'Monthly Rental Rate'}
                 </p>
                 <p className="text-2xl sm:text-3xl font-bold text-[#1B5E3A] tabular-nums mt-1">
@@ -509,7 +509,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   {property.agentName} · {property.agentTitle}
                 </p>
                 <p>
-                  {property.agentEarbNo} · Ardhisasa Title Screened · Zero
+                  {property.agentCredential} · Ardhisasa Title Screened · Zero
                   Viewing Fees
                 </p>
               </div>

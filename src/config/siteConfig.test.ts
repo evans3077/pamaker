@@ -44,13 +44,13 @@ describe('Phase 1 Pamaker Homes Config Layer & Semantic Landing Metadata', () =>
   });
 
   test('matchCorridorLandingRoute & getRouteMeta resolve SEO landing metadata cleanly', () => {
-    const wh = matchCorridorLandingRoute('/warehouses/mombasa-road');
-    expect(wh?.category).toBe('warehouse');
-    expect(wh?.locationNode).toBe('Mombasa Road');
+    const villasKaren = matchCorridorLandingRoute('/villas/karen');
+    expect(villasKaren?.category).toBe('villas');
+    expect(villasKaren?.locationNode).toBe('Karen');
 
-    const meta = getRouteMeta('/offices/westlands');
+    const meta = getRouteMeta('/penthouses/westlands');
     expect(meta.title).toMatch(/Westlands/i);
     expect(meta.title).toMatch(/Pamaker Homes/i);
-    expect(meta.description).toMatch(/Grade-A/i);
+    expect(meta.description).toMatch(/penthouses/i);
   });
 });

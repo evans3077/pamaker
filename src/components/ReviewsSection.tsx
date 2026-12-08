@@ -5,12 +5,12 @@ import {
   GOOGLE_REVIEWS,
 } from '../data/agencyContent';
 
-type ReviewFilter = 'all' | 'residential' | 'commercial' | 'diaspora';
+type ReviewFilter = 'all' | 'residential' | 'investment' | 'diaspora';
 
 const REVIEW_TABS: { value: ReviewFilter; label: string }[] = [
   { value: 'all', label: 'All Verified Reviews' },
   { value: 'residential', label: 'Residential' },
-  { value: 'commercial', label: 'Commercial & Godowns' },
+  { value: 'investment', label: 'Luxury Investment' },
   { value: 'diaspora', label: 'Diaspora Desk' },
 ];
 
