@@ -134,7 +134,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex items-center gap-1 text-xs font-medium text-[#1B5E3A] hover:text-[#14452B] whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2 py-1 -mr-2 rounded-md text-xs font-medium text-[#1B5E3A] hover:text-[#14452B] hover:bg-[#F3F8F5] transition-colors whitespace-nowrap cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Reset</span>
@@ -155,10 +155,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onChange({ ...filters, purpose: p.value })}
-                className={`px-2.5 py-2 text-xs font-medium rounded-lg border text-left transition-colors ${
+                className={`px-2.5 py-2 text-xs font-medium rounded-lg border text-left transition-all duration-150 cursor-pointer ${
                   active
-                    ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
-                    : 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
+                    ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#1B5E3A] shadow-xs'
+                    : 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD] hover:bg-[#F3F8F5] hover:border-[#1B5E3A]/45 hover:text-[#1B5E3A]'
                 }`}
               >
                 {p.label}
@@ -179,10 +179,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             return (
               <label
                 key={c.value}
-                className={`flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg border cursor-pointer transition-colors ${
+                className={`flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg border cursor-pointer transition-all duration-150 ${
                   active
-                    ? 'bg-[#F2F0EB] text-[#141517] border-[#1B5E3A]'
-                    : 'bg-white text-[#54575F] border-[#E4E2DD] hover:text-[#141517]'
+                    ? 'bg-[#F3F8F5] text-[#141517] border-[#1B5E3A] shadow-2xs hover:bg-[#EAF3EE]'
+                    : 'bg-white text-[#54575F] border-[#E4E2DD] hover:bg-[#FAF9F6] hover:border-[#1B5E3A]/45 hover:text-[#141517]'
                 }`}
               >
                 <span>{c.label}</span>
@@ -197,7 +197,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       category: c.value,
                     })
                   }
-                  className="accent-[#1B5E3A]"
+                  className="accent-[#1B5E3A] cursor-pointer"
                 />
               </label>
             );
@@ -216,17 +216,17 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             return (
               <label
                 key={node}
-                className={`flex items-center gap-1.5 px-2 py-1.5 text-[11px] rounded-md border cursor-pointer transition-colors ${
+                className={`flex items-center gap-1.5 px-2 py-1.5 text-[11px] rounded-md border cursor-pointer transition-all duration-150 ${
                   checked
-                    ? 'bg-[#F2F0EB] border-[#1B5E3A] text-[#141517] font-medium'
-                    : 'bg-white border-[#E4E2DD] text-[#54575F] hover:text-[#141517]'
+                    ? 'bg-[#F3F8F5] border-[#1B5E3A] text-[#141517] font-medium hover:bg-[#EAF3EE]'
+                    : 'bg-white border-[#E4E2DD] text-[#54575F] hover:bg-[#FAF9F6] hover:border-[#1B5E3A]/45 hover:text-[#141517]'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleNode(node)}
-                  className="accent-[#1B5E3A] rounded shrink-0"
+                  className="accent-[#1B5E3A] rounded shrink-0 cursor-pointer"
                 />
                 <span className="truncate">{node}</span>
               </label>
@@ -260,7 +260,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   minPriceKes: fromDisplayMoney(e.target.value),
                 })
               }
-              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md focus:outline-none focus:border-[#1B5E3A]"
+              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md transition-colors hover:bg-white hover:border-[#1B5E3A]/50 focus:bg-white focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
             />
           </div>
           <div>
@@ -282,7 +282,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   maxPriceKes: fromDisplayMoney(e.target.value),
                 })
               }
-              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md focus:outline-none focus:border-[#1B5E3A]"
+              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md transition-colors hover:bg-white hover:border-[#1B5E3A]/50 focus:bg-white focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
             />
           </div>
         </div>
@@ -306,10 +306,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onChange({ ...filters, minBedrooms: num })}
-                  className={`flex-1 py-1.5 text-xs font-medium rounded border tabular-nums transition-colors ${
+                  className={`flex-1 py-1.5 text-xs font-medium rounded border tabular-nums transition-all duration-150 cursor-pointer ${
                     active
-                      ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
-                      : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
+                      ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#1B5E3A] shadow-xs'
+                      : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F3F8F5] hover:border-[#1B5E3A]/45 hover:text-[#1B5E3A]'
                   }`}
                 >
                   {num === null ? 'Any' : `${num}+`}
@@ -318,26 +318,26 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             })}
           </div>
         </div>
-        <div className="space-y-2">
-          <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
+        <div className="space-y-0.5">
+          <label className="flex items-center gap-2 -mx-2 px-2 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
             <input
               type="checkbox"
               checked={filters.readyTitleOnly}
               onChange={(e) =>
                 onChange({ ...filters, readyTitleOnly: e.target.checked })
               }
-              className="accent-[#1B5E3A]"
+              className="accent-[#1B5E3A] cursor-pointer"
             />
             <span>Verified Title / Sectional Deed</span>
           </label>
-          <label className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
+          <label className="flex items-center gap-2 -mx-2 px-2 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
             <input
               type="checkbox"
               checked={filters.offPlanOnly}
               onChange={(e) =>
                 onChange({ ...filters, offPlanOnly: e.target.checked })
               }
-              className="accent-[#1B5E3A]"
+              className="accent-[#1B5E3A] cursor-pointer"
             />
             <span>Off-Plan / Milestone Plans</span>
           </label>
@@ -349,11 +349,11 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <legend className="text-xs font-semibold text-[#141517] mb-2.5">
           Amenities &amp; Utilities
         </legend>
-        <div className="space-y-2">
+        <div className="space-y-0.5">
           {LUXURY_UTILITY_FLAGS.map((flag) => (
             <label
               key={flag.key}
-              className="flex items-center gap-2 text-xs text-[#141517] cursor-pointer"
+              className="flex items-center gap-2 -mx-2 px-2 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]"
             >
               <input
                 type="checkbox"
@@ -361,7 +361,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 onChange={(e) =>
                   onChange({ ...filters, [flag.key]: e.target.checked })
                 }
-                className="accent-[#1B5E3A]"
+                className="accent-[#1B5E3A] cursor-pointer"
               />
               <span>{flag.label}</span>
             </label>

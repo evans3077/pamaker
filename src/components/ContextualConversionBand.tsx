@@ -375,7 +375,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         aria-describedby={error && errorField === 'name' ? errorId : undefined}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Grace Mwangi"
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#1B5E3A]"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                       />
                     </div>
                     <div>
@@ -393,7 +393,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+254 7... / WhatsApp"
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#1B5E3A]"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                       />
                     </div>
                   </div>
@@ -409,7 +409,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       id="conv-interest"
                       value={interest}
                       onChange={(e) => setInterest(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#1B5E3A]"
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15 cursor-pointer"
                     >
                       {preset.options.map((opt) => (
                         <option key={opt} value={opt}>
@@ -432,7 +432,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder={preset.messagePlaceholder}
-                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#1B5E3A]"
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                     />
                   </div>
 
@@ -444,7 +444,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                    className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 rounded-lg transition-all duration-150 cursor-pointer"
                   >
                     {preset.ctaLabel}
                   </button>
