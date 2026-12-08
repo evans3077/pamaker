@@ -198,6 +198,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
           shortlistIds={shortlistIds}
           onToggleShortlist={onToggleShortlist}
           showDesktopSidebar={showDesktopSidebar}
+          onCollapseDesktopSidebar={onToggleSidebar}
           isMobileFilterOpen={isMobileFilterOpen}
           onCloseMobileFilter={onCloseMobileFilter}
           onSelectProperty={onSelectProperty}

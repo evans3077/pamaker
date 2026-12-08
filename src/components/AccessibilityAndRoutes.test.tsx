@@ -6,6 +6,8 @@ import { PROPERTIES } from '../data/properties';
 import { ViewingBookingModal } from './ViewingBookingModal';
 import { PropertyDetailModal } from './PropertyDetailModal';
 import { FaqSection } from './FaqSection';
+import { FilterSidebar } from './FilterSidebar';
+import { DEFAULT_FILTERS } from '../utils/propertySearch';
 import { useState } from 'react';
 
 beforeEach(() => {
@@ -384,5 +386,59 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       await screen.findByRole('button', { name: /Print \/ Save PDF Dossier/i })
     ).toBeInTheDocument();
     detail.unmount();
+  });
+
+  test('FilterSidebar supports collapsible filter groups, expand/collapse all, and desktop collapse', () => {
+    let collapsed = false;
+    render(
+      <FilterSidebar
+        filters={{ ...DEFAULT_FILTERS, locationNodes: ['Kilimani', 'Runda'] }}
+        onChange={() => {}}
+        onReset={() => {}}
+        currency="KES"
+        resultCount={4}
+        isMobileDrawerOpen={false}
+        onCloseMobileDrawer={() => {}}
+        isDesktopVisible={true}
+        onCollapseDesktop={() => {
+          collapsed = true;
+        }}
+      />
+    );
+
+    const aside = screen.getByRole('complementary', {
+      name: /Property Search Filters/i,
+    });
+
+    const intentBtn = within(aside).getByRole('button', {
+      name: /Listing Intent/i,
+    });
+    const amenitiesBtn = within(aside).getByRole('button', {
+      name: /Amenities & Utilities/i,
+    });
+    const neighborhoodsBtn = within(aside).getByRole('button', {
+      name: /Nairobi Neighborhoods/i,
+    });
+
+    expect(intentBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(amenitiesBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(within(neighborhoodsBtn).getByText('2')).toBeInTheDocument();
+
+    fireEvent.click(intentBtn);
+    expect(intentBtn).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(amenitiesBtn);
+    expect(amenitiesBtn).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(within(aside).getByRole('button', { name: /Expand all/i }));
+    expect(intentBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(aside).getByRole('button', { name: /Collapse all/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(aside).getByRole('button', { name: /Collapse filter panel/i })
+    );
+    expect(collapsed).toBe(true);
   });
 });

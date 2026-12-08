@@ -50,6 +50,7 @@ interface SplitSearchLayoutProps {
   shortlistIds: string[];
   onToggleShortlist: (id: string) => void;
   showDesktopSidebar: boolean;
+  onCollapseDesktopSidebar?: () => void;
   isMobileFilterOpen: boolean;
   onCloseMobileFilter: () => void;
   onSelectProperty: (property: Property) => void;
@@ -71,6 +72,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   shortlistIds,
   onToggleShortlist,
   showDesktopSidebar,
+  onCollapseDesktopSidebar,
   isMobileFilterOpen,
   onCloseMobileFilter,
   onSelectProperty,
@@ -153,6 +155,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         isMobileDrawerOpen={isMobileFilterOpen}
         onCloseMobileDrawer={onCloseMobileFilter}
         isDesktopVisible={showDesktopSidebar}
+        onCollapseDesktop={onCollapseDesktopSidebar}
       />
 
       {/* Tablet View Switcher Bar (768px - 1023px) */}

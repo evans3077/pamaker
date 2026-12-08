@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { RotateCcw, X } from 'lucide-react';
+import React, { useId, useRef, useState } from 'react';
+import { ChevronDown, PanelLeftClose, RotateCcw, X } from 'lucide-react';
 import {
   CurrencyCode,
   ListingPurpose,
@@ -18,7 +18,77 @@ interface FilterSidebarProps {
   isMobileDrawerOpen: boolean;
   onCloseMobileDrawer: () => void;
   isDesktopVisible: boolean;
+  onCollapseDesktop?: () => void;
 }
+
+type FilterSectionKey =
+  | 'intent'
+  | 'category'
+  | 'neighborhoods'
+  | 'budget'
+  | 'bedrooms'
+  | 'amenities';
+
+interface CollapsibleFilterGroupProps {
+  title: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  activeCount?: number;
+  children: React.ReactNode;
+  withTopDivider?: boolean;
+}
+
+const CollapsibleFilterGroup: React.FC<CollapsibleFilterGroupProps> = ({
+  title,
+  isOpen,
+  onToggle,
+  activeCount = 0,
+  children,
+  withTopDivider = true,
+}) => {
+  const panelId = useId();
+
+  return (
+    <div className={withTopDivider ? 'pt-3.5 border-t border-[#E4E2DD]' : ''}>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className="w-full flex items-center justify-between gap-2 py-1 text-left group cursor-pointer"
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          <span className="text-xs font-semibold text-[#141517] group-hover:text-[#1B5E3A] transition-colors">
+            {title}
+          </span>
+          {activeCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-semibold tabular-nums rounded-full bg-[#F3F8F5] text-[#14452B] border border-[#C89B3C]/60">
+              {activeCount}
+            </span>
+          )}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 text-[#54575F] group-hover:text-[#1B5E3A] shrink-0 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-[#1B5E3A]' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      <div
+        id={panelId}
+        aria-hidden={!isOpen}
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+          isOpen
+            ? 'grid-rows-[1fr] opacity-100 mt-2.5'
+            : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="overflow-hidden">{children}</div>
+      </div>
+    </div>
+  );
+};
 
 const PURPOSES: { value: ListingPurpose; label: string }[] = [
   { value: 'all', label: 'All Intents' },
@@ -68,8 +138,36 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   isMobileDrawerOpen,
   onCloseMobileDrawer,
   isDesktopVisible,
+  onCollapseDesktop,
 }) => {
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
+
+  const [openSections, setOpenSections] = useState<
+    Record<FilterSectionKey, boolean>
+  >(() => ({
+    intent: true,
+    category: true,
+    neighborhoods: true,
+    budget:
+      filters.minPriceKes !== null || filters.maxPriceKes !== null,
+    bedrooms:
+      filters.minBedrooms !== null ||
+      filters.readyTitleOnly ||
+      filters.offPlanOnly,
+    amenities:
+      filters.allEnsuite ||
+      filters.dsq ||
+      filters.backupGenerator ||
+      filters.borehole ||
+      filters.swimmingPool ||
+      filters.gym ||
+      filters.lift ||
+      filters.gatedCommunity,
+  }));
+
+  const toggleSection = (key: FilterSectionKey) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   useModalAccessibility({
     isOpen: isMobileDrawerOpen,
@@ -100,13 +198,17 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     return currency === 'KES' ? parsed : Math.round(parsed * KES_PER_USD);
   };
 
-  const activeFilterCount =
-    (filters.purpose !== 'all' ? 1 : 0) +
-    (filters.category !== 'all' ? 1 : 0) +
-    filters.locationNodes.length +
+  const intentCount = filters.purpose !== 'all' ? 1 : 0;
+  const categoryCount = filters.category !== 'all' ? 1 : 0;
+  const neighborhoodCount = filters.locationNodes.length;
+  const budgetCount =
     (filters.minPriceKes !== null ? 1 : 0) +
-    (filters.maxPriceKes !== null ? 1 : 0) +
+    (filters.maxPriceKes !== null ? 1 : 0);
+  const bedroomTitleCount =
     (filters.minBedrooms !== null ? 1 : 0) +
+    (filters.readyTitleOnly ? 1 : 0) +
+    (filters.offPlanOnly ? 1 : 0);
+  const amenitiesCount =
     (filters.allEnsuite ? 1 : 0) +
     (filters.dsq ? 1 : 0) +
     (filters.backupGenerator ? 1 : 0) +
@@ -114,14 +216,33 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     (filters.swimmingPool ? 1 : 0) +
     (filters.gym ? 1 : 0) +
     (filters.lift ? 1 : 0) +
-    (filters.gatedCommunity ? 1 : 0) +
-    (filters.readyTitleOnly ? 1 : 0) +
-    (filters.offPlanOnly ? 1 : 0);
+    (filters.gatedCommunity ? 1 : 0);
+
+  const activeFilterCount =
+    intentCount +
+    categoryCount +
+    neighborhoodCount +
+    budgetCount +
+    bedroomTitleCount +
+    amenitiesCount;
+
+  const allExpanded = Object.values(openSections).every(Boolean);
+  const toggleAllSections = () => {
+    const nextVal = !allExpanded;
+    setOpenSections({
+      intent: nextVal,
+      category: nextVal,
+      neighborhoods: nextVal,
+      budget: nextVal,
+      bedrooms: nextVal,
+      amenities: nextVal,
+    });
+  };
 
   const sidebarContent = (
-    <div className="space-y-5 pb-4">
+    <div className="space-y-3.5 pb-4">
       {/* Header inside sidebar */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#E4E2DD]">
+      <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E4E2DD]">
         <div>
           <h2 className="text-base font-semibold text-[#141517] font-sans">
             Filter Residences
@@ -131,246 +252,303 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             {activeFilterCount > 0 ? ` · ${activeFilterCount} active` : ''}
           </p>
         </div>
+        <div className="flex items-center gap-1 shrink-0">
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-[#1B5E3A] hover:text-[#14452B] hover:bg-[#F3F8F5] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Reset</span>
+            </button>
+          )}
+          {onCollapseDesktop && (
+            <button
+              type="button"
+              onClick={onCollapseDesktop}
+              title="Collapse filter panel"
+              aria-label="Collapse filter panel"
+              className="hidden lg:inline-flex items-center justify-center p-1.5 rounded-md text-[#54575F] hover:text-[#14452B] hover:bg-[#F3F8F5] transition-colors cursor-pointer"
+            >
+              <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between text-[11px]">
+        <span className="text-[#54575F]">Sections</span>
         <button
           type="button"
-          onClick={onReset}
-          className="inline-flex items-center gap-1 px-2 py-1 -mr-2 rounded-md text-xs font-medium text-[#1B5E3A] hover:text-[#14452B] hover:bg-[#F3F8F5] transition-colors whitespace-nowrap cursor-pointer"
+          onClick={toggleAllSections}
+          className="font-medium text-[#1B5E3A] hover:text-[#14452B] hover:underline cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Reset</span>
+          {allExpanded ? 'Collapse all' : 'Expand all'}
         </button>
       </div>
 
       {/* 1. Listing Intent */}
-      <fieldset>
-        <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-          Listing Intent
-        </legend>
-        <div className="grid grid-cols-2 gap-1.5">
-          {PURPOSES.map((p) => {
-            const active = filters.purpose === p.value;
-            return (
-              <button
-                key={p.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onChange({ ...filters, purpose: p.value })}
-                className={`px-2.5 py-2 text-xs font-medium rounded-lg border text-left transition-all duration-150 cursor-pointer ${
-                  active
-                    ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#1B5E3A] shadow-xs'
-                    : 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD] hover:bg-[#F3F8F5] hover:border-[#1B5E3A]/45 hover:text-[#1B5E3A]'
-                }`}
-              >
-                {p.label}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      {/* 2. Property Vertical */}
-      <fieldset>
-        <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-          Property Category
-        </legend>
-        <div className="space-y-1.5">
-          {CATEGORIES.map((c) => {
-            const active = filters.category === c.value;
-            return (
-              <label
-                key={c.value}
-                className={`flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg border cursor-pointer transition-all duration-150 ${
-                  active
-                    ? 'bg-[#F3F8F5] text-[#141517] border-[#1B5E3A] shadow-2xs hover:bg-[#EAF3EE]'
-                    : 'bg-white text-[#54575F] border-[#E4E2DD] hover:bg-[#FAF9F6] hover:border-[#1B5E3A]/45 hover:text-[#141517]'
-                }`}
-              >
-                <span>{c.label}</span>
-                <input
-                  type="radio"
-                  name="property-category"
-                  value={c.value}
-                  checked={active}
-                  onChange={() =>
-                    onChange({
-                      ...filters,
-                      category: c.value,
-                    })
-                  }
-                  className="accent-[#1B5E3A] cursor-pointer"
-                />
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      {/* 3. Nairobi Neighborhood Nodes */}
-      <fieldset>
-        <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-          Nairobi Neighborhoods
-        </legend>
-        <div className="grid grid-cols-2 gap-1.5">
-          {KENYAN_NODES.map((node) => {
-            const checked = filters.locationNodes.includes(node);
-            const spanTwo = node.length > 16;
-            return (
-              <label
-                key={node}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] leading-tight rounded-md border cursor-pointer transition-all duration-150 ${
-                  spanTwo ? 'col-span-2' : ''
-                } ${
-                  checked
-                    ? 'bg-[#F3F8F5] border-[#1B5E3A] text-[#141517] font-medium hover:bg-[#EAF3EE]'
-                    : 'bg-white border-[#E4E2DD] text-[#54575F] hover:bg-[#FAF9F6] hover:border-[#1B5E3A]/45 hover:text-[#141517]'
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => toggleNode(node)}
-                  className="accent-[#1B5E3A] rounded shrink-0 cursor-pointer"
-                />
-                <span>{node}</span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      {/* 4. Budget Range */}
-      <fieldset>
-        <legend className="text-xs font-semibold text-[#141517] mb-2">
-          Price / Rate Range ({currency})
-        </legend>
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label
-              htmlFor="filter-min-price"
-              className="block text-[11px] text-[#54575F] mb-1"
-            >
-              Min ({currency})
-            </label>
-            <input
-              id="filter-min-price"
-              type="number"
-              min={0}
-              placeholder="Any"
-              value={toDisplayMoney(filters.minPriceKes)}
-              onChange={(e) =>
-                onChange({
-                  ...filters,
-                  minPriceKes: fromDisplayMoney(e.target.value),
-                })
-              }
-              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md transition-colors hover:bg-white hover:border-[#1B5E3A]/50 focus:bg-white focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="filter-max-price"
-              className="block text-[11px] text-[#54575F] mb-1"
-            >
-              Max ({currency})
-            </label>
-            <input
-              id="filter-max-price"
-              type="number"
-              min={0}
-              placeholder="Any"
-              value={toDisplayMoney(filters.maxPriceKes)}
-              onChange={(e) =>
-                onChange({
-                  ...filters,
-                  maxPriceKes: fromDisplayMoney(e.target.value),
-                })
-              }
-              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md transition-colors hover:bg-white hover:border-[#1B5E3A]/50 focus:bg-white focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
-            />
-          </div>
-        </div>
-      </fieldset>
-
-      {/* 5. Bedrooms & Development Stage */}
-      <fieldset className="pt-4 border-t border-[#E4E2DD]">
-        <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-          Bedrooms &amp; Title Status
-        </legend>
-        <div className="mb-3">
-          <span className="block text-[11px] text-[#54575F] mb-1.5">
-            Minimum Bedrooms
-          </span>
-          <div className="flex items-center gap-1">
-            {[null, 1, 2, 3, 4, 5].map((num) => {
-              const active = filters.minBedrooms === num;
+      <CollapsibleFilterGroup
+        title="Listing Intent"
+        isOpen={openSections.intent}
+        onToggle={() => toggleSection('intent')}
+        activeCount={intentCount}
+        withTopDivider={false}
+      >
+        <fieldset>
+          <legend className="sr-only">Listing Intent</legend>
+          <div className="grid grid-cols-2 gap-1.5">
+            {PURPOSES.map((p) => {
+              const active = filters.purpose === p.value;
               return (
                 <button
-                  key={String(num)}
+                  key={p.value}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => onChange({ ...filters, minBedrooms: num })}
-                  className={`flex-1 py-1.5 text-xs font-medium rounded border tabular-nums transition-all duration-150 cursor-pointer ${
+                  onClick={() => onChange({ ...filters, purpose: p.value })}
+                  className={`px-2.5 py-2 text-xs font-medium rounded-lg border text-left transition-all duration-150 cursor-pointer ${
                     active
                       ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#1B5E3A] shadow-xs'
-                      : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F3F8F5] hover:border-[#1B5E3A]/45 hover:text-[#1B5E3A]'
+                      : 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD] hover:bg-[#F3F8F5] hover:border-[#1B5E3A]/45 hover:text-[#1B5E3A]'
                   }`}
                 >
-                  {num === null ? 'Any' : `${num}+`}
+                  {p.label}
                 </button>
               );
             })}
           </div>
-        </div>
-        <div className="space-y-0.5">
-          <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
-            <input
-              type="checkbox"
-              checked={filters.readyTitleOnly}
-              onChange={(e) =>
-                onChange({ ...filters, readyTitleOnly: e.target.checked })
-              }
-              className="accent-[#1B5E3A] shrink-0 cursor-pointer"
-            />
-            <span>Verified Title / Sectional Deed</span>
-          </label>
-          <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
-            <input
-              type="checkbox"
-              checked={filters.offPlanOnly}
-              onChange={(e) =>
-                onChange({ ...filters, offPlanOnly: e.target.checked })
-              }
-              className="accent-[#1B5E3A] shrink-0 cursor-pointer"
-            />
-            <span>Off-Plan / Milestone Plans</span>
-          </label>
-        </div>
-      </fieldset>
+        </fieldset>
+      </CollapsibleFilterGroup>
 
-      {/* 6. Luxury Amenities & Utilities */}
-      <fieldset className="pt-4 border-t border-[#E4E2DD]">
-        <legend className="text-xs font-semibold text-[#141517] mb-2.5">
-          Amenities &amp; Utilities
-        </legend>
-        <div className="space-y-0.5">
-          {LUXURY_UTILITY_FLAGS.map((flag) => (
-            <label
-              key={flag.key}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]"
-            >
+      {/* 2. Property Vertical */}
+      <CollapsibleFilterGroup
+        title="Property Category"
+        isOpen={openSections.category}
+        onToggle={() => toggleSection('category')}
+        activeCount={categoryCount}
+      >
+        <fieldset>
+          <legend className="sr-only">Property Category</legend>
+          <div className="space-y-1.5">
+            {CATEGORIES.map((c) => {
+              const active = filters.category === c.value;
+              return (
+                <label
+                  key={c.value}
+                  className={`flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg border cursor-pointer transition-all duration-150 ${
+                    active
+                      ? 'bg-[#F3F8F5] text-[#141517] border-[#1B5E3A] shadow-2xs hover:bg-[#EAF3EE]'
+                      : 'bg-white text-[#54575F] border-[#E4E2DD] hover:bg-[#FAF9F6] hover:border-[#1B5E3A]/45 hover:text-[#141517]'
+                  }`}
+                >
+                  <span>{c.label}</span>
+                  <input
+                    type="radio"
+                    name="property-category"
+                    value={c.value}
+                    checked={active}
+                    onChange={() =>
+                      onChange({
+                        ...filters,
+                        category: c.value,
+                      })
+                    }
+                    className="accent-[#1B5E3A] cursor-pointer"
+                  />
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      </CollapsibleFilterGroup>
+
+      {/* 3. Nairobi Neighborhood Nodes */}
+      <CollapsibleFilterGroup
+        title="Nairobi Neighborhoods"
+        isOpen={openSections.neighborhoods}
+        onToggle={() => toggleSection('neighborhoods')}
+        activeCount={neighborhoodCount}
+      >
+        <fieldset>
+          <legend className="sr-only">Nairobi Neighborhoods</legend>
+          <div className="grid grid-cols-2 gap-1.5">
+            {KENYAN_NODES.map((node) => {
+              const checked = filters.locationNodes.includes(node);
+              const spanTwo = node.length > 16;
+              return (
+                <label
+                  key={node}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] leading-tight rounded-md border cursor-pointer transition-all duration-150 ${
+                    spanTwo ? 'col-span-2' : ''
+                  } ${
+                    checked
+                      ? 'bg-[#F3F8F5] border-[#1B5E3A] text-[#141517] font-medium hover:bg-[#EAF3EE]'
+                      : 'bg-white border-[#E4E2DD] text-[#54575F] hover:bg-[#FAF9F6] hover:border-[#1B5E3A]/45 hover:text-[#141517]'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleNode(node)}
+                    className="accent-[#1B5E3A] rounded shrink-0 cursor-pointer"
+                  />
+                  <span>{node}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      </CollapsibleFilterGroup>
+
+      {/* 4. Budget Range */}
+      <CollapsibleFilterGroup
+        title={`Price / Rate Range (${currency})`}
+        isOpen={openSections.budget}
+        onToggle={() => toggleSection('budget')}
+        activeCount={budgetCount}
+      >
+        <fieldset>
+          <legend className="sr-only">Price / Rate Range ({currency})</legend>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label
+                htmlFor="filter-min-price"
+                className="block text-[11px] text-[#54575F] mb-1"
+              >
+                Min ({currency})
+              </label>
+              <input
+                id="filter-min-price"
+                type="number"
+                min={0}
+                placeholder="Any"
+                value={toDisplayMoney(filters.minPriceKes)}
+                onChange={(e) =>
+                  onChange({
+                    ...filters,
+                    minPriceKes: fromDisplayMoney(e.target.value),
+                  })
+                }
+                className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md transition-colors hover:bg-white hover:border-[#1B5E3A]/50 focus:bg-white focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="filter-max-price"
+                className="block text-[11px] text-[#54575F] mb-1"
+              >
+                Max ({currency})
+              </label>
+              <input
+                id="filter-max-price"
+                type="number"
+                min={0}
+                placeholder="Any"
+                value={toDisplayMoney(filters.maxPriceKes)}
+                onChange={(e) =>
+                  onChange({
+                    ...filters,
+                    maxPriceKes: fromDisplayMoney(e.target.value),
+                  })
+                }
+                className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md transition-colors hover:bg-white hover:border-[#1B5E3A]/50 focus:bg-white focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
+              />
+            </div>
+          </div>
+        </fieldset>
+      </CollapsibleFilterGroup>
+
+      {/* 5. Bedrooms & Development Stage */}
+      <CollapsibleFilterGroup
+        title="Bedrooms & Title Status"
+        isOpen={openSections.bedrooms}
+        onToggle={() => toggleSection('bedrooms')}
+        activeCount={bedroomTitleCount}
+      >
+        <fieldset>
+          <legend className="sr-only">Bedrooms &amp; Title Status</legend>
+          <div className="mb-3">
+            <span className="block text-[11px] text-[#54575F] mb-1.5">
+              Minimum Bedrooms
+            </span>
+            <div className="flex items-center gap-1">
+              {[null, 1, 2, 3, 4, 5].map((num) => {
+                const active = filters.minBedrooms === num;
+                return (
+                  <button
+                    key={String(num)}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onChange({ ...filters, minBedrooms: num })}
+                    className={`flex-1 py-1.5 text-xs font-medium rounded border tabular-nums transition-all duration-150 cursor-pointer ${
+                      active
+                        ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#1B5E3A] shadow-xs'
+                        : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F3F8F5] hover:border-[#1B5E3A]/45 hover:text-[#1B5E3A]'
+                    }`}
+                  >
+                    {num === null ? 'Any' : `${num}+`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="space-y-0.5">
+            <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
               <input
                 type="checkbox"
-                checked={filters[flag.key]}
+                checked={filters.readyTitleOnly}
                 onChange={(e) =>
-                  onChange({ ...filters, [flag.key]: e.target.checked })
+                  onChange({ ...filters, readyTitleOnly: e.target.checked })
                 }
                 className="accent-[#1B5E3A] shrink-0 cursor-pointer"
               />
-              <span>{flag.label}</span>
+              <span>Verified Title / Sectional Deed</span>
             </label>
-          ))}
-        </div>
-      </fieldset>
+            <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
+              <input
+                type="checkbox"
+                checked={filters.offPlanOnly}
+                onChange={(e) =>
+                  onChange({ ...filters, offPlanOnly: e.target.checked })
+                }
+                className="accent-[#1B5E3A] shrink-0 cursor-pointer"
+              />
+              <span>Off-Plan / Milestone Plans</span>
+            </label>
+          </div>
+        </fieldset>
+      </CollapsibleFilterGroup>
+
+      {/* 6. Luxury Amenities & Utilities */}
+      <CollapsibleFilterGroup
+        title="Amenities & Utilities"
+        isOpen={openSections.amenities}
+        onToggle={() => toggleSection('amenities')}
+        activeCount={amenitiesCount}
+      >
+        <fieldset>
+          <legend className="sr-only">Amenities &amp; Utilities</legend>
+          <div className="space-y-0.5">
+            {LUXURY_UTILITY_FLAGS.map((flag) => (
+              <label
+                key={flag.key}
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]"
+              >
+                <input
+                  type="checkbox"
+                  checked={filters[flag.key]}
+                  onChange={(e) =>
+                    onChange({ ...filters, [flag.key]: e.target.checked })
+                  }
+                  className="accent-[#1B5E3A] shrink-0 cursor-pointer"
+                />
+                <span>{flag.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </CollapsibleFilterGroup>
     </div>
   );
 
