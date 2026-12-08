@@ -13,12 +13,12 @@ export interface PinPointInput {
   lng: number;
 }
 
-// Nairobi & Kiambu spatial projection frame (padded east/west so edge pills never clip)
+// Nairobi prime residential arc spatial projection frame (padded so edge pills never clip)
 export const MAP_BOUNDS_FRAME = {
-  latMin: -1.365,
-  latMax: -1.12,
-  lngMin: 36.685,
-  lngMax: 37.005,
+  latMin: -1.325,
+  latMax: -1.19,
+  lngMin: 36.73,
+  lngMax: 36.875,
 } as const;
 
 export function projectCoordinate(

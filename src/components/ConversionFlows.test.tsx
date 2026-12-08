@@ -13,7 +13,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
   test('renders dedicated /property/:slug dossier page with mortgage calculator, wayfinding, and back-to-search filters', async () => {
     render(
       <MemoryRouter
-        initialEntries={['/property/5-bedroom-architectural-villa-karen']}
+        initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}
       >
         <App />
       </MemoryRouter>
@@ -22,10 +22,10 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /5-Bedroom Contemporary Stone & Cedar Villa on Half Acre/i,
+        name: /Brand-New 4-Bedroom Luxury Villa \+ DSQ in Runda/i,
       })
     ).toBeInTheDocument();
-    expect(document.title).toContain('Karen');
+    expect(document.title).toContain('Runda');
 
     // Switch to Mortgage & Stamp Duty tab
     const calcTab = screen.getByRole('tab', {
@@ -42,7 +42,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     fireEvent.click(wayfindingTab);
     expect(
-      screen.getByText(/Galleria Mall roundabout/i)
+      screen.getByText(/Limuru Road past Village Market/i)
     ).toBeInTheDocument();
   });
 
@@ -102,8 +102,8 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     const href = whatsappLink.getAttribute('href') ?? '';
     expect(href).toMatch(/^https:\/\/wa\.me\/254712942742\?text=/);
-    expect(decodeURIComponent(href)).toContain('PM-APT-104');
-    expect(decodeURIComponent(href)).toContain('KE-RES-208');
+    expect(decodeURIComponent(href)).toContain('PM-RUN-101');
+    expect(decodeURIComponent(href)).toContain('PM-PEP-102');
 
     // Book Combined Viewing Tour inside drawer
     fireEvent.click(
@@ -135,7 +135,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
   test('validates ViewingBookingModal, unlocks privacy zone pin on confirmation, and encodes WhatsApp ref', async () => {
     render(
       <MemoryRouter
-        initialEntries={['/property/5-bedroom-architectural-villa-karen']}
+        initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}
       >
         <App />
       </MemoryRouter>
@@ -316,14 +316,14 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
 
     render(
       <MemoryRouter
-        initialEntries={['/property/5-bedroom-architectural-villa-karen']}
+        initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}
       >
         <App />
       </MemoryRouter>
     );
     const detailBand = document.getElementById('conversion-band')!;
     expect(
-      within(detailBand).getByText(/Direct Listing Desk · KE-RES-208/i)
+      within(detailBand).getByText(/Direct Listing Desk · PM-RUN-101/i)
     ).toBeInTheDocument();
     expect(
       within(detailBand).getByRole('button', {

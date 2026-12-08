@@ -115,22 +115,9 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
     originPanY: 0,
   });
 
-  const { nairobiProperties, coastalProperties } = useMemo(() => {
-    const nairobi: Property[] = [];
-    const coastal: Property[] = [];
-    properties.forEach((p) => {
-      if (p.lat < -2.0) {
-        coastal.push(p);
-      } else {
-        nairobi.push(p);
-      }
-    });
-    return { nairobiProperties: nairobi, coastalProperties: coastal };
-  }, [properties]);
-
   const separatedPins = useMemo(
-    () => computeSeparatedPinPositions(nairobiProperties, zoom, panOffset),
-    [nairobiProperties, zoom, panOffset]
+    () => computeSeparatedPinPositions(properties, zoom, panOffset),
+    [properties, zoom, panOffset]
   );
 
   const selectedProperty = useMemo(
@@ -185,7 +172,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   // Two-way card-hover sync: smoothly bring off-center highlighted pins into comfortable view
   useEffect(() => {
     if (!highlightedPropertyId || isDragging || searchAsMapMoves) return;
-    const target = nairobiProperties.find((p) => p.id === highlightedPropertyId);
+    const target = properties.find((p) => p.id === highlightedPropertyId);
     if (!target) return;
 
     const currentPos = projectCoordinate(target.lat, target.lng, zoom, panOffset);
@@ -202,7 +189,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         y: clampPan(prev.y + shiftY * 0.65),
       }));
     }
-  }, [highlightedPropertyId, nairobiProperties, isDragging, searchAsMapMoves, zoom, panOffset]);
+  }, [highlightedPropertyId, properties, isDragging, searchAsMapMoves, zoom, panOffset]);
 
   const handleZoom = (delta: number) => {
     const nextZoom = Math.min(2.2, Math.max(0.85, +(zoom + delta).toFixed(2)));
@@ -268,14 +255,15 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   const isSatellite = basemap === 'satellite';
 
   const zoneLabels = [
-    { name: 'Runda', lat: -1.212, lng: 36.812 },
-    { name: 'Ridgeways', lat: -1.214, lng: 36.854 },
-    { name: 'General Mathenge', lat: -1.246, lng: 36.794 },
-    { name: 'Loresho', lat: -1.242, lng: 36.752 },
-    { name: 'Westlands', lat: -1.258, lng: 36.816 },
-    { name: 'Lavington', lat: -1.278, lng: 36.758 },
-    { name: 'Kilimani', lat: -1.298, lng: 36.795 },
-    { name: 'Karen', lat: -1.351, lng: 36.735 },
+    { name: 'Runda', lat: -1.208, lng: 36.814 },
+    { name: 'Ridgeways', lat: -1.214, lng: 36.848 },
+    { name: 'Loresho', lat: -1.238, lng: 36.756 },
+    { name: 'General Mathenge', lat: -1.249, lng: 36.803 },
+    { name: 'Westlands', lat: -1.266, lng: 36.814 },
+    { name: 'Riverside', lat: -1.273, lng: 36.794 },
+    { name: 'Kileleshwa', lat: -1.278, lng: 36.774 },
+    { name: 'Lavington', lat: -1.287, lng: 36.755 },
+    { name: 'Kilimani', lat: -1.30, lng: 36.792 },
   ];
 
   return (
@@ -307,15 +295,11 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         Skip map to property list ({properties.length})
       </button>
       <p className="sr-only">
-        Interactive neighborhood map showing {nairobiProperties.length} Nairobi
-        residential property pins
-        {coastalProperties.length > 0
-          ? ` and ${coastalProperties.length} coastal pins`
-          : ''}
-        . Use the Skip map button or List View at any time to browse every
-        listing in accessible card order.
+        Interactive neighborhood map showing {properties.length} Nairobi
+        residential property pins. Use the Skip map button or List View at any
+        time to browse every listing in accessible card order.
       </p>
-      {/* Cartographic Arterial Corridors SVG (Nairobi / Kiambu) */}
+      {/* Cartographic Arterial Corridors SVG (Nairobi Prime Residential Arc) */}
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
@@ -325,53 +309,53 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         <g
           transform={`translate(${50 + panOffset.x}, ${50 + panOffset.y}) scale(${zoom}) translate(-50, -50)`}
         >
-          {/* Green Belt / Parks (Karura, Ngong Forest, Nairobi NP) */}
+          {/* Green Belts: Karura Forest & Ngong Road Forest Reserve */}
           <ellipse
-            cx="40"
+            cx="64"
             cy="35"
-            rx="10"
-            ry="7"
-            fill={isSatellite ? '#253B2E' : '#DCE4D3'}
-          />
-          <ellipse
-            cx="20"
-            cy="88"
-            rx="18"
+            rx="15"
             ry="11"
             fill={isSatellite ? '#253B2E' : '#DCE4D3'}
           />
           <ellipse
-            cx="65"
-            cy="92"
-            rx="22"
-            ry="12"
-            fill={isSatellite ? '#24362B' : '#DFE6D5'}
+            cx="18"
+            cy="88"
+            rx="16"
+            ry="9"
+            fill={isSatellite ? '#253B2E' : '#DCE4D3'}
           />
 
-          {/* Waiyaki Way -> Mombasa Rd (A104 / Expressway) */}
+          {/* Waiyaki Way / Nairobi Expressway (NW -> CBD SE) */}
           <path
-            d="M 10 38 Q 42 56 62 72 T 96 90"
+            d="M 4 44 Q 36 52 58 60 T 96 74"
             fill="none"
             stroke={isSatellite ? '#4A5B50' : '#FFFFFF'}
             strokeWidth="1.4"
           />
-          {/* Thika Superhighway */}
+          {/* Limuru Road & UN Avenue (Runda / Gigiri) */}
           <path
-            d="M 48 64 Q 62 38 82 6"
+            d="M 50 56 Q 53 32 58 6"
             fill="none"
             stroke={isSatellite ? '#4A5B50' : '#FFFFFF'}
-            strokeWidth="1.3"
+            strokeWidth="1.2"
           />
-          {/* Ngong Road / Karen */}
+          {/* Kiambu Road / Ridgeways */}
           <path
-            d="M 42 66 Q 25 76 6 88"
+            d="M 62 56 Q 74 34 86 8"
+            fill="none"
+            stroke={isSatellite ? '#4A5B50' : '#FFFFFF'}
+            strokeWidth="1.1"
+          />
+          {/* Ngong Road & Argwings Kodhek (Kilimani / Lavington) */}
+          <path
+            d="M 56 76 Q 36 80 12 86"
             fill="none"
             stroke={isSatellite ? '#3F4E45' : '#F7F5EE'}
             strokeWidth="1.1"
           />
-          {/* Southern & Eastern Bypass */}
+          {/* Ring Road Westlands -> Kilimani */}
           <path
-            d="M 12 85 Q 48 82 78 78 T 90 18"
+            d="M 52 52 Q 44 65 40 78"
             fill="none"
             stroke={isSatellite ? '#5F6F64' : '#E5DEC9'}
             strokeWidth="1.0"
@@ -484,6 +468,8 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 <span>
                   {lm.id === 'village-market'
                     ? 'Village Market'
+                    : lm.id === 'westgate'
+                    ? 'Westgate Mall'
                     : lm.id === 'sarit'
                     ? 'Sarit Centre'
                     : lm.id === 'yaya'
@@ -497,8 +483,8 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           );
         })}
 
-      {/* Nairobi & Kiambu Property Price Pins (with Overlap Separation) */}
-      {nairobiProperties.map((property) => {
+      {/* Nairobi Residential Property Price Pins (with Overlap Separation) */}
+      {properties.map((property) => {
         const pos = separatedPins[property.id];
         if (!pos || pos.x < -5 || pos.x > 105 || pos.y < -5 || pos.y > 105) {
           return null;
@@ -558,56 +544,6 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           </div>
         );
       })}
-
-      {/* Kenyan Coast Inset (Diani & Nyali) */}
-      {coastalProperties.length > 0 && (
-        <div
-          aria-label="Kenyan Coast inset map"
-          className={`absolute top-24 sm:top-14 left-3 z-20 rounded-xl border p-2.5 shadow-sm backdrop-blur-xs ${
-            isSatellite
-              ? 'bg-[#141517]/85 border-white/20 text-white'
-              : 'bg-white/90 border-[#D5D2CA] text-[#141517]'
-          }`}
-        >
-          <p className="text-[10px] font-semibold uppercase tracking-wider opacity-75 mb-1.5">
-            Coast Inset · Diani &amp; Nyali
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {coastalProperties.map((property) => {
-              const isActive =
-                highlightedPropertyId === property.id ||
-                selectedPinId === property.id;
-              const pinLabel = formatPropertyPrice(property, currency, true);
-              return (
-                <button
-                  key={property.id}
-                  ref={(el) => {
-                    pinButtonRefs.current[property.id] = el;
-                  }}
-                  type="button"
-                  onMouseEnter={() => onHoverProperty(property.id)}
-                  onMouseLeave={() => onHoverProperty(null)}
-                  onClick={() =>
-                    setSelectedPinId((prev) =>
-                      prev === property.id ? null : property.id
-                    )
-                  }
-                  aria-expanded={selectedPinId === property.id}
-                  aria-label={`${property.title}, ${pinLabel}`}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border transition-all whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[#1B5E3A] text-white border-[#1B5E3A] ring-4 ring-[#1B5E3A]/25'
-                      : 'bg-[#FAF9F6] text-[#141517] border-[#D5D2CA] hover:border-[#1B5E3A]'
-                  }`}
-                >
-                  {renderCategoryPinIcon(property.category, isActive)}
-                  <span>{pinLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* Compact Pin Category Legend (hidden when preview popover occupies bottom-left) */}
       {!selectedProperty && (

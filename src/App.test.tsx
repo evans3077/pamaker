@@ -68,13 +68,13 @@ describe('Phase 1 Core Architecture, Routing & Unified Search Controls', () => {
 
   test('hydrates #ref= property deep link modal on initial load', async () => {
     render(
-      <MemoryRouter initialEntries={['/#ref=KE-RES-208']}>
+      <MemoryRouter initialEntries={['/#ref=PM-RUN-101']}>
         <App />
       </MemoryRouter>
     );
 
     const dialog = await screen.findByRole('dialog', {
-      name: /5-Bedroom Contemporary Stone & Cedar Villa/i,
+      name: /Brand-New 4-Bedroom Luxury Villa \+ DSQ in Runda/i,
     });
     expect(dialog).toBeInTheDocument();
   });

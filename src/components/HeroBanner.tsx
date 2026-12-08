@@ -58,30 +58,30 @@ interface HeroSlide {
 
 const HERO_SLIDES: HeroSlide[] = [
   {
-    id: 'karen-villa',
-    label: '01. Karen Villas',
-    sublabel: '5-Bed Stone & Cedar Residence · 0.5 Acre Freehold',
+    id: 'runda-villa',
+    label: '01. Runda Villas',
+    sublabel: '4-Bed Luxury Villa + DSQ · Indoor Lift & Private Garden',
     imageUrl: '/src/assets/images/hero_savanna_estates_1795885425300.jpg',
     webpSrcSet:
       '/src/assets/images/hero_savanna_estates_1795885425300-mobile.webp 768w, /src/assets/images/hero_savanna_estates_1795885425300.webp 1280w',
-    alt: 'Contemporary Kenyan stone and cedar villa overlooking landscaped Nairobi gardens at twilight',
-    propertyRef: 'KE-RES-208',
+    alt: 'Contemporary Kenyan stone and timber luxury villa overlooking landscaped Runda gardens at twilight',
+    propertyRef: 'PM-RUN-101',
   },
   {
-    id: 'westlands-penthouse',
-    label: '02. Sky Penthouses',
-    sublabel: 'Westlands & General Mathenge · Private Lifts & Pools',
+    id: 'mathenge-penthouse',
+    label: '02. Mathenge Penthouse',
+    sublabel: 'Forest-Facing 5-Bed Penthouse · Heated Infinity Pools & Spa',
     imageUrl: '/src/assets/images/prop_upperhill_tower_1795886446595.jpg',
-    alt: 'Contemporary residential high-rise penthouse tower overlooking Westlands Nairobi',
-    propertyRef: 'PM-PH-312',
+    alt: 'Forest-facing luxury penthouse tower overlooking Karura canopy in General Mathenge',
+    propertyRef: 'PM-MAT-105',
   },
   {
-    id: 'runda-townhouse',
-    label: '03. Runda Estates',
-    sublabel: 'Runda & Lavington Gated Homes · DSQ & Diplomatic Security',
+    id: 'peponi-villa',
+    label: '03. Peponi Rd Villas',
+    sublabel: '6-Bed Architectural Villa · 2.5-Acre Enclave of 12 Homes',
     imageUrl: '/src/assets/images/prop_runda_townhouse_1795886446738.jpg',
-    alt: 'Gated contemporary stone townhouse residence in Runda Nairobi',
-    propertyRef: 'KE-RES-229',
+    alt: 'Exclusive 6-bedroom architectural luxury villa along Peponi Road in Westlands',
+    propertyRef: 'PM-PEP-102',
   },
 ];
 

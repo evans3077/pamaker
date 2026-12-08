@@ -75,8 +75,8 @@ describe('urlState serialization and parsing', () => {
   });
 
   test('parses #ref= deep links into uppercase property reference codes', () => {
-    expect(parseHashPropertyRef('#ref=pm-apt-104')).toBe('PM-APT-104');
-    expect(parseHashPropertyRef('#ref=KE-RES-208')).toBe('KE-RES-208');
+    expect(parseHashPropertyRef('#ref=pm-run-101')).toBe('PM-RUN-101');
+    expect(parseHashPropertyRef('#ref=PM-PEP-102')).toBe('PM-PEP-102');
     expect(parseHashPropertyRef('#/locations')).toBeNull();
     expect(parseHashPropertyRef('')).toBeNull();
   });

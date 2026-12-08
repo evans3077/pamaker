@@ -36,35 +36,71 @@ export interface CorridorLandingPreset {
 
 export const CORRIDOR_LANDING_PRESETS: CorridorLandingPreset[] = [
   {
-    path: '/villas/karen',
+    path: '/villas/runda',
     category: 'villas',
-    locationNode: 'Karen',
-    seoTitle: 'Karen Luxury Villas & Half-Acre Homes for Sale — Pamaker Homes',
+    locationNode: 'Runda',
+    seoTitle: 'Runda Luxury Villas & Gated Estates for Sale — Pamaker Homes',
     seoDescription:
-      'Browse verified Karen freehold villas, stone-and-cedar family estates, DSQ compounds, and 400m privacy-zone listings with zero viewing fees.',
-    eyebrow: 'Karen Residential Submarket · Nairobi',
-    heading: 'Karen Half-Acre Villas & Freehold Estates',
+      'Browse verified Runda luxury villas with DSQ, indoor private lifts, fitted + dirty kitchens, and gated security with zero viewing fees.',
+    eyebrow: 'Runda Diplomatic Zone · Nairobi',
+    heading: 'Runda Luxury Villas & Gated Diplomatic Estates',
     summary:
-      'Signature half-acre residential compounds in Karen with borehole water, solar-hybrid backup, DSQs, and direct Southern Bypass access.',
-    benchmarkNote: 'Sale KES 70M – 250M+ · Freehold 0.5+ Acre',
+      'Signature 4-bedroom luxury villas in gated Runda courts with indoor lifts, DSQs, private gardens, and quick access to UN Gigiri and Village Market.',
+    benchmarkNote: 'Sale KES 150M – 165M · Gated Community · DSQ & Indoor Lift',
     filters: {
       ...DEFAULT_FILTERS,
       category: 'villas',
-      locationNodes: ['Karen'],
+      locationNodes: ['Runda'],
+    },
+  },
+  {
+    path: '/villas/westlands',
+    category: 'villas',
+    locationNode: 'Westlands',
+    seoTitle: 'Peponi Road & Westlands Architectural Luxury Villas — Pamaker Homes',
+    seoDescription:
+      'Explore exclusive Peponi Road and Westlands luxury villas for sale and rent inside private gated enclaves with DSQ, private gym, and landscaped gardens.',
+    eyebrow: 'Peponi Road & Westlands Enclave · Nairobi',
+    heading: 'Peponi Road & Westlands Luxury Villas',
+    summary:
+      'Architectural 4- to 6-bedroom villas along Peponi Road featuring multi-level layouts, dual kitchens, private gyms, and 2.5-acre gated enclaves.',
+    benchmarkNote: 'Sale KES 145M · Rent USD 3,500/mo · Peponi Road Enclave',
+    filters: {
+      ...DEFAULT_FILTERS,
+      category: 'villas',
+      locationNodes: ['Westlands'],
+    },
+  },
+  {
+    path: '/penthouses/general-mathenge',
+    category: 'penthouses',
+    locationNode: 'General Mathenge',
+    seoTitle: 'General Mathenge Forest-Facing Luxury Penthouses — Pamaker Homes',
+    seoDescription:
+      'Tour 5-bedroom forest-facing penthouses in General Mathenge with German kitchens, heated infinity pools, spa, sauna, and private lift access.',
+    eyebrow: 'General Mathenge Skyline · Nairobi',
+    heading: 'General Mathenge Forest-Facing Luxury Penthouses',
+    summary:
+      'Low-density 3-acre residential sanctuary featuring 5-bedroom penthouses with mahogany floors, heated infinity pools, wellness spa, and 24/7 CCTV.',
+    benchmarkNote: 'Rent USD 6,500/mo · 5 Bed All En-Suite · Forest Views',
+    filters: {
+      ...DEFAULT_FILTERS,
+      category: 'penthouses',
+      locationNodes: ['General Mathenge'],
     },
   },
   {
     path: '/apartments/kilimani',
     category: 'apartments',
     locationNode: 'Kilimani',
-    seoTitle: 'Kilimani Apartments & Furnished Suites — Pamaker Homes',
+    seoTitle: 'Kilimani Apartments near Yaya Centre & French School — Pamaker Homes',
     seoDescription:
-      'Compare verified 2 & 3-bedroom apartments + DSQ in Kilimani near Yaya Centre with heated pools, gyms, lifts, and full backup power.',
+      'Compare verified 2-bedroom master en-suite apartments in Kilimani near Yaya Centre and the French School with lifts and full backup power.',
     eyebrow: 'Kilimani Residential Corridor · Nairobi',
-    heading: 'Kilimani Apartments & Diplomatic Suites',
+    heading: 'Kilimani Apartments near Yaya Centre',
     summary:
-      'Spacious residential apartments near Yaya Centre and Argwings Kodhek Road with all-ensuite bedrooms, resident gyms, and heated pools.',
-    benchmarkNote: 'Sale KES 15M – 35M · Rent KES 90K – 185K/mo',
+      'Convenient modern apartments near Yaya Centre and the French School with open-plan kitchens, high-speed lifts, and full backup generators.',
+    benchmarkNote: 'Rent KES 75K – 80K/mo · Near Yaya Centre & French School',
     filters: {
       ...DEFAULT_FILTERS,
       category: 'apartments',
@@ -72,39 +108,21 @@ export const CORRIDOR_LANDING_PRESETS: CorridorLandingPreset[] = [
     },
   },
   {
-    path: '/penthouses/westlands',
-    category: 'penthouses',
-    locationNode: 'Westlands',
-    seoTitle: 'Westlands Luxury Sky Penthouses & Residences — Pamaker Homes',
+    path: '/apartments/kileleshwa',
+    category: 'apartments',
+    locationNode: 'Kileleshwa',
+    seoTitle: 'Kileleshwa 3 to 5-Bedroom Apartments + DSQ — Pamaker Homes',
     seoDescription:
-      'Explore Westlands duplex penthouses and high-floor apartments near Sarit Centre and Westgate with private lifts, pools, and full backup power.',
-    eyebrow: 'Westlands Skyline District · Nairobi',
-    heading: 'Westlands Sky Penthouses & Luxury Suites',
+      'Discover spacious 3-, 4-, and 5-bedroom all-en-suite apartments with DSQ in Kileleshwa near Valley Arcade and Kasuku Centre.',
+    eyebrow: 'Kileleshwa Residential Hub · Nairobi',
+    heading: 'Kileleshwa All-En-Suite Apartments + DSQ',
     summary:
-      'Panoramic top-floor penthouses and executive apartments around Sarit Centre, Mwanzi Road, and Peponi border.',
-    benchmarkNote: 'Penthouses KES 45M – 95M · Private Lifts & Pools',
+      'Spacious low-density residences near Valley Arcade and Kasuku Centre featuring closed fitted kitchens, swimming pools, gyms, and borehole water.',
+    benchmarkNote: 'Rent KES 150K – 250K/mo · All En-Suite + DSQ',
     filters: {
       ...DEFAULT_FILTERS,
-      category: 'penthouses',
-      locationNodes: ['Westlands'],
-    },
-  },
-  {
-    path: '/villas/runda',
-    category: 'villas',
-    locationNode: 'Runda',
-    seoTitle: 'Runda Diplomatic Villas & Gated Townhouses — Pamaker Homes',
-    seoDescription:
-      'Discover ready-title and off-plan milestone townhouses and villas in Runda five minutes from UN Gigiri and Village Market.',
-    eyebrow: 'Runda Diplomatic Zone · Nairobi',
-    heading: 'Runda Diplomatic Villas & Gated Townhouses',
-    summary:
-      'UN Gigiri diplomatic residences featuring 24-month milestone payment plans, freehold titles, DSQs, and 24/7 gated security.',
-    benchmarkNote: 'Sale KES 60M – 180M+ · 5 mins to UN Gigiri',
-    filters: {
-      ...DEFAULT_FILTERS,
-      category: 'villas',
-      locationNodes: ['Runda'],
+      category: 'apartments',
+      locationNodes: ['Kileleshwa'],
     },
   },
 ];

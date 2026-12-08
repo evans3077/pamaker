@@ -14,8 +14,8 @@ describe('mapProjection & overlap pin separation', () => {
     expect(westlands.y).toBeLessThan(90);
   });
 
-  test('separates Westlands (prop-3, prop-12) and Kilimani (prop-4, prop-9) clusters deterministically', () => {
-    const nairobiPins = PROPERTIES.filter((p) => p.lat > -2.0).map((p) => ({
+  test('separates Peponi/Westlands (prop-2, prop-7) and Loresho (prop-4, prop-6) clusters deterministically', () => {
+    const nairobiPins = PROPERTIES.map((p) => ({
       id: p.id,
       lat: p.lat,
       lng: p.lng,
@@ -26,24 +26,24 @@ describe('mapProjection & overlap pin separation', () => {
       y: 0,
     });
 
-    const p3 = separated['prop-3'];
-    const p12 = separated['prop-12'];
-    expect(p3).toBeDefined();
-    expect(p12).toBeDefined();
+    const p2 = separated['prop-2'];
+    const p7 = separated['prop-7'];
+    expect(p2).toBeDefined();
+    expect(p7).toBeDefined();
 
-    const westlandsDist = Math.hypot(p3.x - p12.x, p3.y - p12.y);
-    expect(westlandsDist).toBeGreaterThan(5);
-    expect(p3.offsetApplied || p12.offsetApplied).toBe(true);
+    const peponiDist = Math.hypot(p2.x - p7.x, p2.y - p7.y);
+    expect(peponiDist).toBeGreaterThan(5);
+    expect(p2.offsetApplied || p7.offsetApplied).toBe(true);
 
     const p4 = separated['prop-4'];
-    const p9 = separated['prop-9'];
-    const kilimaniDist = Math.hypot(p4.x - p9.x, p4.y - p9.y);
-    expect(kilimaniDist).toBeGreaterThan(5);
+    const p6 = separated['prop-6'];
+    const loreshoDist = Math.hypot(p4.x - p6.x, p4.y - p6.y);
+    expect(loreshoDist).toBeGreaterThan(5);
 
-    // Non-overlapping Karen villa keeps exact projected position
-    const p2 = separated['prop-2'];
-    expect(p2.offsetApplied).toBe(false);
-    expect(p2.x).toBeCloseTo(p2.rawX, 5);
-    expect(p2.y).toBeCloseTo(p2.rawY, 5);
+    // Non-overlapping Ridgeways villa keeps exact projected position
+    const p3 = separated['prop-3'];
+    expect(p3.offsetApplied).toBe(false);
+    expect(p3.x).toBeCloseTo(p3.rawX, 5);
+    expect(p3.y).toBeCloseTo(p3.rawY, 5);
   });
 });

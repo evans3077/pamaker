@@ -503,7 +503,7 @@ export function buildAgencyJsonLd(params: {
         '@type': 'RealEstateAgent',
         name: params.brandName,
         telephone: params.phone,
-        priceRange: 'KES 9,500 - KES 250,000,000',
+        priceRange: 'KES 80,000 - KES 150,000,000',
         address: {
           '@type': 'PostalAddress',
           streetAddress: params.officeAddress,

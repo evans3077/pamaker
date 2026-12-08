@@ -11,7 +11,7 @@ import { DEFAULT_FILTERS } from '../utils/propertySearch';
 import { PropertyCard } from './PropertyCard';
 
 const PAGE_SIZE = 6;
-const RECOVERY_NODES = ['Kilimani', 'Westlands', 'Runda', 'Karen'] as const;
+const RECOVERY_NODES = ['Kilimani', 'Westlands', 'Runda', 'Loresho'] as const;
 
 interface PropertyGridProps {
   properties: Property[];

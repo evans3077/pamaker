@@ -44,12 +44,12 @@ describe('Phase 1 Pamaker Homes Config Layer & Semantic Landing Metadata', () =>
   });
 
   test('matchCorridorLandingRoute & getRouteMeta resolve SEO landing metadata cleanly', () => {
-    const villasKaren = matchCorridorLandingRoute('/villas/karen');
-    expect(villasKaren?.category).toBe('villas');
-    expect(villasKaren?.locationNode).toBe('Karen');
+    const villasRunda = matchCorridorLandingRoute('/villas/runda');
+    expect(villasRunda?.category).toBe('villas');
+    expect(villasRunda?.locationNode).toBe('Runda');
 
-    const meta = getRouteMeta('/penthouses/westlands');
-    expect(meta.title).toMatch(/Westlands/i);
+    const meta = getRouteMeta('/penthouses/general-mathenge');
+    expect(meta.title).toMatch(/General Mathenge/i);
     expect(meta.title).toMatch(/Pamaker Homes/i);
     expect(meta.description).toMatch(/penthouses/i);
   });

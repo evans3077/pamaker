@@ -228,8 +228,8 @@ export const MARKET_GUIDES: MarketGuide[] = [
     lastUpdated: '12 Nov 2026',
     methodologyNote:
       'Benchmarked across gated townhouses, half-acre estates, and sky penthouses in Karen, Runda, Ridgeways, Lavington & General Mathenge.',
-    deepLinkPath: '/villas/karen',
-    deepLinkLabel: 'Browse Karen Villas',
+    deepLinkPath: '/villas/westlands',
+    deepLinkLabel: 'Browse Peponi & Westlands Villas',
     title: 'Karen, Runda, Lavington & General Mathenge: Luxury Villas & Penthouses Guide',
     summary:
       'Understand freehold vs. gated court pricing, DSQ layouts, diplomatic security zones, and off-plan milestone structures in Nairobi’s blue-chip suburbs.',

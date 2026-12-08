@@ -104,8 +104,12 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     trigger.focus();
     fireEvent.click(trigger);
 
+    const titleRegex = new RegExp(
+      PROPERTIES[0].title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      'i'
+    );
     const dossierDialog = screen.getByRole('dialog', {
-      name: new RegExp(PROPERTIES[0].title, 'i'),
+      name: titleRegex,
     });
     expect(dossierDialog).toBeInTheDocument();
 
@@ -124,13 +128,13 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: /photo gallery/i })).toBeNull();
     expect(
-      screen.getByRole('dialog', { name: new RegExp(PROPERTIES[0].title, 'i') })
+      screen.getByRole('dialog', { name: titleRegex })
     ).toBeInTheDocument();
 
     // Second Escape closes PropertyDetailModal and restores opener focus
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(
-      screen.queryByRole('dialog', { name: new RegExp(PROPERTIES[0].title, 'i') })
+      screen.queryByRole('dialog', { name: titleRegex })
     ).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });
@@ -192,8 +196,8 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     const emptyStatus = screen.getByRole('status');
     expect(emptyStatus).toHaveTextContent(/no matching residences/i);
 
-    // Click Karen recovery suggestion -> restores Karen result
-    fireEvent.click(within(emptyStatus).getByRole('button', { name: 'Karen' }));
+    // Click Runda recovery suggestion -> restores Runda result
+    fireEvent.click(within(emptyStatus).getByRole('button', { name: 'Runda' }));
     expect(screen.getByText(/Showing 1–1 of 1 verified listing/i)).toBeInTheDocument();
 
     // Reset via Clear all chip -> renders first 6 of 12 and expands to 12 on Show More
@@ -238,7 +242,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       { path: '/reviews', cta: /Connect with an Advisor/i },
       { path: '/guides', cta: /Request Custom Yield Sheet/i },
       {
-        path: '/property/5-bedroom-architectural-villa-karen',
+        path: '/property/4-bedroom-luxury-villa-dsq-runda',
         cta: /Request Property Callback/i,
       },
     ];
@@ -263,18 +267,18 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
 
   test('Semantic corridor landing routes pre-apply filters and display neighborhood context banner', () => {
     render(
-      <MemoryRouter initialEntries={['/villas/karen']}>
+      <MemoryRouter initialEntries={['/villas/runda']}>
         <App />
       </MemoryRouter>
     );
 
     expect(
       screen.getByRole('heading', {
-        name: /Karen Half-Acre Villas & Freehold Estates/i,
+        name: /Runda Luxury Villas & Gated Diplomatic Estates/i,
       })
     ).toBeInTheDocument();
-    expect(document.title).toMatch(/Karen Luxury Villas/i);
-    expect(screen.getByText(/KE-RES-208/i)).toBeInTheDocument();
+    expect(document.title).toMatch(/Runda Luxury Villas/i);
+    expect(screen.getByText(/PM-RUN-101/i)).toBeInTheDocument();
   });
 
   test('Phase C upgrades appear cleanly across Locations, Services, Guides, Reviews, Footer, and Property Detail print view', async () => {
@@ -336,7 +340,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     reviews.unmount();
 
     const detail = render(
-      <MemoryRouter initialEntries={['/property/5-bedroom-architectural-villa-karen']}>
+      <MemoryRouter initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}>
         <App />
       </MemoryRouter>
     );

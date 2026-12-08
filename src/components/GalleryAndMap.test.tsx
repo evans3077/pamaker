@@ -13,7 +13,7 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
   test('renders multi-photo gallery, Kenyan compliance explanations, and accessible Lightbox with keyboard navigation & focus restore', async () => {
     render(
       <MemoryRouter
-        initialEntries={['/property/5-bedroom-architectural-villa-karen']}
+        initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}
       >
         <App />
       </MemoryRouter>
@@ -43,7 +43,7 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     fireEvent.click(openBtn);
 
     const dialog = screen.getByRole('dialog', {
-      name: /5-Bedroom Contemporary Stone & Cedar Villa.*photo gallery/i,
+      name: /Brand-New 4-Bedroom Luxury Villa \+ DSQ in Runda.*photo gallery/i,
     });
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByText(/Photo 2 of 4/i)).toBeInTheDocument();
@@ -108,33 +108,33 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
       within(mapPane).getByLabelText(/Map pin category legend/i)
     ).toBeInTheDocument();
 
-    // Click separated Westlands pins individually (prop-3 & prop-12)
-    const pin3 = within(mapPane).getByRole('button', {
-      name: /4-Bedroom Duplex Sky Penthouse with Private Lift in Westlands/i,
+    // Click separated Westlands/Peponi pins individually (prop-2 & prop-10)
+    const pin2 = within(mapPane).getByRole('button', {
+      name: /Exclusive 6-Bedroom Architectural Luxury Villa on Peponi Road/i,
     });
-    fireEvent.click(pin3);
+    fireEvent.click(pin2);
     expect(
       within(mapPane).queryByLabelText(/Map pin category legend/i)
     ).not.toBeInTheDocument();
 
     const popover = within(mapPane).getByRole('dialog', {
-      name: /Map preview for 4-Bedroom Duplex Sky Penthouse with Private Lift in Westlands/i,
+      name: /Map preview for Exclusive 6-Bedroom Architectural Luxury Villa on Peponi Road/i,
     });
     expect(popover).toBeInTheDocument();
     expect(
       within(popover).getByRole('link', { name: /Full Dossier/i })
     ).toHaveAttribute(
       'href',
-      '/property/4-bedroom-sky-penthouse-westlands'
+      '/property/6-bedroom-architectural-villa-peponi-road-westlands'
     );
 
-    const pin12 = within(mapPane).getByRole('button', {
-      name: /2-Bedroom Furnished Diplomatic Suite near Westgate Mall/i,
+    const pin10 = within(mapPane).getByRole('button', {
+      name: /4-Bedroom All-En-Suite Apartment near Sarit Centre/i,
     });
-    fireEvent.click(pin12);
+    fireEvent.click(pin10);
     expect(
       within(mapPane).getByRole('dialog', {
-        name: /Map preview for 2-Bedroom Furnished Diplomatic Suite near Westgate Mall/i,
+        name: /Map preview for 4-Bedroom All-En-Suite Apartment near Sarit Centre/i,
       })
     ).toBeInTheDocument();
 
@@ -142,7 +142,7 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(within(mapPane).queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(document.activeElement).toBe(pin12);
+      expect(document.activeElement).toBe(pin10);
     });
   });
 
