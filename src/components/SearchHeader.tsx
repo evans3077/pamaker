@@ -63,10 +63,10 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
                 to={page.path}
                 end={page.path === '/'}
                 aria-current={isActive ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 transition-colors py-1 underline-offset-8 decoration-[#1B5E3A] decoration-2 ${
+                className={`whitespace-nowrap shrink-0 transition-colors py-1 underline-offset-8 decoration-[#C89B3C] decoration-2 ${
                   isActive
-                    ? 'text-[#141517] font-semibold underline'
-                    : 'hover:text-[#141517] hover:underline'
+                    ? 'text-[#14452B] font-semibold underline'
+                    : 'hover:text-[#14452B] hover:underline'
                 }`}
               >
                 {page.label}
@@ -204,10 +204,10 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
             type="button"
             onClick={onToggleSidebar}
             aria-expanded={showSidebar}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showSidebar
-                ? 'bg-[#141517] text-white border-[#141517]'
-                : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
+                ? 'bg-[#14452B] hover:bg-[#1B5E3A] text-white border-[#14452B]'
+                : 'bg-white text-[#14452B] border-[#E4E2DD] hover:border-[#1B5E3A]/45 hover:bg-[#F3F8F5]'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
@@ -318,10 +318,10 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               type="button"
               onClick={() => onCurrencyChange('KES')}
               aria-pressed={currency === 'KES'}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currency === 'KES'
-                  ? 'bg-white text-[#141517] shadow-xs'
-                  : 'text-[#54575F] hover:text-[#141517]'
+                  ? 'bg-white text-[#14452B] shadow-xs ring-1 ring-[#C89B3C]/45'
+                  : 'text-[#54575F] hover:text-[#14452B]'
               }`}
             >
               KES
@@ -330,10 +330,10 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               type="button"
               onClick={() => onCurrencyChange('USD')}
               aria-pressed={currency === 'USD'}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currency === 'USD'
-                  ? 'bg-white text-[#141517] shadow-xs'
-                  : 'text-[#54575F] hover:text-[#141517]'
+                  ? 'bg-white text-[#14452B] shadow-xs ring-1 ring-[#C89B3C]/45'
+                  : 'text-[#54575F] hover:text-[#14452B]'
               }`}
             >
               USD
@@ -344,11 +344,11 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
             type="button"
             onClick={onOpenShortlist}
             aria-label={`Open saved shortlist (${shortlistCount} properties)`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#141517] bg-white border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#14452B] bg-white border border-[#E4E2DD] hover:border-[#C89B3C] hover:bg-[#F3F8F5] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Bookmark className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
             <span>Saved</span>
-            <span className="tabular-nums font-semibold">({shortlistCount})</span>
+            <span className="tabular-nums font-semibold text-[#1B5E3A]">({shortlistCount})</span>
           </button>
 
           <div
@@ -360,10 +360,10 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               type="button"
               onClick={() => onViewModeChange('split')}
               aria-pressed={viewMode === 'split'}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'split'
-                  ? 'bg-white text-[#141517] shadow-xs'
-                  : 'text-[#54575F] hover:text-[#141517]'
+                  ? 'bg-white text-[#14452B] shadow-xs ring-1 ring-[#C89B3C]/45'
+                  : 'text-[#54575F] hover:text-[#14452B]'
               }`}
             >
               <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -373,10 +373,10 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               type="button"
               onClick={() => onViewModeChange('grid')}
               aria-pressed={viewMode === 'grid'}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-white text-[#141517] shadow-xs'
-                  : 'text-[#54575F] hover:text-[#141517]'
+                  ? 'bg-white text-[#14452B] shadow-xs ring-1 ring-[#C89B3C]/45'
+                  : 'text-[#54575F] hover:text-[#14452B]'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
@@ -386,10 +386,10 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               type="button"
               onClick={() => onViewModeChange('map')}
               aria-pressed={viewMode === 'map'}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === 'map'
-                  ? 'bg-white text-[#141517] shadow-xs'
-                  : 'text-[#54575F] hover:text-[#141517]'
+                  ? 'bg-white text-[#14452B] shadow-xs ring-1 ring-[#C89B3C]/45'
+                  : 'text-[#54575F] hover:text-[#14452B]'
               }`}
             >
               <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />

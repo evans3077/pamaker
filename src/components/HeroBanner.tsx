@@ -296,9 +296,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onSelectFeaturedProperty(featuredProperty)}
-              className="w-80 text-left p-4 rounded-xl bg-[#141517]/55 backdrop-blur-md border border-white/20 hover:bg-[#141517]/85 hover:border-[#C89B3C]/70 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition-all duration-200 group cursor-pointer"
+              className="w-80 text-left p-4 rounded-xl bg-[#14452B]/75 backdrop-blur-md border border-[#C89B3C]/45 hover:bg-[#14452B]/90 hover:border-[#C89B3C] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(20,69,43,0.45)] transition-all duration-200 group cursor-pointer"
             >
-              <div className="flex items-center justify-between text-[11px] text-[#E7E3D8] font-mono">
+              <div className="flex items-center justify-between text-[11px] text-[#D9B45B] font-mono">
                 <span>Featured · {featuredProperty.refCode}</span>
                 <ArrowUpRight
                   className="w-3.5 h-3.5 text-[#C89B3C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
@@ -311,13 +311,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               >
                 {featuredProperty.title}
               </p>
-              <p className="text-xs text-[#E7E3D8] mt-1 tabular-nums">
+              <p className="text-xs text-[#DCE8E0] mt-1 tabular-nums">
                 {featuredProperty.locationNode} ·{' '}
                 {formatPropertyPrice(featuredProperty, currency)}
               </p>
             </button>
 
-            <div className="flex items-center gap-1.5 bg-[#141517]/55 backdrop-blur-md border border-white/20 rounded-lg p-1">
+            <div className="flex items-center gap-1.5 bg-[#14452B]/75 backdrop-blur-md border border-[#C89B3C]/35 rounded-lg p-1">
               {HERO_SLIDES.map((slide, idx) => {
                 const active = idx === activeSlideIndex;
                 return (
@@ -331,8 +331,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     }}
                     className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all duration-150 whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-white text-[#141517] shadow-xs'
-                        : 'text-[#E7E3D8] hover:text-white hover:bg-white/15'
+                        ? 'bg-[#C89B3C] text-[#141517] font-semibold shadow-xs'
+                        : 'text-[#E7EFEA] hover:text-white hover:bg-white/15'
                     }`}
                   >
                     {slide.label}
@@ -464,7 +464,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 </label>
                 <MapPin
                   className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                    isOverlayExpanded ? 'text-[#1B5E3A]' : 'text-[#7FD1B9]'
+                    isOverlayExpanded ? 'text-[#1B5E3A]' : 'text-[#D9B45B]'
                   }`}
                   aria-hidden="true"
                 />

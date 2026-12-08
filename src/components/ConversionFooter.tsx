@@ -34,7 +34,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
   return (
     <footer
       id="contact-footer"
-      className="bg-[#141517] text-[#E7E3D8] pt-14 pb-24 md:pb-12 no-print border-t border-[#C89B3C]/25"
+      className="bg-[#0F3320] text-[#E7EFEA] pt-14 pb-24 md:pb-12 no-print border-t-2 border-[#C89B3C]/65"
     >
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -42,7 +42,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
           <div className="lg:col-span-5 space-y-5">
             <PamakerLogo variant="dark" showSubtitle size="lg" />
 
-            <p className="text-sm text-[#B8B4AA] leading-relaxed max-w-md">
+            <p className="text-sm text-[#C9D8CE] leading-relaxed max-w-md">
               {AGENCY_PROFILE.tagline}
             </p>
 
@@ -55,9 +55,9 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Primary Viewing & WhatsApp: ${AGENCY_PROFILE.localPhone}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors tabular-nums"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] border border-[#C89B3C]/50 rounded-lg transition-colors tabular-nums"
               >
-                <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                <WhatsAppIcon className="w-4 h-4 text-[#D9B45B] shrink-0" />
                 <span>Viewing Desk · {AGENCY_PROFILE.localPhone}</span>
               </a>
 
@@ -68,9 +68,9 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Investment & Diaspora Advisory: ${AGENCY_PROFILE.diasporaPhone}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#141517] bg-[#FAF9F6] hover:bg-white border border-[#C89B3C]/70 rounded-lg transition-colors tabular-nums"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F3320] bg-[#C89B3C] hover:bg-[#D9B45B] rounded-lg transition-colors tabular-nums"
               >
-                <WhatsAppIcon className="w-4 h-4 text-[#1B5E3A] shrink-0" />
+                <WhatsAppIcon className="w-4 h-4 text-[#0F3320] shrink-0" />
                 <span>Diaspora &amp; Investment · {AGENCY_PROFILE.diasporaPhone}</span>
               </a>
             </div>
@@ -84,7 +84,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   rel="noopener noreferrer"
                   aria-label="Pamaker Homes on Instagram"
                   title="Instagram · @pamaker_ke"
-                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] text-[#E7E3D8] hover:text-white border border-white/15 hover:border-transparent flex items-center justify-center transition-all"
+                  className="w-10 h-10 rounded-xl bg-[#14452B]/80 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] text-[#E7EFEA] hover:text-white border border-[#C89B3C]/30 hover:border-transparent flex items-center justify-center transition-all"
                 >
                   <InstagramIcon className="w-[18px] h-[18px]" />
                 </a>
@@ -94,7 +94,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   rel="noopener noreferrer"
                   aria-label="Pamaker Homes on Threads"
                   title="Threads · @pamaker_ke"
-                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white text-[#E7E3D8] hover:text-[#141517] border border-white/15 hover:border-white flex items-center justify-center transition-all"
+                  className="w-10 h-10 rounded-xl bg-[#14452B]/80 hover:bg-white text-[#E7EFEA] hover:text-[#141517] border border-[#C89B3C]/30 hover:border-white flex items-center justify-center transition-all"
                 >
                   <ThreadsIcon className="w-[18px] h-[18px]" />
                 </a>
@@ -104,7 +104,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   rel="noopener noreferrer"
                   aria-label="Pamaker Homes on Facebook"
                   title="Facebook · @pamakerke"
-                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-[#1877F2] text-[#E7E3D8] hover:text-white border border-white/15 hover:border-transparent flex items-center justify-center transition-all"
+                  className="w-10 h-10 rounded-xl bg-[#14452B]/80 hover:bg-[#1877F2] text-[#E7EFEA] hover:text-white border border-[#C89B3C]/30 hover:border-transparent flex items-center justify-center transition-all"
                 >
                   <FacebookIcon className="w-[18px] h-[18px]" />
                 </a>
@@ -114,12 +114,12 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                   rel="noopener noreferrer"
                   aria-label="Pamaker Homes on TikTok"
                   title="TikTok · @pamaker_ke"
-                  className="w-10 h-10 rounded-xl bg-white/5 hover:bg-black text-[#E7E3D8] hover:text-[#25F4EE] border border-white/15 hover:border-[#FE2C55]/60 flex items-center justify-center transition-all"
+                  className="w-10 h-10 rounded-xl bg-[#14452B]/80 hover:bg-black text-[#E7EFEA] hover:text-[#25F4EE] border border-[#C89B3C]/30 hover:border-[#FE2C55]/60 flex items-center justify-center transition-all"
                 >
                   <TikTokIcon className="w-[18px] h-[18px]" />
                 </a>
               </div>
-              <span className="text-xs font-mono text-[#9BB0A3]">
+              <span className="text-xs font-mono text-[#D9B45B]">
                 {AGENCY_PROFILE.socialHandle}
               </span>
             </div>
@@ -128,10 +128,10 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
           {/* Right Columns: Property Verticals, Top Nairobi Nodes & Pages & Desk */}
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6">
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold text-white tracking-wide">
+              <h3 className="text-xs font-semibold text-[#D9B45B] tracking-wide">
                 Property Verticals
               </h3>
-              <ul className="space-y-2 text-xs text-[#B8B4AA]">
+              <ul className="space-y-2 text-xs text-[#C9D8CE]">
                 <li>
                   <button
                     type="button"
@@ -172,10 +172,10 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold text-white tracking-wide">
+              <h3 className="text-xs font-semibold text-[#D9B45B] tracking-wide">
                 Top Nairobi Nodes
               </h3>
-              <ul className="space-y-2 text-xs text-[#B8B4AA]">
+              <ul className="space-y-2 text-xs text-[#C9D8CE]">
                 {[
                   'Kilimani',
                   'Kileleshwa',
@@ -200,10 +200,10 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
             </div>
 
             <div className="space-y-3 col-span-2 sm:col-span-1">
-              <h3 className="text-xs font-semibold text-white tracking-wide">
+              <h3 className="text-xs font-semibold text-[#D9B45B] tracking-wide">
                 Pages &amp; Desk
               </h3>
-              <ul className="space-y-2 text-xs text-[#B8B4AA]">
+              <ul className="space-y-2 text-xs text-[#C9D8CE]">
                 <li>
                   <button
                     type="button"
@@ -255,7 +255,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
         </div>
 
         {/* Simplified Bottom Copyright Bar */}
-        <div className="pt-6 border-t border-white/10 text-xs text-[#8E929B]">
+        <div className="pt-6 border-t border-[#C89B3C]/20 text-xs text-[#9AB5A5]">
           <p>
             © {new Date().getFullYear()} {AGENCY_PROFILE.legalName} ·{' '}
             {AGENCY_PROFILE.socialHandle} · {AGENCY_PROFILE.officeAddress}

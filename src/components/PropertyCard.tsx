@@ -75,10 +75,10 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     <article
       onMouseEnter={() => onHoverChange(property.id)}
       onMouseLeave={() => onHoverChange(null)}
-      className={`group bg-white rounded-xl border transition-all duration-200 flex flex-col overflow-hidden ${
+      className={`group bg-white rounded-xl border transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col overflow-hidden ${
         isHighlighted
-          ? 'border-[#1B5E3A] shadow-md -translate-y-0.5'
-          : 'border-[#E4E2DD] hover:border-[#C9C5BC] hover:-translate-y-0.5'
+          ? 'border-[#1B5E3A] shadow-[0_14px_30px_-10px_rgba(20,69,43,0.18)] -translate-y-1'
+          : 'border-[#E4E2DD] hover:border-[#1B5E3A]/45 hover:shadow-[0_14px_30px_-10px_rgba(20,69,43,0.14)] hover:-translate-y-1'
       }`}
     >
       {/* 1. Taller Balanced Image Stage with Side Arrow Controls & Viewport-Gated Auto-Slider */}
@@ -100,7 +100,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             onError={() =>
               setFailedUrls((prev) => ({ ...prev, [activeImage.url]: true }))
             }
-            className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F] p-4 text-center">
@@ -113,9 +113,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         {property.statusLabel && (
           <span
             title={statusTooltip}
-            className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#141517]/80 text-white rounded"
+            className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium bg-[#14452B]/90 border border-[#C89B3C]/40 text-white rounded backdrop-blur-xs"
           >
-            <ShieldCheck className="w-3 h-3 text-[#7FD1B9]" aria-hidden="true" />
+            <ShieldCheck className="w-3 h-3 text-[#D9B45B]" aria-hidden="true" />
             <span>{property.statusLabel}</span>
           </span>
         )}

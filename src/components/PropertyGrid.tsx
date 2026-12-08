@@ -22,6 +22,7 @@ interface PropertyGridProps {
   onSortChange: (sort: SortOption) => void;
   currency: CurrencyCode;
   viewMode: ViewMode;
+  showDesktopSidebar?: boolean;
   shortlistIds: string[];
   onToggleShortlist: (id: string) => void;
   highlightedPropertyId: string | null;
@@ -40,6 +41,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   onSortChange,
   currency,
   viewMode,
+  showDesktopSidebar = true,
   shortlistIds,
   onToggleShortlist,
   highlightedPropertyId,
@@ -158,13 +160,17 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
 
   const gridColsClass =
     viewMode === 'grid'
-      ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3'
+      ? showDesktopSidebar
+        ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3'
+        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+      : showDesktopSidebar
+      ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2'
       : 'grid-cols-1 md:grid-cols-2';
 
   return (
     <section
       aria-label="Property search results"
-      className="flex-1 min-w-0 px-3 sm:px-4 lg:px-5 py-2.5 sm:py-4 lg:py-5 overflow-y-auto pane-scroll"
+      className="flex-1 min-w-0 px-4 sm:px-5 lg:px-6 py-4 sm:py-5 lg:py-6"
     >
       {/* Breadcrumb & Heading */}
       <div className="flex flex-wrap items-center sm:items-end justify-between gap-2 pb-2 sm:pb-3 border-b border-[#E4E2DD]">
@@ -181,7 +187,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
           <h2
             id="property-results-heading"
             tabIndex={-1}
-            className="font-editorial text-xl sm:text-2xl lg:text-3xl font-semibold text-[#141517] leading-tight focus:outline-none"
+            className="font-editorial text-xl sm:text-2xl lg:text-3xl font-semibold text-[#14452B] leading-tight focus:outline-none"
           >
             {categoryHeadingMap[filters.category]}
           </h2>
@@ -214,7 +220,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             id="property-sort"
             value={sort}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
-            className="px-2.5 py-1 sm:py-1.5 text-xs font-medium bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#1B5E3A]"
+            className="px-2.5 py-1 sm:py-1.5 text-xs font-medium bg-white border border-[#E4E2DD] hover:border-[#1B5E3A]/50 rounded-lg text-[#141517] focus:outline-none focus:border-[#1B5E3A] cursor-pointer transition-colors"
           >
             <option value="newest">Newest Listed</option>
             <option value="price_asc">Price: Low to High</option>
@@ -232,10 +238,10 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               key={chip.label}
               type="button"
               onClick={chip.clear}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-[#F2F0EB] text-[#141517] hover:bg-[#E4E2DD] rounded-md transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-[#F3F8F5] text-[#14452B] border border-[#1B5E3A]/25 hover:bg-[#EAF3EE] rounded-md transition-colors cursor-pointer"
             >
               <span>{chip.label}</span>
-              <X className="w-3 h-3 text-[#54575F]" aria-hidden="true" />
+              <X className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
             </button>
           ))}
           <button
@@ -253,8 +259,8 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
 
       {/* Results Grid, Pagination & Empty State Recovery */}
       {properties.length > 0 ? (
-        <div className="pt-4 pb-8 space-y-6">
-          <div className={`grid ${gridColsClass} gap-4`}>
+        <div className="pt-5 pb-10 space-y-6">
+          <div className={`grid ${gridColsClass} gap-5`}>
             {displayedProperties.map((property) => (
               <PropertyCard
                 key={property.id}

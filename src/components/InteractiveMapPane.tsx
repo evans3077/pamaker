@@ -532,10 +532,10 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                   ? KENYAN_TRUST_SIGNALS.privacy_zone.explanation
                   : `${property.locationNode} — Exact verified location pin`
               }
-              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shadow-sm border transition-all duration-150 whitespace-nowrap ${
+              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shadow-sm border transition-all duration-150 whitespace-nowrap cursor-pointer ${
                 isActive
-                  ? 'bg-[#1B5E3A] text-white border-[#1B5E3A] scale-110 ring-4 ring-[#1B5E3A]/25'
-                  : 'bg-white text-[#141517] border-[#D5D2CA] hover:border-[#1B5E3A]'
+                  ? 'bg-[#14452B] text-white border-[#C89B3C] scale-110 ring-4 ring-[#C89B3C]/35'
+                  : 'bg-white text-[#141517] border-[#D5D2CA] hover:border-[#1B5E3A] hover:text-[#14452B]'
               }`}
             >
               {renderCategoryPinIcon(property.category, isActive)}
@@ -731,7 +731,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 href={buildGoogleMapsDirectionsUrl(selectedProperty)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[#141517] text-white rounded hover:bg-[#1B5E3A] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[#14452B] text-white rounded hover:bg-[#1B5E3A] transition-colors whitespace-nowrap"
               >
                 <Navigation className="w-3 h-3" aria-hidden="true" />
                 <span>Navigate</span>

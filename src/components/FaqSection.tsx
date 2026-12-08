@@ -54,10 +54,10 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
                 setShowAllTopics(false);
                 setOpenId(pageFaqs[0]?.id ?? '');
               }}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 !showAllTopics
-                  ? 'bg-white text-[#141517] shadow-xs'
-                  : 'text-[#54575F] hover:text-[#141517]'
+                  ? 'bg-white text-[#14452B] shadow-xs ring-1 ring-[#C89B3C]/45'
+                  : 'text-[#54575F] hover:text-[#14452B]'
               }`}
             >
               This Page ({pageFaqs.length})
@@ -69,10 +69,10 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
                 setShowAllTopics(true);
                 setOpenId(FAQ_ITEMS[0]?.id ?? '');
               }}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 showAllTopics
-                  ? 'bg-white text-[#141517] shadow-xs'
-                  : 'text-[#54575F] hover:text-[#141517]'
+                  ? 'bg-white text-[#14452B] shadow-xs ring-1 ring-[#C89B3C]/45'
+                  : 'text-[#54575F] hover:text-[#14452B]'
               }`}
             >
               All Kenyan FAQs ({FAQ_ITEMS.length})
@@ -90,7 +90,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${faq.id}`}
                   onClick={() => setOpenId(isOpen ? '' : faq.id)}
-                  className="w-full flex items-center justify-between gap-4 text-left py-1 group"
+                  className="w-full flex items-center justify-between gap-4 text-left py-1 group cursor-pointer"
                 >
                   <span className="text-base font-semibold text-[#141517] group-hover:text-[#1B5E3A] transition-colors">
                     {faq.question}
@@ -102,14 +102,19 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
                     aria-hidden="true"
                   />
                 </button>
-                {isOpen && (
-                  <p
-                    id={`faq-panel-${faq.id}`}
-                    className="mt-2.5 text-sm text-[#54575F] leading-relaxed max-w-3xl"
-                  >
-                    {faq.answer}
-                  </p>
-                )}
+                <div
+                  id={`faq-panel-${faq.id}`}
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity] duration-250 ease-out ${
+                    isOpen ? 'grid-rows-[1fr] opacity-100 mt-2.5' : 'grid-rows-[0fr] opacity-0'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="text-sm text-[#54575F] leading-relaxed max-w-3xl">
+                      {faq.answer}
+                    </p>
+                  </div>
+                </div>
               </div>
             );
           })}

@@ -119,7 +119,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     (filters.offPlanOnly ? 1 : 0);
 
   const sidebarContent = (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-5 pb-4">
       {/* Header inside sidebar */}
       <div className="flex items-center justify-between pb-3 border-b border-[#E4E2DD]">
         <div>
@@ -213,10 +213,13 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <div className="grid grid-cols-2 gap-1.5">
           {KENYAN_NODES.map((node) => {
             const checked = filters.locationNodes.includes(node);
+            const spanTwo = node.length > 16;
             return (
               <label
                 key={node}
-                className={`flex items-center gap-1.5 px-2 py-1.5 text-[11px] rounded-md border cursor-pointer transition-all duration-150 ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] leading-tight rounded-md border cursor-pointer transition-all duration-150 ${
+                  spanTwo ? 'col-span-2' : ''
+                } ${
                   checked
                     ? 'bg-[#F3F8F5] border-[#1B5E3A] text-[#141517] font-medium hover:bg-[#EAF3EE]'
                     : 'bg-white border-[#E4E2DD] text-[#54575F] hover:bg-[#FAF9F6] hover:border-[#1B5E3A]/45 hover:text-[#141517]'
@@ -228,7 +231,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   onChange={() => toggleNode(node)}
                   className="accent-[#1B5E3A] rounded shrink-0 cursor-pointer"
                 />
-                <span className="truncate">{node}</span>
+                <span>{node}</span>
               </label>
             );
           })}
@@ -319,25 +322,25 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           </div>
         </div>
         <div className="space-y-0.5">
-          <label className="flex items-center gap-2 -mx-2 px-2 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
+          <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
             <input
               type="checkbox"
               checked={filters.readyTitleOnly}
               onChange={(e) =>
                 onChange({ ...filters, readyTitleOnly: e.target.checked })
               }
-              className="accent-[#1B5E3A] cursor-pointer"
+              className="accent-[#1B5E3A] shrink-0 cursor-pointer"
             />
             <span>Verified Title / Sectional Deed</span>
           </label>
-          <label className="flex items-center gap-2 -mx-2 px-2 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
+          <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
             <input
               type="checkbox"
               checked={filters.offPlanOnly}
               onChange={(e) =>
                 onChange({ ...filters, offPlanOnly: e.target.checked })
               }
-              className="accent-[#1B5E3A] cursor-pointer"
+              className="accent-[#1B5E3A] shrink-0 cursor-pointer"
             />
             <span>Off-Plan / Milestone Plans</span>
           </label>
@@ -353,7 +356,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           {LUXURY_UTILITY_FLAGS.map((flag) => (
             <label
               key={flag.key}
-              className="flex items-center gap-2 -mx-2 px-2 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]"
             >
               <input
                 type="checkbox"
@@ -361,7 +364,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 onChange={(e) =>
                   onChange({ ...filters, [flag.key]: e.target.checked })
                 }
-                className="accent-[#1B5E3A] cursor-pointer"
+                className="accent-[#1B5E3A] shrink-0 cursor-pointer"
               />
               <span>{flag.label}</span>
             </label>
@@ -373,11 +376,11 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Persistent Filter Sidebar */}
+      {/* Desktop Persistent Sticky Filter Sidebar */}
       {isDesktopVisible && (
         <aside
           aria-label="Property Search Filters"
-          className="hidden lg:block w-[296px] shrink-0 border-r border-[#E4E2DD] bg-white px-5 py-5 overflow-y-auto pane-scroll"
+          className="hidden lg:block w-[310px] xl:w-[324px] shrink-0 border-r border-[#E4E2DD] bg-white px-5 py-5 lg:sticky lg:top-32 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto overscroll-contain pane-scroll"
         >
           {sidebarContent}
         </aside>
