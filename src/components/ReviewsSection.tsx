@@ -41,7 +41,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
             <button
               type="button"
               onClick={onBackToProperties}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F4C3A] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B5E3A] hover:underline"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Back to Properties Search</span>
@@ -49,7 +49,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#54575F]">
               <span className="inline-flex items-center gap-1 font-semibold text-[#141517]">
                 <Star
-                  className="w-3.5 h-3.5 fill-[#9A6B3E] text-[#9A6B3E]"
+                  className="w-3.5 h-3.5 fill-[#C89B3C] text-[#C89B3C]"
                   aria-hidden="true"
                 />
                 {GOOGLE_REVIEW_SUMMARY.rating} / 5.0
@@ -62,7 +62,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 href={GOOGLE_REVIEW_SUMMARY.googlePlaceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#0F4C3A] font-medium hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-[#1B5E3A] font-medium hover:underline whitespace-nowrap"
               >
                 <span>View on Google Maps</span>
                 <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -108,7 +108,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 text-xs text-[#54575F]">
-                  <span className="font-medium text-[#0F4C3A]">
+                  <span className="font-medium text-[#1B5E3A]">
                     {rev.transactionTag}
                   </span>
                   <span className="tabular-nums">{rev.relativeTime}</span>
@@ -121,7 +121,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   {Array.from({ length: rev.rating }).map((_, idx) => (
                     <Star
                       key={idx}
-                      className="w-3.5 h-3.5 fill-[#9A6B3E] text-[#9A6B3E]"
+                      className="w-3.5 h-3.5 fill-[#C89B3C] text-[#C89B3C]"
                       aria-hidden="true"
                     />
                   ))}
@@ -139,7 +139,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 <p className="text-[11px] text-[#54575F]">
                   {rev.authorRole} · {rev.locationOrOrigin}
                 </p>
-                <p className="text-[11px] font-medium text-[#0F4C3A]">
+                <p className="text-[11px] font-medium text-[#1B5E3A]">
                   {rev.dealAttribution}
                 </p>
               </div>

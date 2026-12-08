@@ -171,7 +171,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                   } · No viewing fees`}
             </p>
             {activeChips.length > 0 && (
-              <span className="text-[#0F4C3A] font-medium">
+              <span className="text-[#1B5E3A] font-medium">
                 · {activeChips.length} active{' '}
                 {activeChips.length === 1 ? 'filter' : 'filters'} synced
               </span>
@@ -191,7 +191,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             id="property-sort"
             value={sort}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
-            className="px-2.5 py-1 sm:py-1.5 text-xs font-medium bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+            className="px-2.5 py-1 sm:py-1.5 text-xs font-medium bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#1B5E3A]"
           >
             <option value="newest">Newest Listed</option>
             <option value="price_asc">Price: Low to High</option>
@@ -221,7 +221,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               onResetFilters();
               onClearMapBounds();
             }}
-            className="text-xs font-medium text-[#0F4C3A] hover:underline px-1.5"
+            className="text-xs font-medium text-[#1B5E3A] hover:underline px-1.5"
           >
             Clear all
           </button>
@@ -259,7 +259,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                     Math.min(properties.length, prev + PAGE_SIZE)
                   )
                 }
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#141517] bg-white border border-[#E4E2DD] hover:border-[#0F4C3A] hover:text-[#0F4C3A] rounded-lg transition-colors shadow-2xs"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#141517] bg-white border border-[#E4E2DD] hover:border-[#1B5E3A] hover:text-[#1B5E3A] rounded-lg transition-colors shadow-2xs"
               >
                 <span>
                   Show {nextBatchCount} More{' '}
@@ -305,9 +305,9 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                       locationNodes: [node],
                     });
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#141517] bg-[#FAF9F6] border border-[#E4E2DD] hover:border-[#0F4C3A] hover:text-[#0F4C3A] rounded-lg transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#141517] bg-[#FAF9F6] border border-[#E4E2DD] hover:border-[#1B5E3A] hover:text-[#1B5E3A] rounded-lg transition-colors"
                 >
-                  <MapPin className="w-3 h-3 text-[#0F4C3A]" aria-hidden="true" />
+                  <MapPin className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
                   <span>{node}</span>
                 </button>
               ))}
@@ -321,7 +321,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 onResetFilters();
                 onClearMapBounds();
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               <span>Reset All Filters</span>

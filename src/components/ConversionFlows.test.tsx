@@ -109,7 +109,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       name: /Send Shortlist via WhatsApp/i,
     });
     const href = whatsappLink.getAttribute('href') ?? '';
-    expect(href).toMatch(/^https:\/\/wa\.me\/254712345678\?text=/);
+    expect(href).toMatch(/^https:\/\/wa\.me\/254712942742\?text=/);
     expect(decodeURIComponent(href)).toContain('KE-WH-104');
     expect(decodeURIComponent(href)).toContain('KE-RES-208');
 

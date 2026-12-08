@@ -10,9 +10,9 @@
   --color-ink: #141517;
   --color-ink-secondary: #54575F;
   --color-hairline: #E4E2DD;
-  --color-brand: #0F4C3A;
-  --color-brand-hover: #0B3A2C;
-  --color-accent: #9A6B3E;
+  --color-brand: #1B5E3A;
+  --color-brand-hover: #14452B;
+  --color-accent: #C89B3C;
 }
 
 @layer base {

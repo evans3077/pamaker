@@ -77,7 +77,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       onMouseLeave={() => onHoverChange(null)}
       className={`group bg-white rounded-xl border transition-all duration-200 flex flex-col overflow-hidden ${
         isHighlighted
-          ? 'border-[#0F4C3A] shadow-md -translate-y-0.5'
+          ? 'border-[#1B5E3A] shadow-md -translate-y-0.5'
           : 'border-[#E4E2DD] hover:border-[#C9C5BC] hover:-translate-y-0.5'
       }`}
     >
@@ -104,7 +104,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F] p-4 text-center">
-            <Building2 className="w-8 h-8 mb-2 text-[#0F4C3A]" aria-hidden="true" />
+            <Building2 className="w-8 h-8 mb-2 text-[#1B5E3A]" aria-hidden="true" />
             <span className="text-xs font-medium">{property.locationNode}</span>
           </div>
         )}
@@ -138,7 +138,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         >
           <Heart
             className={`w-4 h-4 ${
-              isShortlisted ? 'fill-[#0F4C3A] text-[#0F4C3A]' : ''
+              isShortlisted ? 'fill-[#1B5E3A] text-[#1B5E3A]' : ''
             }`}
             aria-hidden="true"
           />
@@ -155,7 +155,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 goPrev(true);
               }}
               aria-label={`Previous photo of ${property.title}`}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -167,7 +167,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 goNext(true);
               }}
               aria-label={`Next photo of ${property.title}`}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -194,7 +194,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             <Link
               to={detailPath}
               state={{ returnSearch }}
-              className="text-left hover:text-[#0F4C3A] transition-colors focus-visible:outline-2 focus-visible:outline-[#0F4C3A] rounded block"
+              className="text-left hover:text-[#1B5E3A] transition-colors focus-visible:outline-2 focus-visible:outline-[#1B5E3A] rounded block"
             >
               {property.title}
             </Link>
@@ -228,7 +228,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <Link
             to={detailPath}
             state={{ returnSearch }}
-            className="inline-flex items-center gap-1 text-[11px] 2xl:text-xs font-semibold text-[#141517] hover:text-[#0F4C3A] transition-colors whitespace-nowrap py-1 shrink-0"
+            className="inline-flex items-center gap-1 text-[11px] 2xl:text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] transition-colors whitespace-nowrap py-1 shrink-0"
           >
             <span>View Details</span>
             <ArrowRight className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" aria-hidden="true" />
@@ -239,7 +239,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Inquire about ${property.refCode} on WhatsApp`}
-            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] 2xl:text-xs font-medium text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#0F4C3A] hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] 2xl:text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#1B5E3A] hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
           >
             <MessageCircle className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" aria-hidden="true" />
             <span>WhatsApp</span>

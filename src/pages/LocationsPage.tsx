@@ -71,7 +71,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
       benchmarkKes: 'From KES 54M',
       benchmarkUsd: 'From $ 418K',
       note: 'Karen, Runda & Diani',
-      icon: <Home className="w-4 h-4 text-[#0F4C3A]" aria-hidden="true" />,
+      icon: <Home className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
     },
     {
       category: 'apartment',
@@ -79,7 +79,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
       benchmarkKes: 'From KES 165K/mo',
       benchmarkUsd: 'From $ 1,280/mo',
       note: 'Kilimani & Westlands',
-      icon: <Building2 className="w-4 h-4 text-[#0F4C3A]" aria-hidden="true" />,
+      icon: <Building2 className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
     },
     {
       category: 'office',
@@ -87,7 +87,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
       benchmarkKes: 'From KES 95/psf',
       benchmarkUsd: 'From $ 0.74/psf',
       note: 'Westlands & Upper Hill',
-      icon: <Building2 className="w-4 h-4 text-[#9A6B3E]" aria-hidden="true" />,
+      icon: <Building2 className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
     },
     {
       category: 'warehouse',
@@ -95,7 +95,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
       benchmarkKes: 'From KES 38/psf',
       benchmarkUsd: 'From $ 0.29/psf',
       note: 'Mombasa Rd, Tatu & Ind. Area',
-      icon: <Factory className="w-4 h-4 text-[#9A6B3E]" aria-hidden="true" />,
+      icon: <Factory className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />,
     },
     {
       category: 'land',
@@ -103,7 +103,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
       benchmarkKes: 'From KES 9.5M',
       benchmarkUsd: 'From $ 73.6K',
       note: 'Tatu City & Ruiru',
-      icon: <Landmark className="w-4 h-4 text-[#0F4C3A]" aria-hidden="true" />,
+      icon: <Landmark className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />,
     },
   ];
 
@@ -121,7 +121,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
               <button
                 type="button"
                 onClick={onBackToProperties}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F4C3A] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B5E3A] hover:underline"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Back to Properties Search</span>
@@ -175,13 +175,13 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                   key={hub.id}
                   className={`p-6 bg-white rounded-xl border transition-colors flex flex-col justify-between gap-5 ${
                     isActiveFilter
-                      ? 'border-[#0F4C3A] shadow-sm'
-                      : 'border-[#E4E2DD] hover:border-[#0F4C3A]'
+                      ? 'border-[#1B5E3A] shadow-sm'
+                      : 'border-[#E4E2DD] hover:border-[#1B5E3A]'
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F4C3A]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B5E3A]">
                         <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>
                           {hub.name} · {hub.county} County
@@ -197,11 +197,11 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                         <h2 className="font-editorial text-2xl font-semibold text-[#141517]">
                           {hub.name}
                         </h2>
-                        <p className="text-xs font-medium text-[#9A6B3E] mt-0.5">
+                        <p className="text-xs font-medium text-[#C89B3C] mt-0.5">
                           {hub.nodeType}
                         </p>
                         <p className="text-xs text-[#141517] mt-2 leading-snug">
-                          <span className="font-semibold text-[#0F4C3A]">
+                          <span className="font-semibold text-[#1B5E3A]">
                             Best For:
                           </span>{' '}
                           {hub.bestFor}
@@ -253,14 +253,14 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                             cx={Math.round((hub.pinPercentX / 100) * 140)}
                             cy={Math.round((hub.pinPercentY / 100) * 72)}
                             r="9"
-                            fill="#0F4C3A"
+                            fill="#1B5E3A"
                             fillOpacity="0.16"
                           />
                           <circle
                             cx={Math.round((hub.pinPercentX / 100) * 140)}
                             cy={Math.round((hub.pinPercentY / 100) * 72)}
                             r="4.5"
-                            fill="#0F4C3A"
+                            fill="#1B5E3A"
                             stroke="#FFFFFF"
                             strokeWidth="1.5"
                           />
@@ -297,7 +297,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                       {landingRoute && (
                         <Link
                           to={landingRoute.path}
-                          className="px-3 py-2 text-xs font-semibold text-[#0F4C3A] bg-[#FAF9F6] border border-[#E4E2DD] hover:border-[#0F4C3A] rounded-lg transition-colors whitespace-nowrap"
+                          className="px-3 py-2 text-xs font-semibold text-[#1B5E3A] bg-[#FAF9F6] border border-[#E4E2DD] hover:border-[#1B5E3A] rounded-lg transition-colors whitespace-nowrap"
                         >
                           Dedicated Guide &amp; Search
                         </Link>
@@ -305,7 +305,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectLocationNode(hub.name)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors whitespace-nowrap"
                       >
                         <span>Browse {hub.name} Listings</span>
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -340,7 +340,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                     key={v.category}
                     type="button"
                     onClick={() => onSelectVertical(v.category)}
-                    className="text-left p-4 rounded-xl border border-[#E4E2DD] bg-white text-[#141517] hover:border-[#0F4C3A] transition-colors flex flex-col justify-between gap-3"
+                    className="text-left p-4 rounded-xl border border-[#E4E2DD] bg-white text-[#141517] hover:border-[#1B5E3A] transition-colors flex flex-col justify-between gap-3"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="p-2 rounded-lg bg-[#F2F0EB]">{v.icon}</span>

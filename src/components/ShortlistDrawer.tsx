@@ -193,11 +193,11 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                     <Link
                       to={`/property/${p.slug}`}
                       onClick={onClose}
-                      className="text-left text-xs font-semibold text-[#141517] hover:text-[#0F4C3A] line-clamp-1 block"
+                      className="text-left text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] line-clamp-1 block"
                     >
                       {p.title}
                     </Link>
-                    <p className="text-xs font-bold text-[#0F4C3A] tabular-nums mt-0.5">
+                    <p className="text-xs font-bold text-[#1B5E3A] tabular-nums mt-0.5">
                       {formatPropertyPrice(p, currency)}
                     </p>
                     {specs.length > 0 && (
@@ -224,7 +224,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
           <div className="p-5 border-t border-[#E4E2DD] bg-[#FAF9F6] space-y-2.5">
             {tourRef ? (
               <div className="p-3.5 bg-white border border-[#E4E2DD] rounded-lg text-xs space-y-1.5">
-                <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#0F4C3A]">
+                <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#1B5E3A]">
                   <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Group Tour Ref: {tourRef}</span>
                 </div>
@@ -232,7 +232,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                   Combined Shortlist Itinerary Logged ({properties.length} properties)
                 </p>
                 <p className="text-[#54575F]">
-                  Your EARB route coordinator will reach out on{' '}
+                  Your Pamaker Homes route coordinator will reach out on{' '}
                   {confirmedTourPhone} within 14 minutes during business hours
                   (EAT) to sequence all viewings cleanly.
                 </p>
@@ -314,7 +314,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                         tourError && tourErrorField === 'phone' ? errorId : undefined
                       }
                       onChange={(e) => setTourPhone(e.target.value)}
-                      placeholder="+254 712 345 678"
+                      placeholder="+254 712 942 742"
                       className="w-full px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md"
                     />
                   </div>
@@ -326,7 +326,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="w-full py-2 px-3 text-xs font-semibold text-white bg-[#141517] hover:bg-[#0F4C3A] rounded-lg transition-colors"
+                  className="w-full py-2 px-3 text-xs font-semibold text-white bg-[#141517] hover:bg-[#1B5E3A] rounded-lg transition-colors"
                 >
                   Confirm Combined Viewing Request
                 </button>
@@ -335,7 +335,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setShowGroupTourForm(true)}
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-xs font-semibold text-white bg-[#141517] hover:bg-[#0F4C3A] rounded-lg transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-xs font-semibold text-white bg-[#141517] hover:bg-[#1B5E3A] rounded-lg transition-colors"
               >
                 <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Book Combined Viewing Tour</span>
@@ -349,7 +349,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
             >
               {copiedShare ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
                   <span>Shortlist Link Copied</span>
                 </>
               ) : (
@@ -364,7 +364,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
               href={batchWhatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               <span>Send Shortlist via WhatsApp</span>

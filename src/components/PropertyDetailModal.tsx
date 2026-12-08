@@ -113,7 +113,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F]">
-              <Building2 className="w-8 h-8 mb-1 text-[#0F4C3A]" aria-hidden="true" />
+              <Building2 className="w-8 h-8 mb-1 text-[#1B5E3A]" aria-hidden="true" />
               <span className="text-xs font-medium">{property.locationNode}</span>
             </div>
           )}
@@ -131,7 +131,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                   );
                 }}
                 aria-label="Previous modal photo"
-                className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 flex items-center justify-center transition-colors"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 flex items-center justify-center transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -144,7 +144,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                   setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
                 }}
                 aria-label="Next modal photo"
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 flex items-center justify-center transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 flex items-center justify-center transition-colors"
               >
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -162,7 +162,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setIsLightboxOpen(true)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono tabular-nums bg-[#141517]/75 hover:bg-[#0F4C3A] rounded border border-white/20 shrink-0 transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono tabular-nums bg-[#141517]/75 hover:bg-[#1B5E3A] rounded border border-white/20 shrink-0 transition-colors"
             >
               <Expand className="w-3 h-3" aria-hidden="true" />
               <span>
@@ -188,7 +188,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
             >
               {copiedRef ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
                   <span>Copied</span>
                 </>
               ) : (
@@ -224,7 +224,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                 aria-pressed={idx === activeImageIndex}
                 className={`w-14 h-9 rounded overflow-hidden border shrink-0 transition-all ${
                   idx === activeImageIndex
-                    ? 'border-[#0F4C3A] ring-2 ring-[#0F4C3A]/35'
+                    ? 'border-[#1B5E3A] ring-2 ring-[#1B5E3A]/35'
                     : 'border-[#E4E2DD] opacity-75 hover:opacity-100'
                 }`}
               >
@@ -260,7 +260,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               </div>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-xl font-bold text-[#0F4C3A] tabular-nums">
+              <p className="text-xl font-bold text-[#1B5E3A] tabular-nums">
                 {formatPropertyPrice(property, currency)}
               </p>
               {property.serviceChargeNote && (
@@ -302,7 +302,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               href={buildWhatsAppInquiryUrl(property, currency)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg"
             >
               <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
               <span>WhatsApp Agent</span>
@@ -313,7 +313,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                 onClose();
                 onBookViewing(property);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg"
             >
               <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Schedule Viewing</span>

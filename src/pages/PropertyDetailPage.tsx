@@ -101,12 +101,12 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 
     if (property) {
       syncDocumentMeta(location.pathname, {
-        title: `${property.title} · ${property.locationNode} — Savanna Estates`,
+        title: `${property.title} · ${property.locationNode} — Pamaker Homes & Properties Kenya`,
         description: property.description,
       });
     } else {
       syncDocumentMeta(location.pathname, {
-        title: 'Property Not Found — Savanna Estates',
+        title: 'Property Not Found — Pamaker Homes & Properties Kenya',
         description:
           'This Kenyan property listing may have been leased or sold. Explore active verified listings across Nairobi, Kiambu, and the Coast.',
       });
@@ -118,7 +118,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
       <main className="flex-1 bg-[#FAF9F6] py-16 px-4">
         <div className="max-w-xl mx-auto bg-white border border-[#E4E2DD] rounded-xl p-8 text-center space-y-4">
           <Building2
-            className="w-10 h-10 text-[#0F4C3A] mx-auto"
+            className="w-10 h-10 text-[#1B5E3A] mx-auto"
             aria-hidden="true"
           />
           <h1 className="font-editorial text-3xl font-semibold text-[#141517]">
@@ -130,7 +130,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
           </p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to Property Search</span>
@@ -169,17 +169,17 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
   return (
     <main className="flex-1 bg-[#FAF9F6] pb-24 lg:pb-12">
       {/* Print-Only Client Dossier Letterhead */}
-      <div className="hidden print:flex items-center justify-between border-b-2 border-[#0F4C3A] pb-3 mb-4 px-4">
+      <div className="hidden print:flex items-center justify-between border-b-2 border-[#1B5E3A] pb-3 mb-4 px-4">
         <div>
           <p className="font-editorial text-2xl font-semibold text-[#141517]">
-            {SITE_CONFIG.brandName} · Client Property Dossier
+            {SITE_CONFIG.legalName} · Client Property Dossier
           </p>
           <p className="text-xs text-[#54575F]">
-            {SITE_CONFIG.earbRegistrationNo} · {SITE_CONFIG.officeAddress}
+            {SITE_CONFIG.socialHandle} · {SITE_CONFIG.officeAddress} · {SITE_CONFIG.localPhone}
           </p>
         </div>
         <div className="text-right text-xs font-mono tabular-nums">
-          <p className="font-semibold text-[#0F4C3A]">Ref: {property.refCode}</p>
+          <p className="font-semibold text-[#1B5E3A]">Ref: {property.refCode}</p>
           <p>{priceDisplay}</p>
         </div>
       </div>
@@ -189,7 +189,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <Link
             to={backTarget}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141517] hover:text-[#0F4C3A] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to Search Results</span>
@@ -201,7 +201,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               onClick={() => window.print()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white text-[#141517] border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"
             >
-              <Printer className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
+              <Printer className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
               <span>Print / Save PDF Dossier</span>
             </button>
 
@@ -211,7 +211,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               aria-pressed={isShortlisted}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
                 isShortlisted
-                  ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
+                  ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
                   : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
               }`}
             >
@@ -230,7 +230,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               {copiedLink ? (
                 <>
                   <Check
-                    className="w-3.5 h-3.5 text-[#0F4C3A]"
+                    className="w-3.5 h-3.5 text-[#1B5E3A]"
                     aria-hidden="true"
                   />
                   <span>Link Copied</span>
@@ -280,7 +280,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F]">
                     <Building2
-                      className="w-10 h-10 mb-2 text-[#0F4C3A]"
+                      className="w-10 h-10 mb-2 text-[#1B5E3A]"
                       aria-hidden="true"
                     />
                     <span className="text-sm font-medium">
@@ -299,7 +299,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         goPrev(true);
                       }}
                       aria-label="Previous property photo"
-                      className="no-print absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                      className="no-print absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -311,7 +311,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         goNext(true);
                       }}
                       aria-label="Next property photo"
-                      className="no-print absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#0F4C3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                      className="no-print absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <ChevronRight className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -329,7 +329,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsLightboxOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono tabular-nums bg-[#141517]/80 hover:bg-[#0F4C3A] text-white rounded border border-white/20 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono tabular-nums bg-[#141517]/80 hover:bg-[#1B5E3A] text-white rounded border border-white/20 transition-colors"
                   >
                     <Expand className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>View all {galleryImages.length} photos</span>
@@ -356,7 +356,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         aria-pressed={isSelected}
                         className={`relative aspect-[16/10] rounded-lg overflow-hidden border transition-all text-left ${
                           isSelected
-                            ? 'border-[#0F4C3A] ring-2 ring-[#0F4C3A]/35'
+                            ? 'border-[#1B5E3A] ring-2 ring-[#1B5E3A]/35'
                             : 'border-[#E4E2DD] opacity-80 hover:opacity-100'
                         }`}
                       >
@@ -379,7 +379,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 
               <div className="flex items-center justify-between text-xs text-[#54575F] px-0.5 no-print">
                 <span className="inline-flex items-center gap-1.5">
-                  <Images className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
+                  <Images className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
                   <span>
                     Photo {activeImageIndex + 1} of {galleryImages.length} ·{' '}
                     {property.locationNode}, {property.county}
@@ -388,7 +388,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsLightboxOpen(true)}
-                  className="font-medium text-[#0F4C3A] hover:underline"
+                  className="font-medium text-[#1B5E3A] hover:underline"
                 >
                   Open Full-Screen Lightbox
                 </button>
@@ -399,7 +399,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
             <div className="bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-5">
               <div className="border-b border-[#E4E2DD] pb-4 flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1.5 max-w-2xl">
-                  <p className="text-xs font-medium text-[#0F4C3A] flex items-center gap-1.5">
+                  <p className="text-xs font-medium text-[#1B5E3A] flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>
                       {property.statusLabel ?? 'Verified Listing'} ·{' '}
@@ -420,7 +420,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 </div>
 
                 <div className="lg:hidden text-left">
-                  <p className="text-2xl font-bold text-[#0F4C3A] tabular-nums">
+                  <p className="text-2xl font-bold text-[#1B5E3A] tabular-nums">
                     {priceDisplay}
                   </p>
                   {property.serviceChargeNote && (
@@ -446,7 +446,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                     ? 'Commercial Lease Rate'
                     : 'Monthly Rental Rate'}
                 </p>
-                <p className="text-2xl sm:text-3xl font-bold text-[#0F4C3A] tabular-nums mt-1">
+                <p className="text-2xl sm:text-3xl font-bold text-[#1B5E3A] tabular-nums mt-1">
                   {priceDisplay}
                 </p>
                 {property.serviceChargeNote && (
@@ -459,7 +459,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               {property.locationPrecision === 'approximate_radius' && (
                 <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg flex items-start gap-2 text-xs text-[#54575F]">
                   <Lock
-                    className="w-4 h-4 text-[#0F4C3A] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[#1B5E3A] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <span>
@@ -473,7 +473,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onBookViewing(property)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
                 >
                   <Calendar className="w-4 h-4" aria-hidden="true" />
                   <span>Schedule Viewing</span>
@@ -483,7 +483,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
                   <span>WhatsApp Agent</span>
@@ -532,7 +532,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               </div>
               <Link
                 to="/"
-                className="text-xs font-semibold text-[#0F4C3A] hover:underline"
+                className="text-xs font-semibold text-[#1B5E3A] hover:underline"
               >
                 Explore All Inventory
               </Link>
@@ -574,7 +574,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
           <p className="text-[10px] font-mono text-[#54575F] truncate">
             {property.refCode} · {property.locationNode}
           </p>
-          <p className="text-sm font-bold text-[#0F4C3A] tabular-nums truncate">
+          <p className="text-sm font-bold text-[#1B5E3A] tabular-nums truncate">
             {priceDisplay}
           </p>
         </div>
@@ -584,7 +584,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`WhatsApp agent about ${property.refCode}`}
-            className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-[#0F4C3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg whitespace-nowrap"
           >
             <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
             <span>WhatsApp</span>
@@ -592,7 +592,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
           <button
             type="button"
             onClick={() => onBookViewing(property)}
-            className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg whitespace-nowrap"
           >
             <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Book Viewing</span>

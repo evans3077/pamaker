@@ -285,8 +285,20 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     );
     expect((await screen.findAllByText(/Best For:/i)).length).toBeGreaterThanOrEqual(8);
     expect(
-      screen.getByText(/Licensed EARB Advisory Principals/i)
+      screen.getByText(/Pamaker Homes Advisory Desks/i)
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Pamaker Homes on Instagram/i })
+    ).toHaveAttribute('href', 'https://www.instagram.com/pamaker_ke/');
+    expect(
+      screen.getByRole('link', { name: /Pamaker Homes on Threads/i })
+    ).toHaveAttribute('href', 'https://www.threads.net/@pamaker_ke');
+    expect(
+      screen.getByRole('link', { name: /Pamaker Homes on Facebook/i })
+    ).toHaveAttribute('href', 'https://web.facebook.com/pamakerke');
+    expect(
+      screen.getByRole('link', { name: /Pamaker Homes on TikTok/i })
+    ).toHaveAttribute('href', 'https://www.tiktok.com/@pamaker_ke');
     locations.unmount();
 
     const services = render(

@@ -47,7 +47,7 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
             <button
               type="button"
               onClick={onBackToProperties}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F4C3A] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B5E3A] hover:underline"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Back to Properties Search</span>
@@ -102,7 +102,7 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-2 max-w-3xl">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#54575F]">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F4C3A]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B5E3A]">
                         <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                         {guide.category}
                       </span>
@@ -122,7 +122,7 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectVertical(targetCategory)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>
                       {targetCategory === 'warehouse'
@@ -137,7 +137,7 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
 
                 {/* Executive Answer */}
                 <div className="p-4 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
-                  <p className="text-xs font-semibold text-[#0F4C3A] mb-1">
+                  <p className="text-xs font-semibold text-[#1B5E3A] mb-1">
                     2026 Market Summary
                   </p>
                   <p className="text-sm text-[#141517] leading-relaxed">
@@ -199,7 +199,7 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
                           className="flex items-start gap-2 text-sm text-[#54575F]"
                         >
                           <Check
-                            className="w-4 h-4 text-[#0F4C3A] shrink-0 mt-0.5"
+                            className="w-4 h-4 text-[#1B5E3A] shrink-0 mt-0.5"
                             aria-hidden="true"
                           />
                           <span>{point}</span>

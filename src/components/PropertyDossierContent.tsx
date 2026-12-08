@@ -245,7 +245,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 <div className="bg-white border border-[#E4E2DD] rounded-lg p-2.5">
-                  <p className="text-[11px] font-semibold text-[#0F4C3A]">
+                  <p className="text-[11px] font-semibold text-[#1B5E3A]">
                     Water &amp; Power Resilience
                   </p>
                   <p className="text-[11px] text-[#54575F] mt-1 leading-relaxed">
@@ -261,7 +261,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                   </p>
                 </div>
                 <div className="bg-white border border-[#E4E2DD] rounded-lg p-2.5">
-                  <p className="text-[11px] font-semibold text-[#0F4C3A]">
+                  <p className="text-[11px] font-semibold text-[#1B5E3A]">
                     Security &amp; Household Fit
                   </p>
                   <p className="text-[11px] text-[#54575F] mt-1 leading-relaxed">
@@ -273,7 +273,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                   </p>
                 </div>
                 <div className="bg-white border border-[#E4E2DD] rounded-lg p-2.5">
-                  <p className="text-[11px] font-semibold text-[#0F4C3A]">
+                  <p className="text-[11px] font-semibold text-[#1B5E3A]">
                     Schools &amp; Healthcare Proximity
                   </p>
                   <p className="text-[11px] text-[#54575F] mt-1 leading-relaxed">
@@ -321,7 +321,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-[#141517] inline-flex items-center gap-1.5">
                           <ShieldCheck
-                            className="w-3.5 h-3.5 text-[#0F4C3A] shrink-0"
+                            className="w-3.5 h-3.5 text-[#1B5E3A] shrink-0"
                             aria-hidden="true"
                           />
                           <span>{sig.label}</span>
@@ -370,7 +370,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               step={500}
               value={customSqft}
               onChange={(e) => setCustomSqft(Number(e.target.value))}
-              className="w-full accent-[#0F4C3A]"
+              className="w-full accent-[#1B5E3A]"
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -431,7 +431,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             </div>
             <div className="flex justify-between font-bold text-sm text-[#141517] pt-2 border-t border-[#E4E2DD]">
               <span>Total Monthly Payable</span>
-              <span className="text-[#0F4C3A]">
+              <span className="text-[#1B5E3A]">
                 KES {commercialCalc.totalMonthly.toLocaleString()}
               </span>
             </div>
@@ -522,7 +522,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                 type="checkbox"
                 checked={isUrban}
                 onChange={(e) => setIsUrban(e.target.checked)}
-                className="accent-[#0F4C3A]"
+                className="accent-[#1B5E3A]"
               />
               <span>Urban Municipality Stamp Duty (4% vs 2% rural)</span>
             </label>
@@ -531,7 +531,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
           <div className="p-4 bg-white border border-[#E4E2DD] rounded-xl space-y-2 text-xs tabular-nums">
             <div className="flex justify-between font-bold text-sm text-[#141517] pb-2 border-b border-[#E4E2DD]">
               <span>Estimated Monthly Mortgage</span>
-              <span className="text-[#0F4C3A]">
+              <span className="text-[#1B5E3A]">
                 KES {mortgageCalc.monthlyPayment.toLocaleString()} / mo
               </span>
             </div>
@@ -566,7 +566,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
           {property.locationPrecision === 'approximate_radius' && (
             <div className="p-3.5 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg flex items-start gap-2.5 text-xs text-[#141517]">
               <Lock
-                className="w-4 h-4 text-[#0F4C3A] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[#1B5E3A] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <span>
@@ -589,7 +589,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                 href={buildGoogleMapsDirectionsUrl(property)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#141517] hover:bg-[#0F4C3A] rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#141517] hover:bg-[#1B5E3A] rounded-lg transition-colors"
               >
                 <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Navigate Now (Google Maps)</span>
@@ -598,7 +598,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                 href={buildSharePinWhatsAppUrl(property)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0F4C3A] bg-white border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1B5E3A] bg-white border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Share Pin to Driver / WhatsApp</span>
@@ -634,7 +634,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
       <div className="pt-3 border-t border-[#E4E2DD] flex flex-wrap items-center justify-between gap-2 text-xs text-[#54575F]">
         <div className="flex items-center gap-2">
           <ShieldCheck
-            className="w-4 h-4 text-[#0F4C3A] shrink-0"
+            className="w-4 h-4 text-[#1B5E3A] shrink-0"
             aria-hidden="true"
           />
           <span>

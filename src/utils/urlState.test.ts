@@ -103,6 +103,6 @@ describe('urlState serialization and parsing', () => {
     expect(getRouteMeta('/guides').title).toContain('Guides');
     expect(getRouteMeta('/services').title).toContain('Services');
     expect(getRouteMeta('/reviews').title).toContain('Reviews');
-    expect(getRouteMeta('/').title).toContain('Savanna Estates');
+    expect(getRouteMeta('/').title).toContain('Pamaker Homes & Properties Kenya');
   });
 });

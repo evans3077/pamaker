@@ -101,8 +101,8 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                 <span>All Kenyan Properties</span>
               </Link>
               <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#E7E3D8]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#7FD1B9]" aria-hidden="true" />
-                <span>EARB Cap 533 · Ardhisasa Title Screened</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C89B3C]" aria-hidden="true" />
+                <span>Pamaker Homes (@pamaker_ke) · Ardhisasa Title Screened</span>
               </span>
             </div>
 
@@ -151,7 +151,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors ${
                       isCurrent
-                        ? 'bg-[#0F4C3A] text-white border-[#7FD1B9]/50'
+                        ? 'bg-[#1B5E3A] text-white border-[#7FD1B9]/50'
                         : 'bg-white/5 text-[#E7E3D8] border-white/15 hover:bg-white/15'
                     }`}
                   >

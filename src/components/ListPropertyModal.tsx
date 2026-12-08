@@ -83,7 +83,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
     ? `https://wa.me/${sanitizeWhatsappNumber(
         AGENCY_PROFILE.localWhatsapp
       )}?text=${encodeURIComponent(
-        `Hello Savanna Estates, I logged listing mandate ${submittedRef} for a ${category} (${purpose}) in ${locationNode}. Target: ${askingPrice}. Title status: ${titleStatus}. Owner: ${ownerName.trim()} (${confirmedPhone}).`
+        `Hello Pamaker Homes, I logged listing mandate ${submittedRef} for a ${category} (${purpose}) in ${locationNode}. Target: ${askingPrice}. Title status: ${titleStatus}. Owner: ${ownerName.trim()} (${confirmedPhone}).`
       )}`
     : '#';
 
@@ -106,7 +106,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
               List Your Property / Request Valuation
             </h2>
             <p className="text-xs text-[#54575F]">
-              EARB Cap 533 Mandate · Ardhisasa Screening &amp; Pro Photography
+              Pamaker Homes Advisory · Ardhisasa Screening &amp; Pro Photography
             </p>
           </div>
           <button
@@ -122,11 +122,11 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
         {submittedRef ? (
           <div className="p-6 text-center space-y-4 overflow-y-auto">
             <CheckCircle2
-              className="w-10 h-10 text-[#0F4C3A] mx-auto"
+              className="w-10 h-10 text-[#1B5E3A] mx-auto"
               aria-hidden="true"
             />
             <div className="space-y-1.5">
-              <p className="text-xs font-mono uppercase tracking-wider text-[#0F4C3A]">
+              <p className="text-xs font-mono uppercase tracking-wider text-[#1B5E3A]">
                 Mandate Ref: {submittedRef}
               </p>
               <h3 className="text-base font-semibold text-[#141517]">
@@ -143,7 +143,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                 </li>
                 <li>
                   <strong className="text-[#141517]">2. Site Visit &amp; Media:</strong>{' '}
-                  Photography, laser measurements &amp; Cap 533 mandate sign-off.
+                  Photography, laser measurements &amp; formal mandate sign-off.
                 </li>
               </ol>
             </div>
@@ -152,7 +152,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                 href={mandateWhatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 <span>Share Mandate via WhatsApp</span>
@@ -188,7 +188,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   aria-describedby={error && errorField === 'ownerName' ? errorId : undefined}
                   onChange={(e) => setOwnerName(e.target.value)}
                   placeholder="e.g. Samuel Karanja"
-                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
               <div>
@@ -205,8 +205,8 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   aria-invalid={Boolean(error && errorField === 'phone')}
                   aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+254 712 345 678"
-                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
+                  placeholder="+254 712 942 742"
+                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
             </div>
@@ -223,7 +223,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   id="list-purpose"
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   <option value="For Sale">For Sale</option>
                   <option value="To Rent / Lease">To Rent / Lease</option>
@@ -241,7 +241,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   id="list-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   <option value="House / Villa">House / Villa</option>
                   <option value="Apartment">Apartment</option>
@@ -261,7 +261,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   id="list-node"
                   value={locationNode}
                   onChange={(e) => setLocationNode(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   {KENYAN_NODES.map((n) => (
                     <option key={n} value={n}>
@@ -288,7 +288,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   aria-describedby={error && errorField === 'askingPrice' ? errorId : undefined}
                   onChange={(e) => setAskingPrice(e.target.value)}
                   placeholder="e.g. KES 65M or KES 45/psf"
-                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
               <div>
@@ -302,7 +302,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   id="list-title-status"
                   value={titleStatus}
                   onChange={(e) => setTitleStatus(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#0F4C3A]"
+                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   <option value="Ready Freehold / Leasehold Title">
                     Ready Individual Title
@@ -323,7 +323,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+              className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
             >
               Submit Listing Inquiry
             </button>

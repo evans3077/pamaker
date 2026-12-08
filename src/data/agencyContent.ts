@@ -9,24 +9,32 @@ import {
 export const AGENCY_PROFILE = {
   brandName: SITE_CONFIG.brandName,
   legalName: SITE_CONFIG.legalName,
-  earbRegistrationNo: SITE_CONFIG.earbRegistrationNo,
+  socialHandle: SITE_CONFIG.socialHandle,
+  tagline: SITE_CONFIG.tagline,
+  credentialsBadge: SITE_CONFIG.credentialsBadge,
   policyBadge: SITE_CONFIG.policyBadge,
   officeAddress: SITE_CONFIG.officeAddress,
   officeLat: SITE_CONFIG.officeLat,
   officeLng: SITE_CONFIG.officeLng,
   localPhone: SITE_CONFIG.localPhone,
   localWhatsapp: SITE_CONFIG.localWhatsapp,
+  diasporaPhone: SITE_CONFIG.diasporaPhone,
   diasporaWhatsapp: SITE_CONFIG.diasporaWhatsapp,
-  email: SITE_CONFIG.email,
+  socialLinks: SITE_CONFIG.socialLinks,
   responseSlaText: SITE_CONFIG.responseSlaText,
-  licensedAdvisors: SITE_CONFIG.licensedAdvisors,
+  advisoryDesks: SITE_CONFIG.advisoryDesks,
 };
 
 export const AGENCY_PROOF_METRICS = [
   {
-    value: '1.4M+',
-    unit: 'Sq. Ft.',
-    label: 'Commercial & industrial space under active lease advisory',
+    value: '18,700+',
+    unit: 'Properties Marketed',
+    label: 'Residential homes, apartments & investment opportunities across Kenya',
+  },
+  {
+    value: '19.5K+',
+    unit: 'Community',
+    label: 'Active followers & property investors across @pamaker_ke channels',
   },
   {
     value: '14 min',
@@ -34,14 +42,9 @@ export const AGENCY_PROOF_METRICS = [
     label: 'WhatsApp & diaspora inquiry turnaround during business hours',
   },
   {
-    value: '100%',
-    unit: 'Ardhisasa Check',
-    label: 'Title search & encumbrance screening prior to listing launch',
-  },
-  {
     value: 'KES 0',
     unit: 'Viewing Fee',
-    label: 'Strict EARB Cap 533 policy—never pay to inspect a property',
+    label: 'Zero viewing fees—never pay upfront to inspect a property',
   },
 ];
 
@@ -107,7 +110,7 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
 export const GOOGLE_REVIEW_SUMMARY = {
   rating: '4.9',
   reviewCount: 142,
-  googlePlaceUrl: 'https://maps.google.com/?q=Westlands+Commercial+Centre+Nairobi',
+  googlePlaceUrl: 'https://maps.google.com/?q=Nairobi+Kenya',
 };
 
 export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
@@ -121,7 +124,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     dealAttribution: 'Industrial Lease · 3-Phase Power & Yard Audited',
     vertical: 'commercial',
     relativeTime: '2 weeks ago',
-    text: 'We needed a 3-phase godown within 10 minutes of JKIA with clear 40ft container access. David sent exact pin directions, a transparent KES/psf + service charge + VAT breakdown, and got us keys in 11 days.',
+    text: 'We needed a 3-phase godown within 10 minutes of JKIA with clear 40ft container access. Pamaker Homes sent exact pin directions, a transparent KES/psf + service charge + VAT breakdown, and got us keys in 11 days.',
   },
   {
     id: 'rev-2',
@@ -133,7 +136,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     dealAttribution: 'Diaspora Purchase · Live Video + Ardhisasa Search',
     vertical: 'diaspora',
     relativeTime: '1 month ago',
-    text: 'Buying from London felt risky until Savanna Estates ran a live 45-minute video walkthrough, shared the Ardhisasa title search with our Nairobi advocate, and coordinated the developer milestone schedule cleanly.',
+    text: 'Buying from London felt risky until Pamaker Homes ran a live 45-minute video walkthrough, shared the Ardhisasa title search with our Nairobi advocate, and coordinated the developer milestone schedule cleanly.',
   },
   {
     id: 'rev-3',
@@ -145,7 +148,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     dealAttribution: 'Corporate Office Lease · SC & Fibre Audited',
     vertical: 'commercial',
     relativeTime: '1 month ago',
-    text: 'Unlike informal brokers who quoted random monthly totals, Brian broke down base rent, service charge, parking bays, and fibre redundancy on day one. Zero viewing fees and crisp paperwork.',
+    text: 'Unlike informal brokers who quoted random monthly totals, the Pamaker Homes team broke down base rent, service charge, parking bays, and fibre redundancy on day one. Zero viewing fees and crisp paperwork.',
   },
   {
     id: 'rev-4',
@@ -157,7 +160,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     dealAttribution: 'Freehold Residential · Utility & Privacy Protocol',
     vertical: 'residential',
     relativeTime: '2 months ago',
-    text: 'I appreciated their privacy protocol—we met Wanjiku at Galleria Mall first before viewing the Karen home, and every utility claim (borehole yield, solar inverter capacity) was verified before offer.',
+    text: 'I appreciated their privacy protocol—we met our Pamaker advisor at Galleria Mall first before viewing the Karen home, and every utility claim (borehole yield, solar inverter capacity) was verified before offer.',
   },
   {
     id: 'rev-5',
@@ -169,7 +172,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
     dealAttribution: 'Diaspora Management · Monthly Remittance Log',
     vertical: 'diaspora',
     relativeTime: '3 months ago',
-    text: 'Savanna manages my Kilimani apartment while I work in the US. Tenants were vetted properly, rent statements land on the 5th every month, and small plumbing repairs are quoted with receipts.',
+    text: 'Pamaker Homes manages my Kilimani apartment while I work in the US. Tenants were vetted properly, rent statements land on the 5th every month, and small plumbing repairs are quoted with receipts.',
   },
   {
     id: 'rev-6',
@@ -262,7 +265,7 @@ export const MARKET_GUIDES: MarketGuide[] = [
     directAnswer:
       'Every Kenyan property purchase requires an official Ardhisasa or registry title search, spousal consent (where applicable), county land-rates clearance, and Land Control Board consent for agricultural land. Stamp duty is 4% of market value in urban municipalities (Nairobi, Mombasa, Kiambu) and 2% in rural areas.',
     keyTakeaways: [
-      'Never pay a deposit to an unregistered broker—verify EARB Cap 533 registration and pay via advocate escrow.',
+      'Never pay a deposit to an unverified broker—verify title registration and pay strictly via advocate escrow.',
       'Diaspora buyers can execute powers of attorney attested at Kenyan embassies or via notarized apostille.',
       'Budget ~6.5% total closing costs in Nairobi (4% Stamp Duty + ~1.5%–2% legal/registration + valuation).',
     ],
@@ -300,7 +303,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     pages: ['properties', 'services', 'reviews'],
     question: 'Do you charge viewing fees to inspect houses or land?',
     answer:
-      'No. Savanna Estates operates strictly under the Estate Agents Act (Cap 533) with a zero-viewing-fee policy across residential, commercial, industrial, and land inspections. Agency commissions are settled transparently per formal mandate.',
+      'No. Pamaker Homes & Properties Kenya operates with a strict zero-viewing-fee policy across residential, commercial, and land inspections. Advisory commissions are settled transparently per formal mandate.',
   },
   {
     id: 'faq-4',
@@ -346,9 +349,9 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'faq-9',
     category: 'buying',
     pages: ['locations', 'services'],
-    question: 'Can Savanna Estates coordinate inspections in Nyali, Diani, or Kiambu from Nairobi?',
+    question: 'Can Pamaker Homes coordinate inspections in Nyali, Diani, or Kiambu from Nairobi?',
     answer:
-      'Yes. We maintain dedicated corridor advisors across Nairobi, Kiambu (Tatu City, Ruiru, Runda), and the Kenyan Coast (Nyali & Diani Beach) so buyers get same-week physical site tours, beacon checks, and airport/airstrip transfer coordination.',
+      'Yes. We maintain dedicated property advisors across Nairobi, Kiambu (Tatu City, Ruiru, Runda), and the Kenyan Coast (Nyali & Diani Beach) so buyers get same-week physical site tours, beacon checks, and airport/airstrip transfer coordination.',
   },
   {
     id: 'faq-10',

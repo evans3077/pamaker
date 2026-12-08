@@ -357,7 +357,7 @@ export function buildPropertyCanonicalUrl(
     siteOrigin ??
     (typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
-      : 'https://savannaestates.co.ke');
+      : 'https://pamakerhomes.co.ke');
   return `${origin.replace(/\/$/, '')}/property/${property.slug}`;
 }
 
@@ -368,7 +368,7 @@ export function buildWhatsAppInquiryUrl(
 ): string {
   const priceText = formatPropertyPrice(property, currency);
   const listingUrl = buildPropertyCanonicalUrl(property, siteOrigin);
-  const message = `Hello ${property.agentName}, I'm interested in ${property.title} (Ref: ${property.refCode}) in ${property.locationNode} listed at ${priceText}. Link: ${listingUrl} — Is it available for viewing?`;
+  const message = `Hello Pamaker Homes, I'm interested in ${property.title} (Ref: ${property.refCode}) in ${property.locationNode} listed at ${priceText}. Link: ${listingUrl} — Is it available for viewing?`;
   return `https://wa.me/${sanitizeWhatsappNumber(property.agentWhatsapp)}?text=${encodeURIComponent(
     message
   )}`;
@@ -387,7 +387,7 @@ export function buildBatchShortlistWhatsAppUrl(
         currency
       )} · ${buildPropertyCanonicalUrl(p, siteOrigin)})`
   );
-  const message = `Hello Savanna Estates, I saved these properties and would like to arrange viewings:\n${lines.join(
+  const message = `Hello Pamaker Homes, I saved these properties and would like to arrange viewings:\n${lines.join(
     '\n'
   )}`;
   return `https://wa.me/${sanitizeWhatsappNumber(deskWhatsapp)}?text=${encodeURIComponent(
@@ -413,12 +413,10 @@ export function buildBookingWhatsAppUrl(params: {
         params.property,
         params.currency
       )}, ${buildPropertyCanonicalUrl(params.property, params.siteOrigin)})`
-    : 'a curated Kenyan property tour';
+    : 'a curated Nairobi property tour';
   const modeLabel =
     params.tourMode === 'live_video' ? 'Live Video Tour' : 'In-Person Viewing';
-  const message = `Hello${
-    params.property ? ` ${params.property.agentName}` : ' Savanna Estates'
-  }, I just logged viewing booking ${params.bookingRef} (${modeLabel}) for ${params.preferredDate} on ${targetText}. Name: ${params.fullName}.`;
+  const message = `Hello Pamaker Homes, I just logged viewing booking ${params.bookingRef} (${modeLabel}) for ${params.preferredDate} on ${targetText}. Name: ${params.fullName}.`;
   return `https://wa.me/${recipient}?text=${encodeURIComponent(message)}`;
 }
 
@@ -430,13 +428,13 @@ export function buildViewingCalendarUrl(params: {
 }): string {
   const compactDate = params.preferredDate.replace(/-/g, '');
   const title = params.property
-    ? `Savanna Estates Viewing: ${params.property.refCode} (${params.property.locationNode})`
-    : `Savanna Estates Curated Property Viewing (${params.bookingRef})`;
+    ? `Pamaker Homes Viewing: ${params.property.refCode} (${params.property.locationNode})`
+    : `Pamaker Homes Curated Property Viewing (${params.bookingRef})`;
   const modeText =
     params.tourMode === 'live_video' ? 'Live Video Tour' : 'In-Person Viewing';
   const details = params.property
-    ? `${modeText} — ${params.property.title} (${params.property.refCode}). Booking Ref: ${params.bookingRef}. Advisor: ${params.property.agentName} (${params.property.agentEarbNo}). Link: ${buildPropertyCanonicalUrl(params.property)}`
-    : `${modeText} coordinated by Savanna Estates (Booking Ref: ${params.bookingRef}). Zero viewing fees.`;
+    ? `${modeText} — ${params.property.title} (${params.property.refCode}). Booking Ref: ${params.bookingRef}. Link: ${buildPropertyCanonicalUrl(params.property)}`
+    : `${modeText} coordinated by Pamaker Homes & Properties Kenya (Booking Ref: ${params.bookingRef}). Zero viewing fees.`;
   const location = params.property
     ? `${params.property.locationNode}, ${params.property.county}, Kenya`
     : 'Nairobi, Kenya';

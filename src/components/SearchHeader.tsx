@@ -7,6 +7,7 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
+  MessageCircle,
   Search,
   SlidersHorizontal,
   X,
@@ -15,6 +16,8 @@ import { SITE_CONFIG } from '../config/siteConfig';
 import { AppPage, CurrencyCode, ViewMode } from '../types/property';
 import { KENYAN_NODES, LANDMARK_ANCHORS } from '../data/properties';
 import { APP_PAGES } from '../utils/navigation';
+import { sanitizeWhatsappNumber } from '../utils/propertySearch';
+import { PamakerLogo } from './PamakerLogo';
 
 interface TopNavHeaderProps {
   activePage: AppPage;
@@ -28,17 +31,23 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   onOpenListProperty,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const primaryWaHref = `https://wa.me/${sanitizeWhatsappNumber(
+    SITE_CONFIG.localWhatsapp
+  )}?text=${encodeURIComponent(
+    'Hello Pamaker Homes & Properties Kenya, I would like to inquire about Nairobi property opportunities.'
+  )}`;
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E4E2DD] no-print">
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Single-line Brand Wordmark */}
+      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 lg:gap-6">
+        {/* Zone 1: Custom Pamaker Emblem & Wordmark */}
         <Link
           to="/"
           onClick={() => setMobileMenuOpen(false)}
-          className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[#141517] whitespace-nowrap shrink-0"
+          aria-label="Pamaker Homes & Properties Kenya — Home"
+          className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3A] rounded-lg"
         >
-          {SITE_CONFIG.brandName}
+          <PamakerLogo variant="light" size="md" />
         </Link>
 
         {/* Zone 2: Concise single-line multi-page React Router links */}
@@ -54,7 +63,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
                 to={page.path}
                 end={page.path === '/'}
                 aria-current={isActive ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 transition-colors py-1 underline-offset-8 decoration-[#0F4C3A] decoration-2 ${
+                className={`whitespace-nowrap shrink-0 transition-colors py-1 underline-offset-8 decoration-[#1B5E3A] decoration-2 ${
                   isActive
                     ? 'text-[#141517] font-semibold underline'
                     : 'hover:text-[#141517] hover:underline'
@@ -66,12 +75,23 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
+        {/* Zone 3: WhatsApp Desk + Primary Action + Mobile Menu Trigger */}
         <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={primaryWaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp Pamaker Homes Viewing Desk"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#1B5E3A] bg-white border border-[#C89B3C]/60 hover:border-[#1B5E3A] hover:bg-[#F2F0EB] rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <MessageCircle className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+
           <button
             type="button"
             onClick={onOpenBooking}
-            className="px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C3A]"
+            className="px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3A]"
           >
             Book Viewing
           </button>
@@ -106,7 +126,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 className={`block w-full text-left px-3 py-2.5 text-sm font-medium rounded-lg ${
                   isActive
-                    ? 'bg-[#0F4C3A] text-white font-semibold'
+                    ? 'bg-[#1B5E3A] text-white font-semibold'
                     : 'text-[#141517] hover:bg-[#F2F0EB]'
                 }`}
               >
@@ -114,13 +134,23 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
               </NavLink>
             );
           })}
+          <a
+            href={primaryWaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm font-semibold text-[#1B5E3A] hover:bg-[#F2F0EB] rounded-lg"
+          >
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            <span>WhatsApp Viewing Desk ({SITE_CONFIG.localPhone})</span>
+          </a>
           <button
             type="button"
             onClick={() => {
               setMobileMenuOpen(false);
               onOpenListProperty();
             }}
-            className="w-full text-left px-3 py-2.5 text-sm font-semibold text-[#0F4C3A] hover:bg-[#F2F0EB] rounded-lg"
+            className="w-full text-left px-3 py-2.5 text-sm font-semibold text-[#14452B] hover:bg-[#F2F0EB] rounded-lg"
           >
             List Your Property
           </button>
@@ -205,7 +235,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Westlands, Karen, JKIA, or Ref..."
-              className="w-full pl-8 sm:pl-9 pr-7 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#0F4C3A]"
+              className="w-full pl-8 sm:pl-9 pr-7 py-1.5 sm:py-2 text-xs sm:text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#54575F] focus:outline-none focus:border-[#1B5E3A]"
             />
             {query && (
               <button
@@ -241,7 +271,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
                           className="w-full text-left px-2 py-1.5 text-sm text-[#141517] hover:bg-[#F2F0EB] rounded flex items-center gap-2"
                         >
                           <MapPin
-                            className="w-3.5 h-3.5 text-[#0F4C3A] shrink-0"
+                            className="w-3.5 h-3.5 text-[#1B5E3A] shrink-0"
                             aria-hidden="true"
                           />
                           <span>{node}</span>
@@ -265,7 +295,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
                           className="w-full text-left px-2 py-1.5 text-sm text-[#141517] hover:bg-[#F2F0EB] rounded flex items-center gap-2"
                         >
                           <MapPin
-                            className="w-3.5 h-3.5 text-[#9A6B3E] shrink-0"
+                            className="w-3.5 h-3.5 text-[#C89B3C] shrink-0"
                             aria-hidden="true"
                           />
                           <span>{lm.name}</span>
@@ -316,7 +346,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
             aria-label={`Open saved shortlist (${shortlistCount} properties)`}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#141517] bg-white border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
-            <Bookmark className="w-3.5 h-3.5 text-[#0F4C3A]" aria-hidden="true" />
+            <Bookmark className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
             <span>Saved</span>
             <span className="tabular-nums font-semibold">({shortlistCount})</span>
           </button>

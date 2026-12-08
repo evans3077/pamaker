@@ -119,7 +119,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex items-center gap-1 text-xs font-medium text-[#0F4C3A] hover:text-[#0B3A2C] whitespace-nowrap"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[#1B5E3A] hover:text-[#14452B] whitespace-nowrap"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Reset</span>
@@ -142,7 +142,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 onClick={() => onChange({ ...filters, purpose: p.value })}
                 className={`px-2.5 py-2 text-xs font-medium rounded-lg border text-left transition-colors ${
                   active
-                    ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
+                    ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
                     : 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
                 }`}
               >
@@ -166,7 +166,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 key={c.value}
                 className={`flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg border cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#F2F0EB] text-[#141517] border-[#0F4C3A]'
+                    ? 'bg-[#F2F0EB] text-[#141517] border-[#1B5E3A]'
                     : 'bg-white text-[#54575F] border-[#E4E2DD] hover:text-[#141517]'
                 }`}
               >
@@ -182,7 +182,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       category: c.value,
                     })
                   }
-                  className="accent-[#0F4C3A]"
+                  className="accent-[#1B5E3A]"
                 />
               </label>
             );
@@ -203,7 +203,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 key={node}
                 className={`flex items-center gap-1.5 px-2 py-1.5 text-[11px] rounded-md border cursor-pointer transition-colors ${
                   checked
-                    ? 'bg-[#F2F0EB] border-[#0F4C3A] text-[#141517] font-medium'
+                    ? 'bg-[#F2F0EB] border-[#1B5E3A] text-[#141517] font-medium'
                     : 'bg-white border-[#E4E2DD] text-[#54575F] hover:text-[#141517]'
                 }`}
               >
@@ -211,7 +211,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleNode(node)}
-                  className="accent-[#0F4C3A] rounded shrink-0"
+                  className="accent-[#1B5E3A] rounded shrink-0"
                 />
                 <span className="whitespace-nowrap">{node}</span>
               </label>
@@ -245,7 +245,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   minPriceKes: fromDisplayMoney(e.target.value),
                 })
               }
-              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md focus:outline-none focus:border-[#0F4C3A]"
+              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md focus:outline-none focus:border-[#1B5E3A]"
             />
           </div>
           <div>
@@ -267,7 +267,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   maxPriceKes: fromDisplayMoney(e.target.value),
                 })
               }
-              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md focus:outline-none focus:border-[#0F4C3A]"
+              className="w-full px-2.5 py-1.5 text-xs tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-md focus:outline-none focus:border-[#1B5E3A]"
             />
           </div>
         </div>
@@ -294,7 +294,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                     onClick={() => onChange({ ...filters, minBedrooms: num })}
                     className={`flex-1 py-1.5 text-xs font-medium rounded border tabular-nums transition-colors ${
                       active
-                        ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
+                        ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
                         : 'bg-white text-[#141517] border-[#E4E2DD] hover:bg-[#F2F0EB]'
                     }`}
                   >
@@ -312,7 +312,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 onChange={(e) =>
                   onChange({ ...filters, hasDsq: e.target.checked })
                 }
-                className="accent-[#0F4C3A]"
+                className="accent-[#1B5E3A]"
               />
               <span>Includes DSQ (Staff Quarters)</span>
             </label>
@@ -323,7 +323,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 onChange={(e) =>
                   onChange({ ...filters, offPlanOnly: e.target.checked })
                 }
-                className="accent-[#0F4C3A]"
+                className="accent-[#1B5E3A]"
               />
               <span>Off-Plan / Ongoing Developments</span>
             </label>
@@ -354,7 +354,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   minSqft: e.target.value ? Number(e.target.value) : null,
                 })
               }
-              className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+              className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md text-[#141517] focus:outline-none focus:border-[#1B5E3A]"
             >
               <option value="">Any Size</option>
               <option value="2000">2,000+ Sq. Ft.</option>
@@ -371,7 +371,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 onChange={(e) =>
                   onChange({ ...filters, threePhasePower: e.target.checked })
                 }
-                className="accent-[#0F4C3A]"
+                className="accent-[#1B5E3A]"
               />
               <span>3-Phase Power Supply</span>
             </label>
@@ -386,7 +386,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       truckAccess40ft: e.target.checked,
                     })
                   }
-                  className="accent-[#0F4C3A]"
+                  className="accent-[#1B5E3A]"
                 />
                 <span>40ft Container / Truck Access</span>
               </label>
@@ -415,7 +415,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 minAcres: e.target.value ? Number(e.target.value) : null,
               })
             }
-            className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+            className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md text-[#141517] focus:outline-none focus:border-[#1B5E3A]"
           >
             <option value="">Any Plot Size</option>
             <option value="0.125">1/8 Acre (50×100 ft)+</option>
@@ -439,7 +439,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               onChange={(e) =>
                 onChange({ ...filters, readyTitleOnly: e.target.checked })
               }
-              className="accent-[#0F4C3A]"
+              className="accent-[#1B5E3A]"
             />
             <span>Verified Title / Sectional Deed</span>
           </label>
@@ -450,7 +450,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               onChange={(e) =>
                 onChange({ ...filters, borehole: e.target.checked })
               }
-              className="accent-[#0F4C3A]"
+              className="accent-[#1B5E3A]"
             />
             <span>Borehole Water Supply</span>
           </label>
@@ -461,7 +461,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               onChange={(e) =>
                 onChange({ ...filters, backupGenerator: e.target.checked })
               }
-              className="accent-[#0F4C3A]"
+              className="accent-[#1B5E3A]"
             />
             <span>Full Backup Generator</span>
           </label>
@@ -528,7 +528,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               <button
                 type="button"
                 onClick={onCloseMobileDrawer}
-                className="flex-1 py-2.5 px-3 text-sm font-medium text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors tabular-nums"
+                className="flex-1 py-2.5 px-3 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors tabular-nums"
               >
                 Apply · Show {resultCount}{' '}
                 {resultCount === 1 ? 'Property' : 'Properties'}

@@ -35,7 +35,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
       <div className="max-w-[1200px] mx-auto px-4 lg:px-6 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <p className="text-xs font-medium text-[#0F4C3A]">{meta.eyebrow}</p>
+            <p className="text-xs font-medium text-[#1B5E3A]">{meta.eyebrow}</p>
             <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#141517]">
               {meta.heading}
             </h2>
@@ -92,12 +92,12 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
                   onClick={() => setOpenId(isOpen ? '' : faq.id)}
                   className="w-full flex items-center justify-between gap-4 text-left py-1 group"
                 >
-                  <span className="text-base font-semibold text-[#141517] group-hover:text-[#0F4C3A] transition-colors">
+                  <span className="text-base font-semibold text-[#141517] group-hover:text-[#1B5E3A] transition-colors">
                     {faq.question}
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 text-[#54575F] shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#0F4C3A]' : ''
+                      isOpen ? 'rotate-180 text-[#1B5E3A]' : ''
                     }`}
                     aria-hidden="true"
                   />

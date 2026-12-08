@@ -61,8 +61,8 @@ function renderCategoryPinIcon(
   const colorClass = isActive
     ? 'text-white'
     : category === 'office' || category === 'warehouse'
-    ? 'text-[#9A6B3E]'
-    : 'text-[#0F4C3A]';
+    ? 'text-[#C89B3C]'
+    : 'text-[#1B5E3A]';
   const cls = `w-3 h-3 shrink-0 ${colorClass}`;
   switch (category) {
     case 'warehouse':
@@ -437,7 +437,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             aria-pressed={showLandmarks}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border shadow-xs transition-colors ${
               showLandmarks
-                ? 'bg-[#0F4C3A] text-white border-[#0F4C3A]'
+                ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
                 : 'bg-white/95 text-[#141517] border-[#E4E2DD]'
             }`}
           >
@@ -459,7 +459,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 emitVisibleBounds(zoom, panOffset);
               }
             }}
-            className="accent-[#0F4C3A]"
+            className="accent-[#1B5E3A]"
           />
           <span>Search as map moves</span>
         </label>
@@ -520,8 +520,8 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 aria-hidden="true"
                 className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed transition-all pointer-events-none ${
                   isActive
-                    ? 'w-20 h-20 border-[#0F4C3A] bg-[#0F4C3A]/15'
-                    : 'w-16 h-16 border-[#0F4C3A]/60 bg-[#0F4C3A]/10'
+                    ? 'w-20 h-20 border-[#1B5E3A] bg-[#1B5E3A]/15'
+                    : 'w-16 h-16 border-[#1B5E3A]/60 bg-[#1B5E3A]/10'
                 }`}
               />
             )}
@@ -547,8 +547,8 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               }
               className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shadow-sm border transition-all duration-150 whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#0F4C3A] text-white border-[#0F4C3A] scale-110 ring-4 ring-[#0F4C3A]/25'
-                  : 'bg-white text-[#141517] border-[#D5D2CA] hover:border-[#0F4C3A]'
+                  ? 'bg-[#1B5E3A] text-white border-[#1B5E3A] scale-110 ring-4 ring-[#1B5E3A]/25'
+                  : 'bg-white text-[#141517] border-[#D5D2CA] hover:border-[#1B5E3A]'
               }`}
             >
               {renderCategoryPinIcon(property.category, isActive)}
@@ -595,8 +595,8 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                   aria-label={`${property.title}, ${pinLabel}`}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums border transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#0F4C3A] text-white border-[#0F4C3A] ring-4 ring-[#0F4C3A]/25'
-                      : 'bg-[#FAF9F6] text-[#141517] border-[#D5D2CA] hover:border-[#0F4C3A]'
+                      ? 'bg-[#1B5E3A] text-white border-[#1B5E3A] ring-4 ring-[#1B5E3A]/25'
+                      : 'bg-[#FAF9F6] text-[#141517] border-[#D5D2CA] hover:border-[#1B5E3A]'
                   }`}
                 >
                   {renderCategoryPinIcon(property.category, isActive)}
@@ -619,19 +619,19 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           }`}
         >
           <span className="inline-flex items-center gap-1">
-            <Home className="w-3 h-3 text-[#0F4C3A]" aria-hidden="true" />
+            <Home className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
             <span>Homes</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Briefcase className="w-3 h-3 text-[#9A6B3E]" aria-hidden="true" />
+            <Briefcase className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
             <span>Offices</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Warehouse className="w-3 h-3 text-[#9A6B3E]" aria-hidden="true" />
+            <Warehouse className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
             <span>Godowns</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Trees className="w-3 h-3 text-[#0F4C3A]" aria-hidden="true" />
+            <Trees className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
             <span>Land</span>
           </span>
         </div>
@@ -667,7 +667,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             type="button"
             aria-label="Reset map view"
             onClick={handleResetView}
-            className="p-1.5 text-[#0F4C3A] hover:bg-[#F2F0EB] rounded"
+            className="p-1.5 text-[#1B5E3A] hover:bg-[#F2F0EB] rounded"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -734,7 +734,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               <div className="flex items-start justify-between gap-1">
                 <p className="text-[11px] text-[#54575F] truncate inline-flex items-center gap-1">
                   {selectedProperty.locationPrecision === 'approximate_radius' && (
-                    <Lock className="w-3 h-3 text-[#0F4C3A] shrink-0" aria-hidden="true" />
+                    <Lock className="w-3 h-3 text-[#1B5E3A] shrink-0" aria-hidden="true" />
                   )}
                   <span>
                     {selectedProperty.locationNode} ·{' '}
@@ -755,7 +755,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               <p className="text-xs font-semibold text-[#141517] line-clamp-1 mt-0.5">
                 {selectedProperty.title}
               </p>
-              <p className="text-sm font-bold text-[#0F4C3A] tabular-nums mt-0.5">
+              <p className="text-sm font-bold text-[#1B5E3A] tabular-nums mt-0.5">
                 {formatPropertyPrice(selectedProperty, currency)}
               </p>
               <p className="text-[11px] text-[#54575F] truncate mt-0.5">
@@ -768,7 +768,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               <Link
                 to={`/property/${selectedProperty.slug}`}
                 state={{ returnSearch }}
-                className="text-xs font-semibold text-[#0F4C3A] hover:underline whitespace-nowrap"
+                className="text-xs font-semibold text-[#1B5E3A] hover:underline whitespace-nowrap"
               >
                 Full Dossier
               </Link>
@@ -785,7 +785,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 href={buildWhatsAppInquiryUrl(selectedProperty, currency)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#0F4C3A] hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#1B5E3A] hover:underline whitespace-nowrap"
               >
                 <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>WhatsApp</span>
@@ -794,7 +794,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                 href={buildGoogleMapsDirectionsUrl(selectedProperty)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[#141517] text-white rounded hover:bg-[#0F4C3A] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[#141517] text-white rounded hover:bg-[#1B5E3A] transition-colors whitespace-nowrap"
               >
                 <Navigation className="w-3 h-3" aria-hidden="true" />
                 <span>Navigate</span>

@@ -133,11 +133,11 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   const currentUrl =
     typeof window !== 'undefined' && window.location?.href
       ? window.location.href
-      : 'https://savannaestates.co.ke';
+      : 'https://pamakerhomes.co.ke';
   const mobileWhatsappHref = `https://wa.me/${sanitizeWhatsappNumber(
     AGENCY_PROFILE.localWhatsapp
   )}?text=${encodeURIComponent(
-    `Hello Savanna Estates, I would like assistance finding a verified property in Kenya. Page: ${currentUrl}`
+    `Hello Pamaker Homes & Properties Kenya, I would like assistance finding a property in Nairobi. Page: ${currentUrl}`
   )}`;
 
   return (
@@ -284,7 +284,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
                   <p className="text-xs font-semibold text-[#141517] line-clamp-1">
                     {p.title}
                   </p>
-                  <p className="text-xs font-bold text-[#0F4C3A] tabular-nums">
+                  <p className="text-xs font-bold text-[#1B5E3A] tabular-nums">
                     {formatPropertyPrice(p, currency)}
                   </p>
                 </div>
@@ -320,7 +320,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
           href={mobileWhatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] rounded-lg"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B5E3A] rounded-lg"
         >
           <MessageCircle className="w-4 h-4" aria-hidden="true" />
           <span>WhatsApp</span>

@@ -109,7 +109,7 @@ function getContextPreset(
 
     case 'services':
       return {
-        eyebrow: 'EARB Cap 533 Mandate & Advisory Desk',
+        eyebrow: 'Pamaker Homes Mandate & Advisory Desk',
         heading: 'Instruct an Advisor or Request a Sale / Lease Proposal',
         description:
           'Whether disposing of an estate asset, placing a corporate tenant, or appointing diaspora property management, receive a clear written mandate plan.',
@@ -117,9 +117,9 @@ function getContextPreset(
         messagePlaceholder:
           'Property location, title status, or corporate relocation mandate...',
         trustPoints: [
-          'EARB Cap 533 regulated brokerage',
+          '19.5K+ Community · 18,700+ Properties Marketed',
           'Ardhisasa pre-listing screening',
-          'Dedicated UK/US/UAE diaspora desk',
+          'Dedicated diaspora investment desk',
         ],
         options: [
           'List Property for Sale or Lease',
@@ -133,7 +133,7 @@ function getContextPreset(
     case 'reviews':
       return {
         eyebrow: '4.9★ Verified Client Advisory',
-        heading: 'Work With an EARB Advisor Recommended by 140+ Kenyan Clients',
+        heading: 'Work With Pamaker Homes Recommended by 140+ Kenyan Clients',
         description:
           'Experience transparent KES/USD pricing, vetted Ardhisasa titles, and zero upfront viewing fees across residential, commercial, and diaspora deals.',
         ctaLabel: 'Connect with an Advisor',
@@ -183,17 +183,17 @@ function getContextPreset(
           ? ` in ${filters.locationNodes.join(', ')}`
           : '';
       return {
-        eyebrow: 'Bespoke Kenyan Property Match',
+        eyebrow: 'Bespoke Nairobi Property Match',
         heading: `Need Curated Options${nodeContext || ' Beyond the Live Grid'}?`,
         description:
-          'Share your target estate, bedroom or sq. ft. spec, and KES/USD budget. An EARB advisor sends vetted listings—including quiet off-market stock—within 15 minutes.',
+          'Share your target estate, bedroom or sq. ft. spec, and KES/USD budget. A Pamaker Homes advisor sends vetted listings—including quiet off-market stock—within 15 minutes.',
         ctaLabel: 'Request Matched Options',
         messagePlaceholder:
           'Preferred estate, sq. ft. / bedrooms, 3-phase power, or move-in date...',
         trustPoints: [
           'Off-market Kenyan inventory',
           'KES & USD benchmark quotes',
-          'Zero viewing fees · Cap 533',
+          'Zero viewing fees · Nairobi, Kenya',
         ],
         options: [
           'Residential Purchase / Sale',
@@ -267,11 +267,11 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
     ? buildPropertyCanonicalUrl(activeProperty)
     : typeof window !== 'undefined' && window.location?.href
     ? window.location.href
-    : 'https://savannaestates.co.ke';
+    : 'https://pamakerhomes.co.ke';
 
   const callbackWhatsappHref = submittedRef
     ? `https://wa.me/${targetWhatsapp}?text=${encodeURIComponent(
-        `Hello Savanna Estates, I submitted callback request ${submittedRef} from ${contextPageUrl} regarding "${interest}". Name: ${name.trim()} (${confirmedPhone}).${
+        `Hello Pamaker Homes & Properties Kenya, I submitted callback request ${submittedRef} from ${contextPageUrl} regarding "${interest}". Name: ${name.trim()} (${confirmedPhone}).${
           message.trim() ? ` Notes: ${message.trim()}` : ''
         }`
       )}`
@@ -287,7 +287,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
         <div className="bg-white border border-[#E4E2DD] rounded-2xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Context Column */}
           <div className="lg:col-span-6 space-y-4">
-            <p className="text-xs font-semibold text-[#0F4C3A] inline-flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-[#1B5E3A] inline-flex items-center gap-1.5">
               <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{preset.eyebrow}</span>
             </p>
@@ -302,7 +302,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
               {preset.trustPoints.map((pt) => (
                 <li key={pt} className="flex items-center gap-2">
                   <ShieldCheck
-                    className="w-4 h-4 text-[#0F4C3A] shrink-0"
+                    className="w-4 h-4 text-[#1B5E3A] shrink-0"
                     aria-hidden="true"
                   />
                   <span>{pt}</span>
@@ -317,11 +317,11 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
               {submittedRef ? (
                 <div className="py-4 text-center space-y-3">
                   <CheckCircle2
-                    className="w-9 h-9 text-[#0F4C3A] mx-auto"
+                    className="w-9 h-9 text-[#1B5E3A] mx-auto"
                     aria-hidden="true"
                   />
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#0F4C3A]">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#1B5E3A]">
                       Callback Ref: {submittedRef}
                     </p>
                     <p className="text-base font-semibold text-[#141517]">
@@ -343,7 +343,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       href={callbackWhatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Chat Now on WhatsApp</span>
@@ -375,7 +375,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         aria-describedby={error && errorField === 'name' ? errorId : undefined}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Grace Mwangi"
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#0F4C3A]"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#1B5E3A]"
                       />
                     </div>
                     <div>
@@ -393,7 +393,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+254 7... / WhatsApp"
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#0F4C3A]"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#1B5E3A]"
                       />
                     </div>
                   </div>
@@ -409,7 +409,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       id="conv-interest"
                       value={interest}
                       onChange={(e) => setInterest(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#0F4C3A]"
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] focus:outline-none focus:border-[#1B5E3A]"
                     >
                       {preset.options.map((opt) => (
                         <option key={opt} value={opt}>
@@ -432,7 +432,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder={preset.messagePlaceholder}
-                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#0F4C3A]"
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] focus:outline-none focus:border-[#1B5E3A]"
                     />
                   </div>
 
@@ -444,7 +444,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] rounded-lg transition-colors"
+                    className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
                   >
                     {preset.ctaLabel}
                   </button>

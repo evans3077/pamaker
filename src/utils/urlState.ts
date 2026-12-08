@@ -231,27 +231,32 @@ export const ROUTE_META: Record<
   { title: string; description: string }
 > = {
   properties: {
-    title: 'Savanna Estates — Kenya Property Search & Spatial Map',
+    title:
+      'Pamaker Homes & Properties Kenya | Luxury Homes, Apartments & Villas in Nairobi',
     description:
-      'Explore Ardhisasa-verified Kenyan homes, Grade-A offices, Mombasa Road & Tatu City godowns, and serviced plots with KES/USD pricing.',
+      "Pamaker Homes & Properties Kenya (@pamaker_ke) — Guiding clients with strategic insights in property investment opportunities across Nairobi's premier residential neighborhoods.",
   },
   locations: {
-    title: 'Prime Kenyan Locations & Corridors — Savanna Estates',
+    title:
+      'Prime Nairobi & Kenyan Locations — Pamaker Homes & Properties Kenya',
     description:
-      'Compare Nairobi, Kiambu, and Kenyan Coast submarket rate benchmarks, zoning rules, and verified property inventory.',
+      'Compare Nairobi, Kiambu, and Kenyan Coast submarket rate benchmarks, zoning rules, and verified residential and investment inventory.',
   },
   services: {
-    title: 'Agency Services, Valuations & Diaspora Advisory — Savanna Estates',
+    title:
+      'Property Advisory & Diaspora Services — Pamaker Homes & Properties Kenya',
     description:
-      'EARB Cap 533 brokerage, Ardhisasa due diligence, diaspora management, and commercial leasing advisory in Kenya.',
+      'Strategic Nairobi residential sales, rentals, Ardhisasa due diligence, and diaspora property investment advisory in Kenya.',
   },
   reviews: {
-    title: 'Client Reviews & Verified Kenyan Transactions — Savanna Estates',
+    title:
+      'Client Reviews & Verified Kenyan Transactions — Pamaker Homes & Properties Kenya',
     description:
-      'Verified residential, corporate lease, and diaspora buyer feedback rated 4.9/5 across Kenya.',
+      'Verified residential, corporate lease, and diaspora buyer feedback rated 4.9/5 across Nairobi and Kenya.',
   },
   guides: {
-    title: '2026 Kenya Real Estate Guides & Rate Benchmarks — Savanna Estates',
+    title:
+      '2026 Kenya Real Estate Guides & Rate Benchmarks — Pamaker Homes & Properties Kenya',
     description:
       'Kenyan Stamp Duty (4% vs 2%), 16% commercial VAT, service charge benchmarks, and land title verification guides.',
   },

@@ -206,12 +206,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   };
 
   const glassSelectClass = isOverlayExpanded
-    ? 'bg-[#FAF9F6] border-[#E4E2DD] text-[#141517] focus:border-[#0F4C3A]'
+    ? 'bg-[#FAF9F6] border-[#E4E2DD] text-[#141517] focus:border-[#1B5E3A]'
     : 'bg-transparent border-white/15 text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)] hover:bg-white/10 focus:bg-white focus:text-[#141517] focus:[text-shadow:none] [&_option]:text-[#141517] [&_option]:bg-white';
 
   return (
     <section
-      aria-label="Savanna Estates Hero"
+      aria-label="Pamaker Homes & Properties Kenya Hero"
       className="relative w-full bg-[#141517] overflow-hidden"
     >
       {/* Prominent Media-First Hero Canvas (Full Bleed Photo/Video Backdrop) */}
@@ -276,10 +276,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <div className="max-w-3xl space-y-2.5 sm:space-y-4">
             <p className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium tracking-wide text-[#E7E3D8]">
               <ShieldCheck
-                className="w-4 h-4 text-[#7FD1B9] shrink-0"
+                className="w-4 h-4 text-[#C89B3C] shrink-0"
                 aria-hidden="true"
               />
-              <span>EARB Registered · Zero Viewing Fees</span>
+              <span>Pamaker Homes &amp; Properties Kenya · @pamaker_ke</span>
             </p>
 
             <h1 className="font-editorial text-[1.75rem] sm:text-5xl lg:text-[3.65rem] font-semibold text-white leading-[1.08] tracking-tight">
@@ -287,22 +287,22 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </h1>
 
             <p className="text-xs sm:text-base text-[#E7E3D8] max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
-              Explore Ardhisasa-verified residences in Karen and Runda, Grade-A
-              offices in Westlands and Upper Hill, and 40ft container godowns
-              along Mombasa Road and Tatu City.
+              Guiding clients with strategic insights in property investment
+              opportunities across Nairobi&apos;s premier residential
+              neighborhoods, Grade-A offices, and serviced land.
             </p>
 
             <div className="pt-0.5 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-[#E7E3D8]">
-              <span className="font-semibold text-white">4.9 ★ Google Reviews (142)</span>
+              <span className="font-semibold text-white">19.5K+ Community · 18,700+ Properties Marketed</span>
               <span aria-hidden="true">·</span>
-              <span className="hidden sm:inline">Ardhisasa Title Checks</span>
+              <span className="hidden sm:inline">4.9 ★ Client Reviews</span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
               <span className="hidden md:inline">KES &amp; USD Transparency</span>
               <span aria-hidden="true" className="hidden md:inline">·</span>
               <button
                 type="button"
                 onClick={onExploreAll}
-                className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#7FD1B9] transition-colors focus-visible:outline-2 focus-visible:outline-white rounded"
+                className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#D9B45B] transition-colors focus-visible:outline-2 focus-visible:outline-white rounded"
               >
                 <span>Browse Map &amp; Listings</span>
                 <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -315,12 +315,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onSelectFeaturedProperty(featuredProperty)}
-              className="w-80 text-left p-4 rounded-xl bg-[#141517]/55 backdrop-blur-md border border-white/20 hover:bg-[#141517]/80 hover:border-white/40 transition-all group"
+              className="w-80 text-left p-4 rounded-xl bg-[#141517]/55 backdrop-blur-md border border-white/20 hover:bg-[#141517]/80 hover:border-[#C89B3C]/60 transition-all group"
             >
               <div className="flex items-center justify-between text-[11px] text-[#E7E3D8] font-mono">
                 <span>Featured · {featuredProperty.refCode}</span>
                 <ArrowUpRight
-                  className="w-3.5 h-3.5 text-[#7FD1B9] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                  className="w-3.5 h-3.5 text-[#C89B3C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                   aria-hidden="true"
                 />
               </div>
@@ -435,10 +435,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       className={`px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center focus-visible:outline-2 focus-visible:outline-offset-1 ${
                         active
                           ? isOverlayExpanded
-                            ? 'bg-[#0F4C3A] text-white focus-visible:outline-[#0F4C3A]'
+                            ? 'bg-[#1B5E3A] text-white focus-visible:outline-[#1B5E3A]'
                             : 'bg-white/15 text-white border border-white/30 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)] focus-visible:outline-white'
                           : isOverlayExpanded
-                          ? 'text-[#54575F] hover:text-[#141517] bg-[#FAF9F6] sm:bg-transparent hover:bg-[#F2F0EB] focus-visible:outline-[#0F4C3A]'
+                          ? 'text-[#54575F] hover:text-[#141517] bg-[#FAF9F6] sm:bg-transparent hover:bg-[#F2F0EB] focus-visible:outline-[#1B5E3A]'
                           : 'text-white/95 hover:text-white bg-transparent hover:bg-white/10 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)] focus-visible:outline-white'
                       }`}
                     >
@@ -483,7 +483,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 </label>
                 <MapPin
                   className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                    isOverlayExpanded ? 'text-[#0F4C3A]' : 'text-[#7FD1B9]'
+                    isOverlayExpanded ? 'text-[#1B5E3A]' : 'text-[#7FD1B9]'
                   }`}
                   aria-hidden="true"
                 />
@@ -514,7 +514,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 </label>
                 <Sliders
                   className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                    isOverlayExpanded ? 'text-[#9A6B3E]' : 'text-[#E7E3D8]'
+                    isOverlayExpanded ? 'text-[#C89B3C]' : 'text-[#E7E3D8]'
                   }`}
                   aria-hidden="true"
                 />
@@ -569,7 +569,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   type="submit"
                   className={`w-full h-9 sm:h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     isOverlayExpanded
-                      ? 'text-white bg-[#0F4C3A] hover:bg-[#0B3A2C] focus-visible:outline-[#0F4C3A]'
+                      ? 'text-white bg-[#1B5E3A] hover:bg-[#14452B] focus-visible:outline-[#1B5E3A]'
                       : 'text-white bg-white/[0.06] hover:bg-white/15 border border-white/25 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)] focus-visible:outline-white'
                   }`}
                 >
