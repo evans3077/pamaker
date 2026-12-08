@@ -40,7 +40,7 @@ describe('Phase 1 Pamaker Homes Config Layer & Semantic Landing Metadata', () =>
     expect(active.brandHoverHex).toBe('#14452B');
     expect(active.accentHex).toBe('#C89B3C');
     expect(getActiveThemeTokens('nairobi-corporate').brandHex).toBe('#14452B');
-    expect(getActiveThemeTokens('coastal-resort').brandHex).toBe('#134E4A');
+    expect(getActiveThemeTokens('lavington-ivory').brandHex).toBe('#134E4A');
   });
 
   test('matchCorridorLandingRoute & getRouteMeta resolve SEO landing metadata cleanly', () => {

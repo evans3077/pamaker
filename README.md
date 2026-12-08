@@ -1,26 +1,29 @@
-# Savanna Estates — Kenya Property Search
+# Pamaker Homes & Properties Kenya (`@pamaker_ke`)
 
-A modular, white-label property search and real estate advisory web application tailored for the Kenyan property market — covering residential homes, Grade-A corporate offices, industrial warehouses/godowns, and serviced land with interactive spatial mapping.
+A residential property search, neighborhood intelligence, and real estate investment advisory web application built for **Pamaker Homes & Properties Kenya** — guiding buyers, tenants, landlords, and diaspora investors across Nairobi's premier residential neighborhoods.
 
 ---
 
 ## Key Features
 
 - **Split-Screen Search & Interactive Spatial Map (`InteractiveMapPane`, `SplitSearchLayout`)**
-  - Interactive Nairobi & Kiambu arterial corridor map with a Diani & Nyali Coast inset, deterministic pin overlap separation, 400m privacy-zone circles, and optional *"Search as I move the map"* bounding-box filtering.
+  - Interactive Nairobi premier residential arc map covering Runda, Westlands, Peponi Road, General Mathenge, Kilimani, Kileleshwa, Lavington, Ridgeways, Loresho, Riverside, Lower Kabete, Karen, and Kiambu Road / Kitengela, with deterministic pin separation, 400m privacy-zone circles, and *"Search as I move the map"* bounding-box filtering.
   - Synchronized hover/selection state between property cards and map pins, plus List, Grid, and Split Map workspace modes.
 - **High-Impact Hero & Quick-Search Bar (`HeroBanner`)**
-  - Full-bleed hero section with integrated intent/location/size quick-search bar that jumps directly into filtered results.
-- **Kenyan Real Estate Domain Tooling**
+  - Full-bleed hero showcase with an integrated intent, neighborhood, and bedroom quick-search bar that jumps directly into filtered results.
+- **Nairobi Residential Domain Tooling**
   - **Dual-Currency Engine (`KES` / `USD`)** with instant switching and `localStorage` persistence.
-  - **Domain-Specific Filters:** Purpose (Buy, Rent, Lease), Property Category (Houses & Villas, Offices, Warehouses & Godowns, Land & Plots), Kenyan location nodes, DSQ, 3-phase power, 40ft container truck access, borehole, backup generator, ready title, and off-plan toggles.
+  - **Domain-Specific Filters:** Purpose (All, Buy, Rent, Short-Stay), Residential Category (`Apartments & Suites`, `Penthouses`, `Villas & Townhouses`, `Airbnb & Short-Stay`), 12 Nairobi & satellite neighborhood nodes, All En-Suite, DSQ, Full Backup Generator, Borehole Water, Swimming Pool, Gym & Wellness, Private/High-Speed Lift, and Gated Community toggles.
   - **Property Dossiers & Cost Calculators (`PropertyDetailPage`, `PropertyDetailModal`, `PropertyDossierContent`):**
-    - Commercial lease estimator modeling base rent (KES/psf), service charge, and 16% VAT.
-    - Residential mortgage & Stamp Duty estimator alongside Ardhisasa / EARB Cap 533 compliance signals.
-    - Multi-photo gallery lightbox (`PropertyGalleryLightbox`) with keyboard navigation.
+    - **Mortgage & Stamp Duty Estimator** for home acquisitions (4% urban vs 2% rural Stamp Duty, deposit, monthly repayments, and upfront cash required).
+    - **Lease & Move-In Costs Estimator** for residential rentals (monthly rent in KES/USD, 2-month refundable deposit, 1 month advance rent, and service charge notes—with explicit zero commercial VAT guidance).
+    - Multi-photo gallery lightbox (`PropertyGalleryLightbox`) with keyboard navigation and print-ready client dossier layout.
 - **Conversion & Advisory Workflows**
-  - Persistent property shortlist drawer (`ShortlistDrawer`) with shareable URL parameters.
-  - Validated viewing booking (`ViewingBookingModal`) and landlord listing submission (`ListPropertyModal`) modals, plus WhatsApp deep-linking for local and diaspora inquiries.
+  - Persistent property shortlist drawer (`ShortlistDrawer`) with shareable URL parameters and batch tour WhatsApp generation.
+  - Validated viewing booking (`ViewingBookingModal`), landlord listing mandate (`ListPropertyModal`), and route-adaptive advisory callback band (`ContextualConversionBand`).
+  - Dual advisory WhatsApp desks:
+    - Primary Viewing & WhatsApp Desk: `+254 712 942 742` (`wa.me/254712942742`)
+    - Secondary Investment & Diaspora Desk: `+254 785 396 824` (`wa.me/254785396824`)
 - **SEO, AEO & GEO Support**
   - Dynamic per-route `<title>` and `<meta name="description">` updates (`syncDocumentMeta`) and Schema.org JSON-LD injection (`RealEstateAgent`, `AggregateRating`, and `FAQPage`).
 
@@ -30,16 +33,17 @@ A modular, white-label property search and real estate advisory web application 
 
 | Route | View |
 | --- | --- |
-| `/` and `/properties` | Main Hero + Split-Screen Property Search Workspace |
-| `/property/:slug` | Dedicated Property Dossier page with gallery, calculators, and similar listings |
-| `/locations` | Interactive Kenyan residential, commercial, and coastal/land corridor directory |
-| `/services` | Agency mandates, EARB Cap 533 compliance, and diaspora management services |
-| `/reviews` | Client testimonials, verified transaction standards, and review summaries |
-| `/guides` | Stamp duty, 16% commercial VAT, tenure, and leasing benchmarks |
-| `/warehouses/mombasa-road` | Pre-filtered corridor landing page for Mombasa Road warehouses |
-| `/offices/westlands` | Pre-filtered corridor landing page for Westlands Grade-A offices |
-| `/villas/karen` | Pre-filtered corridor landing page for Karen freehold villas |
-| `/land/tatu-city` | Pre-filtered corridor landing page for Tatu City SEZ serviced land |
+| `/` and `/properties` | Main Hero + Split-Screen Residential Search Workspace |
+| `/property/:slug` | Dedicated Property Dossier page with gallery, calculators, and similar residences |
+| `/locations` | Interactive Nairobi & satellite residential neighborhood directory |
+| `/services` | Residential sales, diplomatic lettings, Airbnb management, and diaspora advisory |
+| `/reviews` | Client testimonials from Nairobi buyers, tenants, landlords, and diaspora investors |
+| `/guides` | Stamp Duty, Ardhisasa verification, rental deposits, service charge, and yield guides |
+| `/villas/runda` | Pre-filtered landing page for Runda luxury villas |
+| `/villas/westlands` | Pre-filtered landing page for Peponi Road & Westlands villas |
+| `/penthouses/general-mathenge` | Pre-filtered landing page for General Mathenge penthouses |
+| `/apartments/kilimani` | Pre-filtered landing page for Kilimani suites & furnished apartments |
+| `/apartments/kileleshwa` | Pre-filtered landing page for Kileleshwa family residences |
 
 ---
 
@@ -95,9 +99,9 @@ A modular, white-label property search and real estate advisory web application 
 
 ---
 
-## White-Label Customization
+## Configuration & Theme Presets
 
-Core branding, agency credentials, licensed advisors, contact channels, exchange rate defaults, and theme presets (`savanna-heritage`, `nairobi-corporate`, `coastal-resort`) are centralized in `src/config/siteConfig.ts`. Updating that file adapts the storefront for a new Kenyan brokerage client without modifying layout components.
+Core branding, advisory credentials, social channels (`@pamaker_ke`), contact desks, exchange rate defaults, and theme presets (`pamaker-forest`, `nairobi-corporate`, `lavington-ivory`) are centralized in `src/config/siteConfig.ts`.
 
 ---
 
@@ -109,8 +113,8 @@ Core branding, agency credentials, licensed advisors, contact channels, exchange
 ├── src/
 │   ├── assets/images/                   # Optimized WebP hero and property photography
 │   ├── components/                      # Header, hero, filters, map, cards, modals, footer
-│   ├── config/                          # White-label agency & theme config (siteConfig.ts)
-│   ├── data/                            # Kenyan listings, corridors, trust signals, FAQs
+│   ├── config/                          # Brand & theme configuration (siteConfig.ts)
+│   ├── data/                            # Verified Pamaker listings, corridors, reviews, guides, FAQs
 │   ├── pages/                           # Route-level page views
 │   ├── test/                            # Vitest setup
 │   ├── types/                           # TypeScript domain models
@@ -124,15 +128,3 @@ Core branding, agency credentials, licensed advisors, contact channels, exchange
 ├── vite.config.ts                       # Vite & Tailwind configuration
 └── vitest.config.ts                     # Vitest & jsdom test configuration
 ```
-
----
-
-## Documentation
-
-Additional planning, architecture, and design notes are included in the repository:
-
-- `REAL_ESTATE_BASELINE_BLUEPRINT.md` — Full baseline blueprint for Kenyan real estate brokerages
-- `PROJECT_PLAN.md` — Implementation roadmap and feature breakdown
-- `REMEDIATION_PLAN.md` — UI, accessibility, and engineering remediation notes
-- `GITHUB_SYNC.md` — Repository sync reference
-- `docs/` — Modular specifications covering Django/PostgreSQL auto-indexing architecture (`01_*`), UI/UX flows (`02_*`), SEO/AEO/GEO & spatial maps (`03_*`), search wireframe (`04_*`), and hero design (`05_*`)

@@ -48,6 +48,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
   }, [property.id]);
 
   const isSaleAsset = property.purpose === 'sale';
+  const isRentAsset = property.purpose === 'rent';
   const isResidentialAsset = true;
 
   const mortgageCalc = isSaleAsset
@@ -59,6 +60,10 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
         isUrbanMunicipality: isUrban,
       })
     : null;
+
+  const depositMonths = property.depositMonths ?? 2;
+  const securityDepositKes = property.priceKes * depositMonths;
+  const totalMoveInKes = securityDepositKes + property.priceKes;
 
   return (
     <div className="space-y-5">
@@ -82,7 +87,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
           Overview &amp; Specs
         </button>
 
-        {isSaleAsset && (
+        {(isSaleAsset || isRentAsset) && (
           <button
             type="button"
             role="tab"
@@ -95,7 +100,9 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             }`}
           >
             <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Mortgage &amp; Stamp Duty</span>
+            <span>
+              {isSaleAsset ? 'Mortgage & Stamp Duty' : 'Lease & Move-In Costs'}
+            </span>
           </button>
         )}
 
@@ -395,6 +402,48 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             <div className="flex justify-between font-semibold text-[#141517] pt-2 border-t border-[#E4E2DD]">
               <span>Total Upfront Cash Required</span>
               <span>KES {mortgageCalc.totalUpfrontCash.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'calculator' && isRentAsset && (
+        <div className="space-y-4">
+          <div className="p-4 bg-[#FAF9F6] border border-[#E4E2DD] rounded-xl space-y-2 text-xs text-[#54575F]">
+            <p className="font-semibold text-[#141517]">
+              Kenyan Residential Lease &amp; Deposit Breakdown
+            </p>
+            <p className="leading-relaxed">
+              Standard Nairobi residential leases do not attract commercial VAT.
+              Security deposits are refundable upon lease hand-back inspection,
+              and Pamaker Homes charges zero viewing fees.
+            </p>
+          </div>
+
+          <div className="p-4 bg-white border border-[#E4E2DD] rounded-xl space-y-2 text-xs tabular-nums">
+            <div className="flex justify-between font-bold text-sm text-[#141517] pb-2 border-b border-[#E4E2DD]">
+              <span>Monthly Residential Rent</span>
+              <span className="text-[#1B5E3A]">
+                KES {property.priceKes.toLocaleString()} / mo ($ {property.priceUsd.toLocaleString()})
+              </span>
+            </div>
+            <div className="flex justify-between text-[#54575F]">
+              <span>Refundable Security Deposit ({depositMonths} Months)</span>
+              <span>KES {securityDepositKes.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between text-[#54575F]">
+              <span>First Month Rent in Advance</span>
+              <span>KES {property.priceKes.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between text-[#54575F]">
+              <span>Service Charge &amp; Estate Upkeep</span>
+              <span>
+                {property.serviceChargeNote ?? 'Included / Confirmed at viewing'}
+              </span>
+            </div>
+            <div className="flex justify-between font-semibold text-[#141517] pt-2 border-t border-[#E4E2DD]">
+              <span>Estimated Total Move-In Cash</span>
+              <span>KES {totalMoveInKes.toLocaleString()}</span>
             </div>
           </div>
         </div>

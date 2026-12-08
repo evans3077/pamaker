@@ -162,14 +162,14 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     });
     fireEvent.click(mapBtn);
     expect(mapBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(window.localStorage.getItem('savanna_mobile_view_v1')).toBe('map');
+    expect(window.localStorage.getItem('pamaker_mobile_view_v1')).toBe('map');
 
     const listBtn = within(tabletGroup).getByRole('button', {
       name: /List View/i,
     });
     fireEvent.click(listBtn);
     expect(listBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(window.localStorage.getItem('savanna_mobile_view_v1')).toBe('list');
+    expect(window.localStorage.getItem('pamaker_mobile_view_v1')).toBe('list');
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
   });

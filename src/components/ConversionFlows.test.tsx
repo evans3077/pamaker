@@ -120,7 +120,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
         name: /Confirm Combined Viewing Request/i,
       })
     );
-    expect(within(drawer).getByText(/Group Tour Ref: SE-GRP-/i)).toBeInTheDocument();
+    expect(within(drawer).getByText(/Group Tour Ref: PM-GRP-/i)).toBeInTheDocument();
     expect(
       within(drawer).getByText(/within 14 minutes during business hours/i)
     ).toBeInTheDocument();
@@ -189,7 +189,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     );
 
     expect(
-      within(modal).getByText(/Booking Ref: SE-VW-/i)
+      within(modal).getByText(/Booking Ref: PM-VW-/i)
     ).toBeInTheDocument();
     expect(
       within(modal).getByText(/within 14 minutes during business hours/i)
@@ -245,7 +245,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(
       within(listModal).getByRole('button', { name: /Submit Listing Inquiry/i })
     );
-    expect(within(listModal).getByText(/Mandate Ref: SE-LST-/i)).toBeInTheDocument();
+    expect(within(listModal).getByText(/Mandate Ref: PM-LST-/i)).toBeInTheDocument();
     expect(
       within(listModal).getByText(/within 14 minutes during business hours/i)
     ).toBeInTheDocument();
@@ -278,13 +278,13 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(
       within(band).getByRole('button', { name: /Request Matched Options/i })
     );
-    expect(within(band).getByText(/Callback Ref: SE-CB-/i)).toBeInTheDocument();
+    expect(within(band).getByText(/Callback Ref: PM-CB-/i)).toBeInTheDocument();
     expect(
       within(band).getByText(/within 14 minutes during business hours/i)
     ).toBeInTheDocument();
     expect(
       within(band).getByRole('link', { name: /Chat Now on WhatsApp/i })
-    ).toHaveAttribute('href', expect.stringContaining('SE-CB-'));
+    ).toHaveAttribute('href', expect.stringContaining('PM-CB-'));
   });
 
   test('ContextualConversionBand adapts headings, options, and CTA to Locations, Guides, and Property Detail routes', () => {

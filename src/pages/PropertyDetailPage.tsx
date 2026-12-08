@@ -108,7 +108,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
       syncDocumentMeta(location.pathname, {
         title: 'Property Not Found — Pamaker Homes & Properties Kenya',
         description:
-          'This Kenyan property listing may have been leased or sold. Explore active verified listings across Nairobi, Kiambu, and the Coast.',
+          'This Nairobi residence may have been leased or sold. Explore active verified homes across Nairobi and surrounding residential neighborhoods.',
       });
     }
   }, [location.pathname, property]);

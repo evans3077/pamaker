@@ -3,7 +3,7 @@ import { CurrencyCode } from '../types/property';
 export type SiteThemePresetId =
   | 'pamaker-forest'
   | 'nairobi-corporate'
-  | 'coastal-resort';
+  | 'lavington-ivory';
 
 export interface SiteThemePreset {
   id: SiteThemePresetId;
@@ -71,9 +71,9 @@ export const SITE_THEME_PRESETS: Record<SiteThemePresetId, SiteThemePreset> = {
     accentHex: '#C89B3C',
     inkHex: '#111827',
   },
-  'coastal-resort': {
-    id: 'coastal-resort',
-    label: 'Coastal Resort (Limestone & Ocean Pine)',
+  'lavington-ivory': {
+    id: 'lavington-ivory',
+    label: 'Lavington Ivory (Warm Sand & Deep Pine)',
     canvasBg: '#FBF9F5',
     brandHex: '#134E4A',
     brandHoverHex: '#0F3D3A',

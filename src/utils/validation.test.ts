@@ -53,7 +53,7 @@ describe('Kenyan & international conversion form validation', () => {
     const okBooking = validateViewingBookingForm({
       fullName: 'Grace Mwangi',
       phone: '0712345678',
-      email: 'grace@savanna.co.ke',
+      email: 'grace@pamakerhomes.co.ke',
       preferredDate: '2026-12-02',
       todayIso: '2026-11-29',
     });
@@ -71,7 +71,7 @@ describe('Kenyan & international conversion form validation', () => {
     const badBookingPhone = validateViewingBookingForm({
       fullName: 'Grace Mwangi',
       phone: 'abc',
-      email: 'grace@savanna.co.ke',
+      email: 'grace@pamakerhomes.co.ke',
       preferredDate: '2026-12-02',
       todayIso: '2026-11-29',
     });
@@ -91,6 +91,6 @@ describe('Kenyan & international conversion form validation', () => {
     });
     expect(okCallback.valid).toBe(true);
 
-    expect(generateInquiryRef('VW', 12345)).toMatch(/^SE-VW-\d{4}$/);
+    expect(generateInquiryRef('VW', 12345)).toMatch(/^PM-VW-\d{4}$/);
   });
 });

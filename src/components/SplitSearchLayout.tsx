@@ -29,7 +29,7 @@ const MapPaneSkeleton: React.FC = () => (
     className="w-full h-full min-h-[440px] bg-[#ECE9DF] flex flex-col items-center justify-center p-6 text-center border-l border-[#E4E2DD]"
   >
     <p className="text-xs font-semibold text-[#141517]">
-      Loading Nairobi, Kiambu &amp; Coast Corridor Map…
+      Loading Nairobi Residential Neighborhood Map…
     </p>
     <p className="text-[11px] text-[#54575F] mt-1">
       Interactive price pins and last-mile landmarks are preparing.
@@ -84,7 +84,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   const [mobileView, setMobileView] = useState<'list' | 'map'>(() => {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        const stored = window.localStorage.getItem('savanna_mobile_view_v1');
+        const stored = window.localStorage.getItem('pamaker_mobile_view_v1');
         if (stored === 'map' || stored === 'list') {
           return stored;
         }
@@ -100,7 +100,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
 
   useEffect(() => {
     try {
-      window.localStorage.setItem('savanna_mobile_view_v1', mobileView);
+      window.localStorage.setItem('pamaker_mobile_view_v1', mobileView);
     } catch {
       // Ignore storage write errors
     }

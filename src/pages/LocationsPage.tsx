@@ -122,9 +122,10 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                 Prime Nairobi Neighborhoods &amp; Investment Hubs
               </h1>
               <p className="text-sm sm:text-base text-[#54575F] leading-relaxed">
-                Compare residential price benchmarks, rental yields, and lifestyle
-                infrastructure across Nairobi&apos;s premier estates—then jump
-                straight into verified listings for any hub.
+                Compare residential purchase and rental ranges near Sarit
+                Centre, Yaya Centre, the French School, Kasuku Centre, Valley
+                Arcade, and UN Gigiri across Pamaker&apos;s 12 Nairobi &amp;
+                satellite corridors—then jump straight into verified listings.
               </p>
             </div>
 

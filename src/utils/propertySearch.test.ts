@@ -169,14 +169,14 @@ test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhats
     property: PROPERTIES[1],
     currency: 'KES',
     deskWhatsapp: '254712942742',
-    bookingRef: 'SE-VW-1024',
+    bookingRef: 'PM-VW-1024',
     fullName: 'Grace Mwangi',
     preferredDate: '2026-12-20',
     tourMode: 'in_person',
     siteOrigin: 'https://pamakerhomes.co.ke',
   });
   assert.ok(bookingUrl.startsWith('https://wa.me/254712942742?text='));
-  assert.ok(decodeURIComponent(bookingUrl).includes('SE-VW-1024'));
+  assert.ok(decodeURIComponent(bookingUrl).includes('PM-VW-1024'));
   assert.ok(decodeURIComponent(bookingUrl).includes('PM-PEP-102'));
   assert.ok(decodeURIComponent(bookingUrl).includes(`/property/${PROPERTIES[1].slug}`));
 
@@ -184,11 +184,11 @@ test('buildWhatsAppInquiryUrl, buildBatchShortlistWhatsAppUrl, buildBookingWhats
     property: PROPERTIES[1],
     preferredDate: '2026-12-20',
     tourMode: 'in_person',
-    bookingRef: 'SE-VW-1024',
+    bookingRef: 'PM-VW-1024',
   });
   assert.ok(calendarUrl.startsWith('https://calendar.google.com/calendar/render?'));
   assert.ok(calendarUrl.includes('20261220T070000Z'));
-  assert.ok(decodeURIComponent(calendarUrl).includes('SE-VW-1024'));
+  assert.ok(decodeURIComponent(calendarUrl).includes('PM-VW-1024'));
 
   const sharePin = buildSharePinWhatsAppUrl(PROPERTIES[0], 'https://pamakerhomes.co.ke');
   assert.ok(sharePin.includes('PM-RUN-101'));

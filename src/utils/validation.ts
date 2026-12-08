@@ -238,5 +238,5 @@ export function generateInquiryRef(
   seed = Date.now()
 ): string {
   const code = String(Math.abs(seed) % 9000 + 1000);
-  return `SE-${prefix}-${code}`;
+  return `PM-${prefix}-${code}`;
 }

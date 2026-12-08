@@ -44,7 +44,7 @@ export function projectCoordinate(
 }
 
 /**
- * Separates nearby map pins deterministically so price pills (e.g. Westlands or Tatu City)
+ * Separates nearby map pins deterministically so price pills (e.g. Peponi Rd / Westlands or Loresho)
  * remain individually clickable without overlapping each other.
  */
 export function computeSeparatedPinPositions(
