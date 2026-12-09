@@ -58,8 +58,8 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
       name: /Property category and neighborhood launcher/i,
     });
     expect(form).toHaveAttribute('data-glass-state', 'resting');
-    expect(form.className).toContain('bg-[#141517]/[0.10]');
-    expect(form.className).toContain('backdrop-blur-[2px]');
+    expect(form.className).toContain('bg-white/88');
+    expect(form.className).toContain('backdrop-blur-xl');
     expect(
       screen.getByRole('button', { name: /Expand filter overlay/i })
     ).toBeInTheDocument();
@@ -99,6 +99,85 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     expect(form).toHaveAttribute('data-glass-state', 'expanded');
     fireEvent.pointerDown(document.body);
     expect(form).toHaveAttribute('data-glass-state', 'resting');
+  });
+
+  test('HeroBanner shows listing name with single active location at top-right, cycles slides, collapses words, fills hero full-bleed, and straddles hero-to-content seam', () => {
+    const onSelectFeaturedProperty = vi.fn();
+    render(
+      <HeroBanner
+        filters={DEFAULT_FILTERS}
+        resultCount={22}
+        currency="USD"
+        onQuickSearch={vi.fn()}
+        onExploreAll={vi.fn()}
+        onSelectFeaturedProperty={onSelectFeaturedProperty}
+      />
+    );
+
+    // Words start collapsed
+    const revealBtn = screen.getByRole('button', {
+      name: /Reveal Pamaker Homes overview/i,
+    });
+    const wordsWrapper = revealBtn.closest('[data-words-state]')!;
+    expect(wordsWrapper).toHaveAttribute('data-words-state', 'collapsed');
+
+    // Active spotlight at top-right shows BOTH single location AND the listing name
+    const firstSpotlight = screen.getByRole('button', {
+      name: /View featured property in Old Kitisuru/i,
+    });
+    expect(firstSpotlight).toBeInTheDocument();
+    expect(within(firstSpotlight).getByText('Old Kitisuru')).toBeInTheDocument();
+    expect(
+      within(firstSpotlight).getByText(/Old Kitisuru/i, { selector: 'p' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/02\. Hardy, Karen/i)).toBeNull();
+    expect(screen.queryByText(/03\. Rhapta Rd, Westlands/i)).toBeNull();
+
+    // Main hero image fills hero stage edge-to-edge without blank borders
+    const heroImg = screen.getByAltText(
+      /Contemporary flat-roof 4-bedroom diplomatic villa in Old Kitisuru/i
+    );
+    expect(heroImg.className).toContain('w-full');
+    expect(heroImg.className).toContain('h-full');
+    expect(heroImg.className).toContain('object-cover');
+
+    // Filter bridge sits partly inside hero and partly inside main content via negative top margin
+    const filterBridge = document.querySelector(
+      '[data-hero-filter-slot="between-hero-and-content"]'
+    )!;
+    expect(filterBridge).toBeTruthy();
+    expect(filterBridge.className).toContain('-mt-10');
+    expect(filterBridge.className).toContain('sm:-mt-14');
+    expect(filterBridge.contains(heroImg)).toBe(false);
+
+    // Hovering words container reveals hero copy; mouseLeave collapses it again
+    fireEvent.mouseEnter(wordsWrapper);
+    expect(wordsWrapper).toHaveAttribute('data-words-state', 'expanded');
+    expect(
+      screen.getByText(/Guiding homeowners, tenants, and investors across Karen/i)
+    ).toBeInTheDocument();
+
+    fireEvent.mouseLeave(wordsWrapper);
+    expect(wordsWrapper).toHaveAttribute('data-words-state', 'collapsed');
+
+    // Edge arrow advances active slide and swaps top-right location + full listing name
+    fireEvent.click(screen.getByRole('button', { name: /Next showcase property/i }));
+    const hardyBtn = screen.getByRole('button', {
+      name: /View featured property in Karen/i,
+    });
+    expect(hardyBtn).toBeInTheDocument();
+    expect(within(hardyBtn).getByText('Karen')).toBeInTheDocument();
+    expect(
+      within(hardyBtn).getByText(/4\.5-Acre Freehold Estate with 3 Houses on Milima Road/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /View featured property in Old Kitisuru/i })
+    ).toBeNull();
+
+    // Clicking the top-right spotlight link opens that featured property
+    fireEvent.click(hardyBtn);
+    expect(onSelectFeaturedProperty).toHaveBeenCalledTimes(1);
+    expect(onSelectFeaturedProperty.mock.calls[0][0].refCode).toBe('PM-102');
   });
 
   test('PropertyCard renders inline side arrows that cycle photos without triggering navigation, and auto-slides only when visible in viewport', () => {
