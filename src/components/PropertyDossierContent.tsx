@@ -17,6 +17,7 @@ import {
   buildGoogleMapsDirectionsUrl,
   buildSharePinWhatsAppUrl,
   calculateMortgageEstimate,
+  isTitleEligibleListing,
 } from '../utils/propertySearch';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -137,13 +138,28 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
 
           {/* Category-Adaptive Specification Matrix */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
-              <p className="text-[11px] text-[#54575F]">Title &amp; Tenure</p>
-              <p className="text-xs font-semibold text-[#141517] mt-0.5">
-                {property.tenure ??
-                  (property.verifiedTitle ? 'Verified Title' : 'Under Review')}
-              </p>
-            </div>
+            {isTitleEligibleListing(property) ? (
+              <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
+                <p className="text-[11px] text-[#54575F]">Title &amp; Tenure</p>
+                <p className="text-xs font-semibold text-[#141517] mt-0.5">
+                  {property.tenure ??
+                    (property.verifiedTitle ? 'Verified Title' : 'Under Review')}
+                </p>
+              </div>
+            ) : (
+              <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
+                <p className="text-[11px] text-[#54575F]">
+                  Tenancy &amp; Occupancy
+                </p>
+                <p className="text-xs font-semibold text-[#141517] mt-0.5">
+                  {property.purpose === 'short-stay'
+                    ? 'Serviced Short-Stay'
+                    : property.furnished
+                    ? 'Furnished Residential Let'
+                    : 'Standard Residential Tenancy'}
+                </p>
+              </div>
+            )}
             <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
               <p className="text-[11px] text-[#54575F]">Road &amp; Access</p>
               <p className="text-xs font-semibold text-[#141517] mt-0.5 line-clamp-1">
@@ -294,18 +310,23 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             </div>
           )}
 
-          {/* Kenyan Title, Compliance & Utility Verification Strip */}
+          {/* Kenyan Title / Tenancy, Compliance & Utility Verification Strip */}
           {(() => {
+            const titleEligible = isTitleEligibleListing(property);
             const applicableSignals: KenyanTrustSignal[] = [];
-            if (property.verifiedTitle) {
-              applicableSignals.push(KENYAN_TRUST_SIGNALS.ardhisasa);
-            }
-            if (
-              property.statusLabel?.toLowerCase().includes('sectional') ||
-              property.category === 'apartments' ||
-              property.category === 'penthouses'
-            ) {
-              applicableSignals.push(KENYAN_TRUST_SIGNALS.sectional);
+            if (titleEligible) {
+              if (property.verifiedTitle) {
+                applicableSignals.push(KENYAN_TRUST_SIGNALS.ardhisasa);
+              }
+              if (
+                property.statusLabel?.toLowerCase().includes('sectional') ||
+                property.category === 'apartments' ||
+                property.category === 'penthouses'
+              ) {
+                applicableSignals.push(KENYAN_TRUST_SIGNALS.sectional);
+              }
+            } else {
+              applicableSignals.push(KENYAN_TRUST_SIGNALS.tenancy_verified);
             }
             if (property.borehole && property.backupGenerator) {
               applicableSignals.push(KENYAN_TRUST_SIGNALS.backup_utilities);
@@ -318,7 +339,9 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             return (
               <div className="pt-4 border-t border-[#E4E2DD] space-y-2.5">
                 <p className="text-xs font-semibold text-[#141517]">
-                  Kenyan Compliance &amp; Title Verification
+                  {titleEligible
+                    ? 'Kenyan Compliance & Title Verification'
+                    : 'Kenyan Compliance & Tenancy Verification'}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {applicableSignals.slice(0, 4).map((sig) => (

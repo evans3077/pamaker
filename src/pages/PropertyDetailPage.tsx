@@ -24,6 +24,7 @@ import {
   formatNativeCurrencyBadge,
   formatPropertyPrice,
   formatSpecSummary,
+  isTitleEligibleListing,
 } from '../utils/propertySearch';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 import { PropertyDossierContent } from '../components/PropertyDossierContent';
@@ -58,9 +59,11 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const heroMediaRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const [copiedLink, setCopiedLink] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [lightboxInitialIndex, setLightboxInitialIndex] = useState(0);
 
   const property = useMemo(
     () => properties.find((p) => p.slug === slug) ?? null,
@@ -99,7 +102,13 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     setFailedUrls({});
     setCopiedLink(false);
     setIsLightboxOpen(false);
+    setLightboxInitialIndex(0);
   }, [location.pathname, property]);
+
+  const openLightboxAt = (index: number) => {
+    setLightboxInitialIndex(index);
+    setIsLightboxOpen(true);
+  };
 
   if (!property) {
     return (
@@ -285,6 +294,19 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               <div
                 ref={heroMediaRef}
                 {...containerHandlers}
+                onTouchStart={(e) => {
+                  touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  const startX = touchStartXRef.current;
+                  touchStartXRef.current = null;
+                  if (startX === null || galleryImages.length <= 1) return;
+                  const endX = e.changedTouches[0]?.clientX;
+                  if (typeof endX !== 'number') return;
+                  const delta = endX - startX;
+                  if (delta > 40) goPrev(true);
+                  else if (delta < -40) goNext(true);
+                }}
                 className="relative aspect-[4/3] sm:aspect-[3/2] max-h-[540px] w-full rounded-xl overflow-hidden bg-[#F2F0EB] border border-[#E4E2DD] group"
               >
                 {!imgFailed ? (
@@ -304,7 +326,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                       }))
                     }
                     className="w-full h-full object-cover object-center cursor-pointer transition-transform duration-300 group-hover:scale-[1.01]"
-                    onClick={() => setIsLightboxOpen(true)}
+                    onClick={() => openLightboxAt(activeImageIndex)}
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EFECE4] to-[#E3DFD4] text-[#54575F]">
@@ -328,7 +350,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         goPrev(true);
                       }}
                       aria-label="Previous property photo"
-                      className="no-print absolute left-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                      className="no-print absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -340,7 +362,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         goNext(true);
                       }}
                       aria-label="Next property photo"
-                      className="no-print absolute right-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                      className="no-print absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <ChevronRight className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -349,16 +371,16 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141517]/75 to-transparent pointer-events-none"
+                  className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#141517]/80 to-transparent pointer-events-none"
                 />
-                <div className="absolute bottom-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-white">
-                  <span className="text-xs font-mono tabular-nums">
+                <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2.5 text-white">
+                  <span className="text-[11px] sm:text-xs font-mono tabular-nums truncate min-w-0">
                     {property.refCode} · {currentHero.caption}
                   </span>
                   <button
                     type="button"
-                    onClick={() => setIsLightboxOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono tabular-nums bg-[#141517]/80 hover:bg-[#1B5E3A] text-white rounded border border-white/20 transition-colors"
+                    onClick={() => openLightboxAt(activeImageIndex)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs font-mono tabular-nums bg-[#141517]/80 hover:bg-[#1B5E3A] text-white rounded border border-white/20 transition-colors shrink-0 cursor-pointer"
                   >
                     <Expand className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>View all {galleryImages.length} photos</span>
@@ -369,24 +391,40 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               {galleryImages.length > 1 && (
                 <div
                   role="group"
-                  aria-label="Property gallery thumbnails"
-                  className="grid grid-cols-4 gap-2.5 no-print"
+                  aria-label="Property gallery filmstrip"
+                  className="grid grid-cols-5 gap-1.5 sm:gap-2.5 no-print"
                 >
-                  {galleryImages.map((img, idx) => {
-                    const isSelected = idx === activeImageIndex;
+                  {galleryImages.slice(0, 5).map((img, idx) => {
+                    const hasOverflowTile =
+                      idx === 4 && galleryImages.length > 5;
+                    const remainingCount = galleryImages.length - 4;
+                    const isSelected = hasOverflowTile
+                      ? activeImageIndex >= 4
+                      : idx === activeImageIndex;
+
                     return (
                       <button
                         key={`${img.url}-${idx}`}
                         type="button"
                         onClick={() => {
-                          setActiveImageIndex(idx, true);
+                          if (hasOverflowTile) {
+                            openLightboxAt(
+                              activeImageIndex >= 4 ? activeImageIndex : 4
+                            );
+                          } else {
+                            setActiveImageIndex(idx, true);
+                          }
                         }}
-                        aria-label={`Preview photo ${idx + 1}: ${img.caption}`}
-                        aria-pressed={isSelected}
-                        className={`relative aspect-[16/10] rounded-lg overflow-hidden border transition-all text-left ${
+                        aria-label={
+                          hasOverflowTile
+                            ? `Open full-screen gallery for ${remainingCount} more photos (${galleryImages.length} total)`
+                            : `Preview photo ${idx + 1}: ${img.caption}`
+                        }
+                        aria-pressed={hasOverflowTile ? undefined : isSelected}
+                        className={`relative aspect-[4/3] sm:aspect-[16/10] rounded-lg overflow-hidden border transition-all text-left cursor-pointer ${
                           isSelected
-                            ? 'border-[#1B5E3A] ring-2 ring-[#1B5E3A]/35'
-                            : 'border-[#E4E2DD] opacity-80 hover:opacity-100'
+                            ? 'border-[#1B5E3A] ring-2 ring-[#1B5E3A]/35 opacity-100'
+                            : 'border-[#E4E2DD] opacity-85 hover:opacity-100'
                         }`}
                       >
                         <OptimizedImage
@@ -399,6 +437,16 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover bg-[#F2F0EB]"
                         />
+                        {hasOverflowTile && (
+                          <span className="absolute inset-0 bg-[#141517]/65 hover:bg-[#141517]/50 backdrop-blur-[1px] flex flex-col items-center justify-center text-white transition-colors">
+                            <span className="text-xs sm:text-sm font-semibold tabular-nums leading-none">
+                              +{remainingCount}
+                            </span>
+                            <span className="hidden sm:inline text-[10px] font-medium text-white/85 mt-0.5">
+                              More
+                            </span>
+                          </span>
+                        )}
                         <span className="sr-only">{img.caption}</span>
                       </button>
                     );
@@ -416,8 +464,8 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setIsLightboxOpen(true)}
-                  className="font-medium text-[#1B5E3A] hover:underline"
+                  onClick={() => openLightboxAt(activeImageIndex)}
+                  className="font-medium text-[#1B5E3A] hover:underline cursor-pointer"
                 >
                   Open Full-Screen Lightbox
                 </button>
@@ -511,11 +559,17 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   </div>
                   <div>
                     <dt className="text-[11px] text-[#54575F]">
-                      Configuration &amp; Tenure
+                      {isTitleEligibleListing(property)
+                        ? 'Configuration & Tenure'
+                        : 'Configuration & Terms'}
                     </dt>
                     <dd className="font-semibold text-[#141517] mt-0.5">
                       {specs.length > 0 ? specs.join(' · ') : property.category} ·{' '}
-                      {property.tenure ?? 'Verified Title'}
+                      {isTitleEligibleListing(property)
+                        ? property.tenure ?? 'Verified Title'
+                        : property.depositMonths
+                        ? `${property.depositMonths} Mo Deposit`
+                        : 'Standard Tenancy Agreement'}
                     </dd>
                   </div>
                   <div>
@@ -523,9 +577,11 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                       Verification &amp; Policy
                     </dt>
                     <dd className="font-semibold text-[#141517] mt-0.5">
-                      {property.verifiedTitle
-                        ? 'Ardhisasa Title Screened'
-                        : 'Documentation in Progress'}{' '}
+                      {isTitleEligibleListing(property)
+                        ? property.verifiedTitle
+                          ? 'Ardhisasa Title Screened'
+                          : 'Documentation in Progress'
+                        : 'Vetted Landlord Mandate'}{' '}
                       · Zero Viewing Fees
                     </dd>
                   </div>
@@ -622,8 +678,11 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   {property.agentName} · {property.agentTitle}
                 </p>
                 <p>
-                  {property.agentCredential} · Ardhisasa Title Screened · Zero
-                  Viewing Fees
+                  {property.agentCredential} ·{' '}
+                  {isTitleEligibleListing(property)
+                    ? 'Ardhisasa Title Screened'
+                    : 'Vetted Landlord Mandate'}{' '}
+                  · Zero Viewing Fees
                 </p>
               </div>
             </div>
@@ -676,7 +735,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
         images={galleryImages}
         title={property.title}
         refCode={property.refCode}
-        initialIndex={activeImageIndex}
+        initialIndex={lightboxInitialIndex}
         isOpen={isLightboxOpen}
         onClose={() => setIsLightboxOpen(false)}
       />

@@ -15,6 +15,7 @@ import {
   formatNativeCurrencyBadge,
   formatPropertyPrice,
   formatSpecSummary,
+  isTitleEligibleListing,
 } from '../utils/propertySearch';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 import { OptimizedImage } from './OptimizedImage';
@@ -67,11 +68,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
   const detailPath = `/property/${property.slug}`;
   const returnSearch = `${location.pathname}${location.search}`;
-  const statusTooltip = property.statusLabel?.toLowerCase().includes('sectional')
-    ? KENYAN_TRUST_SIGNALS.sectional.explanation
-    : property.verifiedTitle
-    ? KENYAN_TRUST_SIGNALS.ardhisasa.explanation
-    : KENYAN_TRUST_SIGNALS.pamaker_advisory.explanation;
+  const titleEligible = isTitleEligibleListing(property);
+  const statusTooltip = titleEligible
+    ? property.statusLabel?.toLowerCase().includes('sectional')
+      ? KENYAN_TRUST_SIGNALS.sectional.explanation
+      : property.verifiedTitle
+      ? KENYAN_TRUST_SIGNALS.ardhisasa.explanation
+      : KENYAN_TRUST_SIGNALS.pamaker_advisory.explanation
+    : KENYAN_TRUST_SIGNALS.tenancy_verified.explanation;
 
   return (
     <article

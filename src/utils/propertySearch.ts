@@ -28,6 +28,17 @@ export const DEFAULT_FILTERS: SearchFilters = {
   offPlanOnly: false,
 };
 
+export function isTitleEligibleListing(
+  property: Pick<Property, 'purpose' | 'category'>
+): boolean {
+  return (
+    property.purpose === 'sale' ||
+    property.category === 'land' ||
+    property.category === 'offices' ||
+    property.category === 'warehouses'
+  );
+}
+
 export function filterProperties(
   properties: Property[],
   filters: SearchFilters,
@@ -106,7 +117,10 @@ export function filterProperties(
     if (filters.gatedCommunity && !item.gatedCommunity) {
       return false;
     }
-    if (filters.readyTitleOnly && !item.verifiedTitle) {
+    if (
+      filters.readyTitleOnly &&
+      !(item.verifiedTitle && isTitleEligibleListing(item))
+    ) {
       return false;
     }
     if (filters.offPlanOnly && !item.offPlan) {

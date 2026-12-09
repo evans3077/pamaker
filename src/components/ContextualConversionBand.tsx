@@ -13,6 +13,7 @@ import {
 } from '../types/property';
 import {
   buildPropertyCanonicalUrl,
+  isTitleEligibleListing,
   sanitizeWhatsappNumber,
 } from '../utils/propertySearch';
 import {
@@ -64,10 +65,15 @@ function getContextPreset(
   filters?: SearchFilters
 ): ContextPreset {
   if (pageContext === 'property_detail' && activeProperty) {
+    const titleEligible = isTitleEligibleListing(activeProperty);
     return {
       eyebrow: `Direct Listing Desk · ${activeProperty.refCode}`,
-      heading: `Request Title Verification or Callback for ${activeProperty.locationNode}`,
-      description: `Connect directly with ${activeProperty.agentName} (${activeProperty.agentCredential}) regarding "${activeProperty.title}". Receive the Ardhisasa summary, floorplan notes, or schedule an accompanied tour.`,
+      heading: titleEligible
+        ? `Request Title Verification or Callback for ${activeProperty.locationNode}`
+        : `Request Viewing or Tenancy Terms for ${activeProperty.locationNode}`,
+      description: titleEligible
+        ? `Connect directly with ${activeProperty.agentName} (${activeProperty.agentCredential}) regarding "${activeProperty.title}". Receive the Ardhisasa summary, floorplan notes, or schedule an accompanied tour.`
+        : `Connect directly with ${activeProperty.agentName} (${activeProperty.agentCredential}) regarding "${activeProperty.title}". Receive verified tenancy terms, utility breakdowns, or schedule an accompanied tour.`,
       ctaLabel: 'Request Property Callback',
       messagePlaceholder: `Preferred viewing time or questions for ${activeProperty.refCode}...`,
       trustPoints: [
@@ -79,8 +85,12 @@ function getContextPreset(
       ],
       options: [
         `Schedule Inspection (${activeProperty.refCode})`,
-        `Request Ardhisasa Title Search (${activeProperty.refCode})`,
-        `Negotiate Sale / Rental Terms (${activeProperty.refCode})`,
+        titleEligible
+          ? `Request Ardhisasa Title Search (${activeProperty.refCode})`
+          : `Request Tenancy Terms & Deposit Breakdown (${activeProperty.refCode})`,
+        titleEligible
+          ? `Negotiate Sale / Lease Terms (${activeProperty.refCode})`
+          : `Negotiate Rental Terms (${activeProperty.refCode})`,
         `Live Video Walkthrough (${activeProperty.refCode})`,
       ],
       defaultOption: `Schedule Inspection (${activeProperty.refCode})`,

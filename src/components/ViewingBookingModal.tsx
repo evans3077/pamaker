@@ -13,6 +13,7 @@ import {
   buildBookingWhatsAppUrl,
   buildGoogleMapsDirectionsUrl,
   buildViewingCalendarUrl,
+  isTitleEligibleListing,
 } from '../utils/propertySearch';
 import {
   generateInquiryRef,
@@ -176,7 +177,9 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
               <ol className="text-xs text-[#54575F] bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg p-3 text-left space-y-1">
                 <li>
                   <strong className="text-[#141517]">1. Availability &amp; Docket:</strong>{' '}
-                  Advisor confirms caretaker slot and brings the Ardhisasa summary.
+                  {property && !isTitleEligibleListing(property)
+                    ? 'Advisor confirms caretaker slot and shares verified tenancy terms.'
+                    : 'Advisor confirms caretaker slot and brings the Ardhisasa summary.'}
                 </li>
                 <li>
                   <strong className="text-[#141517]">2. Pin &amp; Entry Code:</strong>{' '}

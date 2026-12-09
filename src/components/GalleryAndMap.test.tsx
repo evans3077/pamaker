@@ -21,21 +21,43 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
       </MemoryRouter>
     );
 
-    // Kenyan trust explanations surfaced clearly
+    // Rental property displays tenancy verification (never Ardhisasa / title deeds)
     expect(
-      await screen.findByText(/Kenyan Compliance & Title Verification/i)
+      await screen.findByText(/Kenyan Compliance & Tenancy Verification/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Ministry of Lands Ardhisasa platform/i)
+      screen.getByText(/Landlord Mandate & Tenancy Vetted/i)
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Ministry of Lands Ardhisasa platform/i)
+    ).not.toBeInTheDocument();
     expect(
       screen.getAllByText(/400m Privacy Zone/i).length
     ).toBeGreaterThanOrEqual(2);
 
+    // Filmstrip renders exactly 5 thumbnails in a single row (avoiding vertical scroll fatigue)
+    const filmstrip = screen.getByRole('group', {
+      name: /Property gallery filmstrip/i,
+    });
+    expect(within(filmstrip).getAllByRole('button')).toHaveLength(5);
+
     // Switch thumbnail to photo 2
-    const thumb2 = screen.getByRole('button', { name: /Preview photo 2:/i });
+    const thumb2 = within(filmstrip).getByRole('button', {
+      name: /Preview photo 2:/i,
+    });
     fireEvent.click(thumb2);
     expect(screen.getByText(/Photo 2 of 13/i)).toBeInTheDocument();
+
+    // Clicking the 5th "+9" filmstrip tile opens Lightbox directly at Photo 5
+    const moreTileBtn = within(filmstrip).getByRole('button', {
+      name: /Open full-screen gallery for 9 more photos/i,
+    });
+    fireEvent.click(moreTileBtn);
+    const moreDialog = screen.getByRole('dialog', {
+      name: /5-Bedroom Family House to Let in Nyari South.*photo gallery/i,
+    });
+    expect(within(moreDialog).getByText(/Photo 5 of 13/i)).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
 
     // Open Lightbox via View all photos button
     const openBtn = screen.getByRole('button', {
@@ -49,6 +71,9 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     });
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByText(/Photo 2 of 13/i)).toBeInTheDocument();
+
+    // Ensure full-screen lightbox hero photo is not trapped in a rigid aspect-[16/10] box
+    expect(dialog.innerHTML).not.toContain('aspect-[16/10]');
 
     // ArrowRight -> Photo 3, ArrowLeft -> Photo 2
     fireEvent.keyDown(window, { key: 'ArrowRight' });
@@ -180,5 +205,24 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     expect(listBtn).toHaveAttribute('aria-pressed', 'true');
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
+  });
+
+  test('Sale property displays Kenyan Compliance & Title Verification with Ardhisasa platform details', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/property/4-5-acre-freehold-estate-sale-hardy-karen-milima-road-pm-102',
+        ]}
+      >
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByText(/Kenyan Compliance & Title Verification/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Ministry of Lands Ardhisasa platform/i)
+    ).toBeInTheDocument();
   });
 });

@@ -212,7 +212,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       aria-label="Pamaker Homes & Properties Kenya Hero"
       className="relative w-full bg-[#141517] overflow-hidden"
     >
-      <div className="relative w-full min-h-[360px] sm:min-h-[540px] lg:min-h-[620px] xl:min-h-[650px] flex flex-col justify-between">
+      <div className="relative w-full min-h-[370px] sm:min-h-[540px] lg:min-h-[620px] xl:min-h-[650px] flex flex-col justify-end sm:justify-between">
         <div
           key={activeSlide.id}
           className="absolute inset-0 transition-opacity duration-300"
@@ -257,68 +257,123 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           )}
         </div>
 
-        {/* Contrast Scrims */}
+        {/* Measured Contrast Scrims — open upper photo on mobile, deep contrast at bottom */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#141517]/55 via-[#141517]/10 to-[#141517]/18 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-t from-[#141517]/95 via-[#141517]/55 via-55% to-transparent sm:bg-gradient-to-b sm:from-[#141517]/55 sm:via-[#141517]/10 sm:to-[#141517]/18 pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#141517]/65 via-[#141517]/22 to-transparent pointer-events-none"
+          className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#141517]/65 via-[#141517]/22 to-transparent pointer-events-none"
         />
 
         {/* Upper Editorial Focal Zone */}
-        <div className="relative z-10 max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-10 pt-8 sm:pt-14 lg:pt-16 pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
-          <div className="max-w-3xl space-y-2.5 sm:space-y-4">
-            <p className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium tracking-wide text-[#E7E3D8]">
-              <ShieldCheck
-                className="w-4 h-4 text-[#C89B3C] shrink-0"
-                aria-hidden="true"
-              />
-              <span>Pamaker Homes &amp; Properties Kenya · @pamaker_ke</span>
-            </p>
+        <div className="relative z-10 max-w-[1600px] mx-auto w-full px-3.5 sm:px-6 lg:px-10 pt-24 sm:pt-14 lg:pt-16 pb-2 sm:pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-2.5 sm:gap-6 lg:gap-8">
+          <div className="max-w-3xl space-y-1.5 sm:space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-medium tracking-wide text-[#E7E3D8] whitespace-nowrap">
+                <ShieldCheck
+                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C89B3C] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>
+                  Pamaker Homes
+                  <span className="hidden sm:inline"> &amp; Properties Kenya</span>
+                  {' · @pamaker_ke'}
+                </span>
+              </p>
 
-            <h1 className="font-editorial text-[1.75rem] sm:text-5xl lg:text-[3.5rem] font-semibold text-white leading-[1.08] tracking-tight">
+              {/* Compact slide indicator dots on mobile & tablet (< lg) */}
+              <div
+                className="flex lg:hidden items-center gap-1.5 shrink-0"
+                role="group"
+                aria-label="Featured showcase slides"
+              >
+                {HERO_SLIDES.map((slide, idx) => {
+                  const active = idx === activeSlideIndex;
+                  return (
+                    <button
+                      key={`dot-${slide.id}`}
+                      type="button"
+                      aria-label={`Show slide ${slide.label}`}
+                      aria-pressed={active}
+                      onClick={() => {
+                        setActiveSlideIndex(idx);
+                        setIsPlaying(false);
+                      }}
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                        active
+                          ? 'w-5 bg-[#C89B3C]'
+                          : 'w-1.5 bg-white/45 hover:bg-white/75'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <h1 className="font-editorial text-[1.4rem] leading-[1.14] sm:text-5xl lg:text-[3.5rem] sm:leading-[1.08] font-semibold text-white tracking-tight text-balance max-w-md sm:max-w-3xl">
               Curated Homes, Estates, Land &amp; Spaces Across Kenya.
             </h1>
 
-            <p className="text-xs sm:text-base text-[#E7E3D8] max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
-              Guiding homeowners, tenants, and investors with strategic insights
-              across Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa,
-              Kilimani, and Lavington.
+            <p className="hidden sm:block text-base text-[#E7E3D8] max-w-2xl leading-relaxed">
+              Guiding homeowners, tenants, and investors with strategic insights across{' '}
+              Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa, Kilimani &amp; Lavington.
             </p>
 
-            <div className="pt-0.5 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-[#E7E3D8]">
+            <div className="pt-0.5 flex flex-wrap items-center gap-x-2.5 sm:gap-x-4 gap-y-1 text-[11px] sm:text-xs text-[#E7E3D8]">
               <span className="font-semibold text-white">
-                19.5K+ Community · 18,700+ Properties Marketed
+                19.5K+ Community
+                <span className="hidden sm:inline"> · 18,700+ Properties Marketed</span>
               </span>
               <span aria-hidden="true">·</span>
-              <span className="hidden sm:inline">4.9 ★ Client Reviews</span>
-              <span aria-hidden="true" className="hidden sm:inline">·</span>
-              <span className="hidden md:inline">KES &amp; USD Transparency</span>
+              <span>4.9 ★ Reviews</span>
               <span aria-hidden="true" className="hidden md:inline">·</span>
+              <span className="hidden md:inline">KES &amp; USD Transparency</span>
+              <span aria-hidden="true">·</span>
               <button
                 type="button"
                 onClick={onExploreAll}
-                className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#D9B45B] transition-colors focus-visible:outline-2 focus-visible:outline-white rounded"
+                className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#D9B45B] transition-colors focus-visible:outline-2 focus-visible:outline-white rounded py-0.5"
               >
-                <span>Browse Map &amp; Listings</span>
+                <span>Browse Listings</span>
                 <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
-          </div>
 
-          {/* Architectural Showcase Controls + Featured Asset Spotlight */}
-          <div className="hidden lg:flex flex-col items-end gap-3 shrink-0">
+            {/* Clean 1-line spotlight link on mobile/tablet (< lg) instead of stacked card boxes */}
             <button
               type="button"
               onClick={() => onSelectFeaturedProperty(featuredProperty)}
-              className="w-80 text-left p-4 rounded-xl bg-[#14452B]/75 backdrop-blur-md border border-[#C89B3C]/45 hover:bg-[#14452B]/90 hover:border-[#C89B3C] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(20,69,43,0.45)] transition-all duration-200 group cursor-pointer"
+              className="lg:hidden flex items-center gap-1.5 w-full text-left text-[11px] font-medium text-[#E7E3D8] hover:text-white transition-colors pt-0.5 cursor-pointer"
             >
-              <div className="flex items-center justify-between text-[11px] text-[#D9B45B] font-mono">
-                <span>Featured · {featuredProperty.refCode}</span>
+              <span className="font-mono text-[#D9B45B] shrink-0">
+                Featured ·
+              </span>
+              <span className="truncate text-white/95">
+                {featuredProperty.title}
+              </span>
+              <span className="shrink-0 font-semibold text-[#F2D58B] tabular-nums">
+                · {formatPropertyPrice(featuredProperty, currency)}
+              </span>
+              <ArrowUpRight
+                className="w-3.5 h-3.5 text-[#C89B3C] shrink-0"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          {/* Desktop Architectural Showcase Controls + Featured Asset Spotlight */}
+          <div className="hidden lg:flex flex-col items-end gap-3 w-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => onSelectFeaturedProperty(featuredProperty)}
+              className="w-80 text-left p-4 rounded-xl bg-[#14452B]/80 backdrop-blur-md border border-[#C89B3C]/45 hover:bg-[#14452B]/90 hover:border-[#C89B3C] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(20,69,43,0.45)] transition-all duration-200 group cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#D9B45B] font-mono">
+                <span className="truncate">Featured · {featuredProperty.refCode}</span>
                 <ArrowUpRight
-                  className="w-3.5 h-3.5 text-[#C89B3C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                  className="w-3.5 h-3.5 text-[#C89B3C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0"
                   aria-hidden="true"
                 />
               </div>
@@ -334,7 +389,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </p>
             </button>
 
-            <div className="flex items-center gap-1.5 bg-[#14452B]/75 backdrop-blur-md border border-[#C89B3C]/35 rounded-lg p-1">
+            <div className="flex items-center gap-1 max-w-full bg-[#14452B]/75 backdrop-blur-md border border-[#C89B3C]/35 rounded-lg p-1">
               {HERO_SLIDES.map((slide, idx) => {
                 const active = idx === activeSlideIndex;
                 return (
@@ -346,7 +401,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       setActiveSlideIndex(idx);
                       setIsPlaying(false);
                     }}
-                    className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                    className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'bg-[#C89B3C] text-[#141517] font-semibold shadow-xs'
                         : 'text-[#E7EFEA] hover:text-white hover:bg-white/15'
@@ -360,7 +415,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
                 aria-label={isPlaying ? 'Pause showcase motion' : 'Play showcase motion'}
-                className="p-1 text-[#E7E3D8] hover:text-white hover:bg-white/15 rounded transition-colors cursor-pointer"
+                className="p-1 text-[#E7E3D8] hover:text-white hover:bg-white/15 rounded transition-colors shrink-0 cursor-pointer"
               >
                 {isPlaying && !prefersReducedMotion ? (
                   <Pause className="w-3.5 h-3.5" aria-hidden="true" />
@@ -373,7 +428,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
 
         {/* Bottom Subtle Glass Filter Overlay */}
-        <div className="relative z-20 max-w-[1200px] mx-auto w-full px-3 sm:px-6 pb-4 sm:pb-7 pt-2">
+        <div className="relative z-20 max-w-[1200px] mx-auto w-full px-3.5 sm:px-6 pb-3 sm:pb-7 pt-1 sm:pt-2">
           <form
             ref={dockRef}
             onSubmit={handleSubmit}
@@ -405,7 +460,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             }}
             data-glass-state={isOverlayExpanded ? 'expanded' : 'resting'}
             aria-label="Property category and neighborhood launcher"
-            className={`rounded-xl border p-2 sm:p-3 space-y-2 sm:space-y-2.5 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`rounded-xl border p-1.5 sm:p-3 space-y-2 sm:space-y-2.5 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isOverlayExpanded
                 ? 'bg-white/95 backdrop-blur-xl border-[#C89B3C]/40 text-[#141517] shadow-[0_20px_50px_rgba(20,21,23,0.28)]'
                 : 'bg-[#141517]/[0.10] backdrop-blur-[2px] border-white/20 text-white hover:border-white/35'
@@ -429,7 +484,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               >
                 <Sliders className="w-3.5 h-3.5 text-[#C89B3C]" aria-hidden="true" />
                 <span>
-                  {isMobileQuickOpen ? 'Hide Filters' : 'Filter Property & Area'}
+                  {isMobileQuickOpen ? 'Hide Filters' : 'Quick Filter'}
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform ${
@@ -440,7 +495,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </button>
               <button
                 type="submit"
-                className={`min-h-[44px] px-3.5 text-xs font-semibold rounded-lg transition-all tabular-nums ${
+                className={`min-h-[44px] px-4 text-xs font-semibold rounded-lg transition-all tabular-nums whitespace-nowrap shrink-0 ${
                   isOverlayExpanded
                     ? 'text-white bg-[#1B5E3A] hover:bg-[#14452B]'
                     : 'text-white bg-[#1B5E3A]/90 border border-[#C89B3C]/50'
@@ -454,14 +509,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <div
               className={`${
                 isMobileQuickOpen ? 'flex' : 'hidden sm:flex'
-              } items-start sm:items-center justify-between gap-2 pb-1.5 border-b transition-colors duration-200 ${
+              } items-center justify-between gap-2 pb-1.5 border-b transition-colors duration-200 ${
                 isOverlayExpanded ? 'border-[#E4E2DD]' : 'border-white/15'
               }`}
             >
               <div
                 role="group"
                 aria-label="Quick search property vertical"
-                className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 flex-1"
+                className="flex sm:flex-wrap items-center gap-1 overflow-x-auto flex-1 pb-0.5 sm:pb-0"
               >
                 {INTENT_TABS.map((tab) => {
                   const active = intent === tab.value;
@@ -471,7 +526,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => emitSearch(tab.value, selectedNode, '', false)}
-                      className={`min-h-[36px] sm:min-h-0 px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold rounded-lg border transition-all duration-150 whitespace-nowrap text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 ${
+                      className={`min-h-[36px] sm:min-h-0 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 ${
                         active
                           ? isOverlayExpanded
                             ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#1B5E3A] shadow-xs focus-visible:outline-[#1B5E3A]'

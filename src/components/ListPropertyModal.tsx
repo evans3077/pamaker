@@ -27,6 +27,8 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
   const [purpose, setPurpose] = useState('For Sale');
   const [askingPrice, setAskingPrice] = useState('');
   const [titleStatus, setTitleStatus] = useState('Ready Freehold / Leasehold Title');
+  const [furnishingStatus, setFurnishingStatus] = useState('Unfurnished');
+  const isSaleMandate = purpose === 'For Sale';
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<ValidationFieldKey | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -93,7 +95,11 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
     ? `https://wa.me/${sanitizeWhatsappNumber(
         AGENCY_PROFILE.localWhatsapp
       )}?text=${encodeURIComponent(
-        `Hello Pamaker Homes, I logged listing mandate ${submittedRef} for a ${category} (${purpose}) in ${locationNode}. Target: ${askingPrice}. Title status: ${titleStatus}. Owner: ${ownerName.trim()} (${confirmedPhone}).`
+        `Hello Pamaker Homes, I logged listing mandate ${submittedRef} for a ${category} (${purpose}) in ${locationNode}. Target: ${askingPrice}. ${
+          isSaleMandate
+            ? `Title status: ${titleStatus}`
+            : `Readiness: ${furnishingStatus}`
+        }. Owner: ${ownerName.trim()} (${confirmedPhone}).`
       )}`
     : '#';
 
@@ -116,7 +122,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
               List Your Property / Request Valuation
             </h2>
             <p className="text-xs text-[#54575F]">
-              Pamaker Homes Advisory · Ardhisasa Screening &amp; Pro Photography
+              Pamaker Homes Advisory · Property Vetting &amp; Pro Photography
             </p>
           </div>
           <button
@@ -149,7 +155,9 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
               <ol className="text-xs text-[#54575F] bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg p-3 text-left space-y-1">
                 <li>
                   <strong className="text-[#141517]">1. Pre-Screening:</strong>{' '}
-                  Ardhisasa title check &amp; {locationNode} comparable rate review.
+                  {isSaleMandate
+                    ? `Ardhisasa title check & ${locationNode} comparable rate review.`
+                    : `Landlord mandate check & ${locationNode} rental rate review.`}
                 </li>
                 <li>
                   <strong className="text-[#141517]">2. Site Visit &amp; Media:</strong>{' '}
@@ -315,30 +323,55 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
-              <div>
-                <label
-                  htmlFor="list-title-status"
-                  className="block text-xs font-medium text-[#141517] mb-1"
-                >
-                  Title / Ownership Status <span className="text-[#B91C1C]" aria-hidden="true">*</span>
-                </label>
-                <select
-                  id="list-title-status"
-                  name="titleStatus"
-                  required
-                  value={titleStatus}
-                  onChange={(e) => setTitleStatus(e.target.value)}
-                  className="w-full min-h-[44px] px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                >
-                  <option value="Ready Freehold / Leasehold Title">
-                    Ready Individual Title
-                  </option>
-                  <option value="Sectional Title">Sectional Title</option>
-                  <option value="Off-Plan / Allotment">
-                    Off-Plan / Allotment
-                  </option>
-                </select>
-              </div>
+              {isSaleMandate ? (
+                <div>
+                  <label
+                    htmlFor="list-title-status"
+                    className="block text-xs font-medium text-[#141517] mb-1"
+                  >
+                    Title / Ownership Status <span className="text-[#B91C1C]" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="list-title-status"
+                    name="titleStatus"
+                    required
+                    value={titleStatus}
+                    onChange={(e) => setTitleStatus(e.target.value)}
+                    className="w-full min-h-[44px] px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  >
+                    <option value="Ready Freehold / Leasehold Title">
+                      Ready Individual Title
+                    </option>
+                    <option value="Sectional Title">Sectional Title</option>
+                    <option value="Off-Plan / Allotment">
+                      Off-Plan / Allotment
+                    </option>
+                  </select>
+                </div>
+              ) : (
+                <div>
+                  <label
+                    htmlFor="list-furnishing-status"
+                    className="block text-xs font-medium text-[#141517] mb-1"
+                  >
+                    Furnishing &amp; Readiness <span className="text-[#B91C1C]" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="list-furnishing-status"
+                    name="furnishingStatus"
+                    required
+                    value={furnishingStatus}
+                    onChange={(e) => setFurnishingStatus(e.target.value)}
+                    className="w-full min-h-[44px] px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  >
+                    <option value="Unfurnished">Unfurnished</option>
+                    <option value="Furnished">Furnished</option>
+                    <option value="Serviced & Ready to Occupy">
+                      Serviced &amp; Ready to Occupy
+                    </option>
+                  </select>
+                </div>
+              )}
             </div>
 
             {error && (

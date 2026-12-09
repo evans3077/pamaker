@@ -1,5 +1,11 @@
 export interface KenyanTrustSignal {
-  id: 'ardhisasa' | 'pamaker_advisory' | 'backup_utilities' | 'privacy_zone' | 'sectional';
+  id:
+    | 'ardhisasa'
+    | 'tenancy_verified'
+    | 'pamaker_advisory'
+    | 'backup_utilities'
+    | 'privacy_zone'
+    | 'sectional';
   label: string;
   shortLabel: string;
   explanation: string;
@@ -15,6 +21,13 @@ export const KENYAN_TRUST_SIGNALS: Record<
     shortLabel: 'Verified Title',
     explanation:
       'Title deed ownership, encumbrances, and county land rates verified via the Ministry of Lands Ardhisasa platform before listing.',
+  },
+  tenancy_verified: {
+    id: 'tenancy_verified',
+    label: 'Landlord Mandate & Tenancy Vetted',
+    shortLabel: 'Vetted Tenancy',
+    explanation:
+      'Property ownership mandate, caretaker access, and residential tenancy or short-stay terms verified before listing.',
   },
   pamaker_advisory: {
     id: 'pamaker_advisory',
