@@ -74,6 +74,16 @@ interface HeroSlide {
 
 const DEFAULT_HERO_COPY = createDefaultSiteControlConfig().hero;
 
+const CATEGORY_SPOTLIGHT_LABELS: Record<Exclude<PropertyCategory, 'all'>, string> = {
+  apartments: 'Apartments',
+  penthouses: 'Penthouses',
+  villas: 'Villas',
+  'short-stay': 'Short-Stay',
+  land: 'Land & Plots',
+  offices: 'Offices',
+  warehouses: 'Warehouses',
+};
+
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   filters,
   resultCount,
@@ -363,6 +373,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     filters.locationNodes.length === 1 ? filters.locationNodes[0] : '';
   const specFilterValue =
     filters.minBedrooms !== null ? String(filters.minBedrooms) : '';
+  const slideSpotlightCategory = featuredProperty?.category ?? null;
+  const slideSpotlightLabel = slideSpotlightCategory
+    ? CATEGORY_SPOTLIGHT_LABELS[slideSpotlightCategory]
+    : null;
 
   const emitSearch = (
     nextIntent: HeroQuickIntent,
@@ -383,8 +397,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     emitSearch(intent, selectedNode, specFilterValue, true);
   };
 
-  const glassSelectClass =
-    'bg-[#FAF9F6] border-[#E4E2DD] text-[#141517] hover:bg-white hover:border-[#1B5E3A]/55 focus:bg-white focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15 [&_option]:text-[#141517] [&_option]:bg-white cursor-pointer';
+  const glassSelectClass = isOverlayExpanded
+    ? 'bg-[#FFFDF7] border-[#C89B3C]/75 text-[#141517] hover:bg-[#FDF6E2] hover:border-[#C89B3C] focus:bg-white focus:border-[#B5892E] focus:ring-2 focus:ring-[#C89B3C]/30 [&_option]:text-[#141517] [&_option]:bg-white cursor-pointer'
+    : 'bg-[#FAF9F6] border-[#E4E2DD] text-[#141517] hover:bg-[#FDF8EB] hover:border-[#C89B3C]/70 focus:bg-white focus:border-[#C89B3C] focus:ring-2 focus:ring-[#C89B3C]/25 [&_option]:text-[#141517] [&_option]:bg-white cursor-pointer';
 
   return (
     <section
@@ -415,7 +430,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             setIsPlaying(false);
           }
         }}
-        className="relative w-full aspect-square max-h-[460px] sm:max-h-none sm:aspect-auto sm:h-[440px] lg:h-[520px] xl:h-[560px] flex flex-col justify-between overflow-hidden bg-[#141517]"
+        className="group/stage relative w-full aspect-square max-h-[460px] sm:max-h-none sm:aspect-auto sm:h-[460px] lg:h-[580px] xl:h-[640px] flex flex-col justify-between overflow-hidden bg-[#141517]"
       >
         {/* Edge-to-Edge Architectural Gallery Layer: 1 frame on mobile, 2-frame diptych on sm, 3-frame triptych on lg+ */}
         <div
@@ -441,7 +456,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       [activeSlide.id]: true,
                     }))
                   }
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-cover object-center lg:transition-transform lg:duration-700 lg:ease-out lg:group-hover/stage:scale-[1.02]"
                 />
               </div>
               {secondaryImage && (
@@ -456,7 +471,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     loading="eager"
                     decoding="sync"
                     fetchPriority="high"
-                    className="w-full h-full object-cover object-center"
+                    className="w-full h-full object-cover object-center lg:transition-transform lg:duration-700 lg:ease-out lg:group-hover/stage:scale-[1.02]"
                   />
                 </div>
               )}
@@ -472,7 +487,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     loading="eager"
                     decoding="sync"
                     fetchPriority="high"
-                    className="w-full h-full object-cover object-center"
+                    className="w-full h-full object-cover object-center lg:transition-transform lg:duration-700 lg:ease-out lg:group-hover/stage:scale-[1.02]"
                   />
                 </div>
               )}
@@ -656,7 +671,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             type="button"
             onClick={() => onSelectFeaturedProperty(featuredProperty)}
             aria-label={`View featured property in ${featuredProperty.locationNode}: ${featuredProperty.title}`}
-            className="relative z-30 pointer-events-auto ml-auto flex items-start justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#141517]/84 hover:bg-[#14452B]/95 backdrop-blur-md border border-[#C89B3C]/55 hover:border-[#C89B3C] text-left transition-all duration-200 cursor-pointer group shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-0 flex-1 md:flex-initial max-w-[275px] sm:max-w-[360px]"
+            className="relative z-30 pointer-events-auto ml-auto flex items-start justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#141517]/84 hover:bg-[#14452B]/95 backdrop-blur-md border border-[#C89B3C]/55 hover:border-[#C89B3C] text-left transition-all duration-200 cursor-pointer group shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-0 flex-1 md:flex-initial max-w-[275px] sm:max-w-[360px] lg:max-w-[440px]"
           >
             <div className="min-w-0 flex-1 space-y-0.5">
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#E7E3D8]">
@@ -863,7 +878,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       {filterConfig?.showHeroQuickFilter !== false && (
       <div
         data-hero-filter-slot="between-hero-and-content"
-        className="relative z-20 -mt-8 sm:-mt-14 pb-3 sm:pb-5 max-w-[1180px] mx-auto px-3 sm:px-6"
+        className="relative z-20 -mt-8 sm:-mt-14 pb-3 sm:pb-6 max-w-[1220px] mx-auto px-3 sm:px-6"
       >
         <form
           ref={dockRef}
@@ -898,8 +913,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           aria-label="Property category and neighborhood launcher"
           className={`relative overflow-hidden rounded-2xl border text-[#141517] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isOverlayExpanded
-              ? 'bg-white/98 backdrop-blur-2xl border-[#C89B3C]/65 shadow-[0_24px_60px_-12px_rgba(20,21,23,0.32)] -translate-y-0.5'
-              : 'bg-white/88 backdrop-blur-xl border-white/80 sm:border-[#E4E2DD] shadow-[0_18px_45px_-12px_rgba(20,21,23,0.26)] hover:border-[#C89B3C]/55'
+              ? 'bg-[#FFFDF7]/98 backdrop-blur-2xl border-[#C89B3C] ring-2 ring-[#C89B3C]/35 shadow-[0_24px_64px_-12px_rgba(200,155,60,0.42)] -translate-y-0.5'
+              : 'bg-white/88 backdrop-blur-xl border-white/80 sm:border-[#E4E2DD] shadow-[0_18px_45px_-12px_rgba(20,21,23,0.26)] hover:border-[#C89B3C]/85'
           }`}
         >
           <div className="px-3 py-2.5 sm:px-5 sm:py-3.5 space-y-2.5">
@@ -913,7 +928,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   setIsTappedOpen(true);
                 }}
                 aria-expanded={isMobileQuickOpen}
-                className="inline-flex items-center gap-2 min-h-[42px] px-3 text-xs font-semibold rounded-xl border bg-[#FAF9F6] text-[#141517] border-[#E4E2DD] hover:border-[#1B5E3A]/45 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[42px] px-3 text-xs font-semibold rounded-xl border bg-[#FAF9F6] text-[#141517] border-[#E4E2DD] hover:border-[#C89B3C] transition-colors cursor-pointer"
               >
                 <Sliders className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
                 <span>
@@ -928,17 +943,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-4 text-xs font-semibold rounded-xl text-white bg-[#1B5E3A] hover:bg-[#14452B] transition-colors tabular-nums whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                className="min-h-[42px] px-4 text-xs font-semibold rounded-xl text-white bg-[#1B5E3A] hover:bg-[#C89B3C] hover:text-[#141517] transition-colors tabular-nums whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 Show {resultCount}
               </button>
             </div>
 
-            {/* Intent Tabs + Expand/Collapse Handle */}
+            {/* Intent Tabs + Slide Showcase Sync Indicator + Expand/Collapse Handle */}
             <div
               className={`${
                 isMobileQuickOpen ? 'flex' : 'hidden sm:flex'
-              } items-center justify-between gap-2 pb-2 border-b border-[#E4E2DD]`}
+              } items-center justify-between gap-2 pb-2 border-b transition-colors duration-300 ${
+                isOverlayExpanded ? 'border-[#C89B3C]/35' : 'border-[#E4E2DD]'
+              }`}
             >
               <div
                 role="group"
@@ -947,49 +964,82 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               >
                 {visibleIntentTabs.map((tab) => {
                   const active = intent === tab.value;
+                  const isSlideSpotlight =
+                    !active && slideSpotlightCategory === tab.value;
                   return (
                     <button
                       key={tab.value}
                       type="button"
                       aria-pressed={active}
+                      data-slide-spotlight={isSlideSpotlight ? 'true' : undefined}
                       onClick={() => emitSearch(tab.value, selectedNode, '', false)}
-                      className={`min-h-[36px] sm:min-h-0 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1B5E3A] ${
+                      className={`min-h-[36px] sm:min-h-0 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold rounded-lg border transition-all duration-300 ease-out whitespace-nowrap shrink-0 text-center cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#C89B3C] ${
                         active
-                          ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#1B5E3A] shadow-xs'
-                          : 'text-[#54575F] border-transparent hover:text-[#1B5E3A] bg-[#FAF9F6] sm:bg-transparent hover:bg-[#F3F8F5] hover:border-[#1B5E3A]/20'
+                          ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#C89B3C]/75 shadow-xs'
+                          : isSlideSpotlight
+                          ? isOverlayExpanded
+                            ? 'bg-[#C89B3C] text-[#141517] border-[#B5892E] shadow-[0_4px_14px_rgba(200,155,60,0.38)]'
+                            : 'bg-[#FDF5DE] text-[#141517] border-[#C89B3C] shadow-[0_2px_10px_rgba(200,155,60,0.22)] hover:bg-[#C89B3C] hover:text-[#141517]'
+                          : isOverlayExpanded
+                          ? 'text-[#141517] bg-[#FFF8E6] border-[#C89B3C]/45 hover:bg-[#C89B3C] hover:text-[#141517] hover:border-[#B5892E] hover:shadow-xs'
+                          : 'text-[#43464D] border-transparent hover:text-[#141517] bg-[#FAF9F6] sm:bg-transparent hover:bg-[#FDF5DE] hover:border-[#C89B3C]/65'
                       }`}
                     >
-                      {tab.label}
+                      {isSlideSpotlight && (
+                        <span
+                          aria-hidden="true"
+                          className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
+                            isOverlayExpanded ? 'bg-[#141517]' : 'bg-[#C89B3C]'
+                          }`}
+                        />
+                      )}
+                      <span>{tab.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {isOverlayExpanded ? (
-                <button
-                  type="button"
-                  onClick={collapseOverlay}
-                  aria-label="Collapse filter overlay to view hero media"
-                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#54575F] hover:text-[#141517] hover:bg-[#F2F0EB] rounded-md transition-colors shrink-0 cursor-pointer"
-                >
-                  <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Minimize</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setHoverSuppressed(false);
-                    setIsTappedOpen(true);
-                  }}
-                  aria-label="Expand filter overlay"
-                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#54575F] hover:text-[#14452B] hover:bg-[#F2F0EB] rounded-md transition-colors shrink-0 cursor-pointer"
-                >
-                  <Sliders className="w-3 h-3" aria-hidden="true" />
-                  <span>Expand</span>
-                </button>
-              )}
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
+                {slideSpotlightLabel && (
+                  <span
+                    aria-hidden="true"
+                    className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all duration-300 ${
+                      isOverlayExpanded
+                        ? 'bg-[#FDF5DE] text-[#6B4E12] border border-[#C89B3C]/55'
+                        : 'bg-[#FAF9F6] text-[#54575F] border border-[#E4E2DD]'
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C89B3C]" />
+                    <span>Showcasing: {slideSpotlightLabel}</span>
+                  </span>
+                )}
+
+                {isOverlayExpanded ? (
+                  <button
+                    type="button"
+                    onClick={collapseOverlay}
+                    aria-label="Collapse filter overlay to view hero media"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#6B4E12] hover:text-[#141517] hover:bg-[#FDF5DE] rounded-md transition-colors shrink-0 cursor-pointer"
+                  >
+                    <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Minimize</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setHoverSuppressed(false);
+                      setIsTappedOpen(true);
+                    }}
+                    aria-label="Expand filter overlay"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#54575F] hover:text-[#6B4E12] hover:bg-[#FDF5DE] rounded-md transition-colors shrink-0 cursor-pointer"
+                  >
+                    <Sliders className="w-3 h-3" aria-hidden="true" />
+                    <span>Expand</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Neighborhood + Bedrooms + Live Result Jump CTA */}
@@ -1003,7 +1053,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   Select Nairobi neighborhood
                 </label>
                 <MapPin
-                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#1B5E3A]"
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                    isOverlayExpanded ? 'text-[#B5892E]' : 'text-[#1B5E3A]'
+                  }`}
                   aria-hidden="true"
                 />
                 <select
@@ -1029,7 +1081,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   Minimum bedrooms
                 </label>
                 <Sliders
-                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#C89B3C]"
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                    isOverlayExpanded ? 'text-[#B5892E]' : 'text-[#C89B3C]'
+                  }`}
                   aria-hidden="true"
                 />
                 <select
@@ -1053,7 +1107,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <div className="hidden sm:block col-span-2 md:col-span-4">
                 <button
                   type="submit"
-                  className="w-full h-10 px-4 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-150 whitespace-nowrap tabular-nums cursor-pointer text-white bg-[#1B5E3A] hover:bg-[#14452B] shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E3A]"
+                  className={`w-full h-10 px-4 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 whitespace-nowrap tabular-nums cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    isOverlayExpanded
+                      ? 'text-[#141517] bg-[#C89B3C] hover:bg-[#D9B45B] border border-[#B5892E] focus-visible:outline-[#C89B3C]'
+                      : 'text-white bg-[#1B5E3A] hover:bg-[#C89B3C] hover:text-[#141517] focus-visible:outline-[#1B5E3A]'
+                  }`}
                 >
                   Show {resultCount} {resultCount === 1 ? 'Property' : 'Properties'}
                 </button>

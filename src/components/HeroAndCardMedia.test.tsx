@@ -236,6 +236,61 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     });
   });
 
+  test('HeroBanner applies golden hover styling on filter launcher and smoothly spotlights the active slide vertical without triggering grid selection', () => {
+    const onQuickSearch = vi.fn();
+    render(
+      <HeroBanner
+        filters={DEFAULT_FILTERS}
+        resultCount={22}
+        currency="KES"
+        onQuickSearch={onQuickSearch}
+        onExploreAll={vi.fn()}
+        onSelectFeaturedProperty={vi.fn()}
+      />
+    );
+
+    const form = screen.getByRole('form', {
+      name: /Property category and neighborhood launcher/i,
+    });
+    const villasTab = screen.getByRole('button', { name: /^Villas$/i });
+    const apartmentsTab = screen.getByRole('button', { name: /^Apartments$/i });
+    const penthousesTab = screen.getByRole('button', { name: /^Penthouses$/i });
+
+    // Slide 1 (PM-115 Old Kitisuru Villa) highlights Villas aesthetically without selecting it
+    expect(villasTab).toHaveAttribute('data-slide-spotlight', 'true');
+    expect(villasTab).toHaveAttribute('aria-pressed', 'false');
+    expect(apartmentsTab).not.toHaveAttribute('data-slide-spotlight');
+    expect(screen.getByText(/Showcasing: Villas/i)).toBeInTheDocument();
+
+    // Hovering the filter launcher shifts surface & controls to Pamaker Gold
+    fireEvent.mouseEnter(form);
+    expect(form).toHaveAttribute('data-glass-state', 'expanded');
+    expect(form.className).toContain('border-[#C89B3C]');
+    expect(form.className).toContain('bg-[#FFFDF7]/98');
+    expect(villasTab.className).toContain('bg-[#C89B3C]');
+
+    // Advancing to slide 3 (Westlands Apartment) moves spotlight to Apartments
+    fireEvent.click(
+      screen.getByRole('button', { name: /Show showcase property 3 of 5/i })
+    );
+    expect(apartmentsTab).toHaveAttribute('data-slide-spotlight', 'true');
+    expect(apartmentsTab).toHaveAttribute('aria-pressed', 'false');
+    expect(villasTab).not.toHaveAttribute('data-slide-spotlight');
+    expect(screen.getByText(/Showcasing: Apartments/i)).toBeInTheDocument();
+
+    // Advancing to slide 4 (Kileleshwa Penthouse) moves spotlight to Penthouses
+    fireEvent.click(
+      screen.getByRole('button', { name: /Show showcase property 4 of 5/i })
+    );
+    expect(penthousesTab).toHaveAttribute('data-slide-spotlight', 'true');
+    expect(penthousesTab).toHaveAttribute('aria-pressed', 'false');
+    expect(apartmentsTab).not.toHaveAttribute('data-slide-spotlight');
+    expect(screen.getByText(/Showcasing: Penthouses/i)).toBeInTheDocument();
+
+    // Slide transitions never invoke onQuickSearch or filter the grid
+    expect(onQuickSearch).not.toHaveBeenCalled();
+  });
+
   test('Bottom hero editorial strip shows initially, auto-collapses after 4s, cancels timer if hovered early, and reveals/hides on hover, unhover (350ms grace), or tap', () => {
     render(
       <HeroBanner

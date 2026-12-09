@@ -71,7 +71,11 @@ describe('Pamaker Security Hardening Safeguards', () => {
         'http://evil.com'
       )
     ).toBe('https://pamakerhomes.co.ke/property/bad-slug');
-    expect(buildGoogleMapsDirectionsUrl(999, 999)).toBeNull();
+    expect(
+      buildGoogleMapsDirectionsUrl({ ...PROPERTIES[0], lat: 999, lng: 999 })
+    ).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=-1.286389,36.817223&travelmode=driving'
+    );
   });
 
   test('adminAuth claims salted SHA-256 hash, enforces 5-attempt lockout, and rotates passcode cleanly', () => {

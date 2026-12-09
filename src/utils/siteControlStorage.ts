@@ -227,8 +227,9 @@ export function mergeWithDefaultSiteControlConfig(
       kesPerUsd:
         typeof rawCurrency?.kesPerUsd === 'number' &&
         Number.isFinite(rawCurrency.kesPerUsd) &&
-        rawCurrency.kesPerUsd > 0
-          ? Math.min(1000, Math.max(1, rawCurrency.kesPerUsd))
+        rawCurrency.kesPerUsd >= 50 &&
+        rawCurrency.kesPerUsd <= 500
+          ? rawCurrency.kesPerUsd
           : defaults.currency.kesPerUsd,
       autoConvertFromKes:
         typeof rawCurrency?.autoConvertFromKes === 'boolean'
