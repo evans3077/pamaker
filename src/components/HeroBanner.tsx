@@ -119,12 +119,24 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   // Touch swipe tracking for mobile hero cycling (< 768px)
   const heroTouchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Collapsible hero words overlay state (hover / focus / tap, Escape or Collapse to hide)
+  // Desktop collapsible hero words overlay state (hover / focus / tap, Escape or Collapse to hide)
   const wordsRef = useRef<HTMLDivElement>(null);
   const [isWordsHovered, setIsWordsHovered] = useState(false);
   const [isWordsFocusWithin, setIsWordsFocusWithin] = useState(false);
   const [isWordsTappedOpen, setIsWordsTappedOpen] = useState(false);
   const [wordsHoverSuppressed, setWordsHoverSuppressed] = useState(false);
+
+  // Mobile (< 768px) bottom editorial strip state: brief 4s intro on load, then hover / focus / tap only
+  const mobileStripRef = useRef<HTMLDivElement>(null);
+  const stripAutoTimerRef = useRef<number | null>(null);
+  const stripLeaveTimerRef = useRef<number | null>(null);
+  const [isStripIntroOpen, setIsStripIntroOpen] = useState(true);
+  const [isStripHovered, setIsStripHovered] = useState(false);
+  const [isStripFocusWithin, setIsStripFocusWithin] = useState(false);
+  const [isStripTappedOpen, setIsStripTappedOpen] = useState(false);
+
+  const isMobileEditorialExpanded =
+    isStripIntroOpen || isStripHovered || isStripFocusWithin || isStripTappedOpen;
 
   const isWordsExpanded =
     (isWordsHovered && !wordsHoverSuppressed) ||
@@ -172,6 +184,39 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       document.activeElement.blur();
     }
   };
+
+  useEffect(() => {
+    stripAutoTimerRef.current = window.setTimeout(() => {
+      setIsStripIntroOpen(false);
+      stripAutoTimerRef.current = null;
+    }, 4000);
+    return () => {
+      if (stripAutoTimerRef.current !== null) {
+        window.clearTimeout(stripAutoTimerRef.current);
+      }
+      if (stripLeaveTimerRef.current !== null) {
+        window.clearTimeout(stripLeaveTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isStripTappedOpen && !isStripHovered) return;
+    const handleOutsideStrip = (e: PointerEvent) => {
+      if (
+        mobileStripRef.current &&
+        !mobileStripRef.current.contains(e.target as Node)
+      ) {
+        setIsStripTappedOpen(false);
+        setIsStripHovered(false);
+        setIsStripIntroOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsideStrip);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideStrip);
+    };
+  }, [isStripTappedOpen, isStripHovered]);
 
   useEffect(() => {
     if (!isWordsTappedOpen && !isWordsFocusWithin && !isWordsHovered) return;
@@ -400,7 +445,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             Curated Homes, Estates, Land &amp; Spaces Across Kenya.
           </h1>
 
-          {/* Top-Left: Collapsible Hero Words (Compact chip + compact drawer anchored underneath at z-20 so z-30 spotlight stays above) */}
+          {/* Desktop Top-Left: Collapsible Hero Words (hidden on mobile < 768px; mobile renders sleek bottom-anchored strip instead) */}
           <div
             ref={wordsRef}
             data-words-state={isWordsExpanded ? 'expanded' : 'collapsed'}
@@ -426,7 +471,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 collapseWords(e);
               }
             }}
-            className="relative z-20 pointer-events-auto shrink-0"
+            className="hidden md:block relative z-20 pointer-events-auto shrink-0"
           >
             <button
               type="button"
@@ -522,12 +567,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
           </div>
 
-          {/* Top-Right: Clean Location & Active Listing Spotlight Badge (z-30, min-w-0 flex-1 breathing room so location never clips) */}
+          {/* Top-Right: Clean Location & Active Listing Spotlight Badge (z-30, min-w-0 flex-1 on mobile so location never clips) */}
           <button
             type="button"
             onClick={() => onSelectFeaturedProperty(featuredProperty)}
             aria-label={`View featured property in ${featuredProperty.locationNode}: ${featuredProperty.title}`}
-            className="relative z-30 pointer-events-auto ml-auto flex items-start justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#141517]/78 hover:bg-[#14452B]/95 backdrop-blur-md border border-[#C89B3C]/50 hover:border-[#C89B3C] text-left transition-all duration-200 cursor-pointer group shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-0 flex-1 max-w-[270px] sm:max-w-[360px]"
+            className="relative z-30 pointer-events-auto ml-auto flex items-start justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#141517]/78 hover:bg-[#14452B]/95 backdrop-blur-md border border-[#C89B3C]/50 hover:border-[#C89B3C] text-left transition-all duration-200 cursor-pointer group shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-0 flex-1 md:flex-initial max-w-[275px] sm:max-w-[360px]"
           >
             <div className="min-w-0 flex-1 space-y-0.5">
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#E7E3D8]">
@@ -556,31 +601,175 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </button>
         </div>
 
-        {/* Minimalist Slide Progress Bars cleanly above the straddling filter bridge */}
-        {HERO_SLIDES.length > 1 && (
-          <div className="relative z-10 pb-10 sm:pb-16 flex items-center justify-center gap-1.5 pointer-events-auto">
-            {HERO_SLIDES.map((slide, idx) => {
-              const isCurrent = idx === activeSlideIndex;
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveSlideIndex(idx);
-                    setIsPlaying(false);
-                  }}
-                  aria-label={`Show showcase property ${idx + 1} of ${HERO_SLIDES.length}`}
-                  aria-pressed={isCurrent}
-                  className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
-                    isCurrent
-                      ? 'w-7 bg-[#C89B3C]'
-                      : 'w-2.5 bg-white/45 hover:bg-white/80'
-                  }`}
+        {/* Bottom Anchor Inside Hero Stage: Mobile Caption Strip (< 768px) + Slide Progress Indicators */}
+        <div className="relative z-20 mt-auto flex flex-col justify-end pb-10 sm:pb-16 pointer-events-none">
+          {/* Mobile (< 768px) Bottom-Anchored Editorial Strip: auto-collapses after 4s, then hover/focus/tap reveals smoothly in place */}
+          <div
+            ref={mobileStripRef}
+            data-mobile-editorial-strip={
+              isMobileEditorialExpanded ? 'expanded' : 'collapsed'
+            }
+            onMouseEnter={() => {
+              if (stripAutoTimerRef.current !== null) {
+                window.clearTimeout(stripAutoTimerRef.current);
+                stripAutoTimerRef.current = null;
+              }
+              if (stripLeaveTimerRef.current !== null) {
+                window.clearTimeout(stripLeaveTimerRef.current);
+                stripLeaveTimerRef.current = null;
+              }
+              setIsStripHovered(true);
+            }}
+            onMouseLeave={() => {
+              if (stripLeaveTimerRef.current !== null) {
+                window.clearTimeout(stripLeaveTimerRef.current);
+              }
+              stripLeaveTimerRef.current = window.setTimeout(() => {
+                setIsStripHovered(false);
+                setIsStripIntroOpen(false);
+                stripLeaveTimerRef.current = null;
+              }, 350);
+            }}
+            onFocusCapture={() => {
+              if (stripAutoTimerRef.current !== null) {
+                window.clearTimeout(stripAutoTimerRef.current);
+                stripAutoTimerRef.current = null;
+              }
+              if (stripLeaveTimerRef.current !== null) {
+                window.clearTimeout(stripLeaveTimerRef.current);
+                stripLeaveTimerRef.current = null;
+              }
+              setIsStripFocusWithin(true);
+            }}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setIsStripFocusWithin(false);
+                setIsStripIntroOpen(false);
+              }
+            }}
+            onClick={() => {
+              if (!isMobileEditorialExpanded) {
+                if (stripAutoTimerRef.current !== null) {
+                  window.clearTimeout(stripAutoTimerRef.current);
+                  stripAutoTimerRef.current = null;
+                }
+                setIsStripTappedOpen(true);
+              }
+            }}
+            className={`md:hidden pointer-events-auto mb-2 backdrop-blur-md border text-white transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              isMobileEditorialExpanded
+                ? 'mx-3 rounded-xl bg-[#141517]/82 border-white/15 px-3 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.4)]'
+                : 'mx-auto max-w-[calc(100%-24px)] rounded-full bg-[#141517]/72 hover:bg-[#141517]/88 border-white/20 px-3 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.35)] cursor-pointer'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2.5">
+              <p className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#E7E3D8] min-w-0 truncate">
+                <ShieldCheck
+                  className="w-3 h-3 text-[#C89B3C] shrink-0"
+                  aria-hidden="true"
                 />
-              );
-            })}
+                <span className="truncate">
+                  {isMobileEditorialExpanded
+                    ? '19.5K+ Community · 4.9 ★ Reviews'
+                    : 'Pamaker Homes · Nairobi Corridors'}
+                </span>
+              </p>
+              <button
+                type="button"
+                aria-expanded={isMobileEditorialExpanded}
+                aria-controls="mobile-hero-editorial-more"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (stripAutoTimerRef.current !== null) {
+                    window.clearTimeout(stripAutoTimerRef.current);
+                    stripAutoTimerRef.current = null;
+                  }
+                  if (stripLeaveTimerRef.current !== null) {
+                    window.clearTimeout(stripLeaveTimerRef.current);
+                    stripLeaveTimerRef.current = null;
+                  }
+                  if (isMobileEditorialExpanded) {
+                    setIsStripIntroOpen(false);
+                    setIsStripTappedOpen(false);
+                    setIsStripHovered(false);
+                    setIsStripFocusWithin(false);
+                  } else {
+                    setIsStripTappedOpen(true);
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#F2D58B] hover:text-white transition-colors shrink-0 cursor-pointer py-0.5 px-1.5 rounded-md hover:bg-white/10"
+              >
+                <span>{isMobileEditorialExpanded ? 'Show less' : 'Read more'}</span>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isMobileEditorialExpanded ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            {/* Smooth In-Place Editorial Disclosure (grid-row + opacity transition; collapsed cleanly into pill when unhovered/timed out) */}
+            <div
+              id="mobile-hero-editorial-more"
+              aria-hidden={!isMobileEditorialExpanded}
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                isMobileEditorialExpanded
+                  ? 'grid-rows-[1fr] opacity-100 mt-1.5 pt-1.5 border-t border-white/15'
+                  : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+              }`}
+            >
+              <div className="overflow-hidden space-y-1">
+                <p className="font-editorial text-sm font-semibold text-white leading-tight">
+                  Curated Homes, Estates, Land &amp; Spaces Across Kenya.
+                </p>
+                <p className="text-[11px] text-[#E7E3D8] leading-snug">
+                  Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa, Kilimani &amp; Lavington
+                </p>
+                <div className="flex items-center justify-between gap-2 text-[10px] pt-0.5">
+                  <span className="font-medium text-white/85">
+                    18,700+ Properties Marketed · @pamaker_ke
+                  </span>
+                  <button
+                    type="button"
+                    tabIndex={isMobileEditorialExpanded ? 0 : -1}
+                    onClick={onExploreAll}
+                    className="inline-flex items-center gap-1 font-semibold text-[#F2D58B] hover:text-white transition-colors shrink-0 cursor-pointer"
+                  >
+                    <span>Browse Listings</span>
+                    <ArrowDown className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
+
+          {/* Minimalist Slide Progress Bars cleanly above the straddling filter bridge */}
+          {HERO_SLIDES.length > 1 && (
+            <div className="flex items-center justify-center gap-1.5 pointer-events-auto">
+              {HERO_SLIDES.map((slide, idx) => {
+                const isCurrent = idx === activeSlideIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveSlideIndex(idx);
+                      setIsPlaying(false);
+                    }}
+                    aria-label={`Show showcase property ${idx + 1} of ${HERO_SLIDES.length}`}
+                    aria-pressed={isCurrent}
+                    className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
+                      isCurrent
+                        ? 'w-7 bg-[#C89B3C]'
+                        : 'w-2.5 bg-white/45 hover:bg-white/80'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Straddling Filter Bridge: Upper half sits in front of hero images, lower half blends into main content */}

@@ -208,6 +208,110 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     expect(onSelectFeaturedProperty.mock.calls[0][0].refCode).toBe('PM-102');
   });
 
+  test('Bottom hero editorial strip shows initially, auto-collapses after 4s, cancels timer if hovered early, and reveals/hides on hover, unhover (350ms grace), or tap', () => {
+    render(
+      <HeroBanner
+        filters={DEFAULT_FILTERS}
+        resultCount={22}
+        currency="KES"
+        onQuickSearch={vi.fn()}
+        onExploreAll={vi.fn()}
+        onSelectFeaturedProperty={vi.fn()}
+      />
+    );
+
+    const mobileStrip = document.querySelector('[data-mobile-editorial-strip]')!;
+    expect(mobileStrip).toBeTruthy();
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'expanded');
+    expect(mobileStrip.className).toContain('md:hidden');
+
+    const moreRegion = document.getElementById('mobile-hero-editorial-more')!;
+    expect(moreRegion).toHaveAttribute('aria-hidden', 'false');
+    expect(moreRegion.className).toContain('grid-rows-[1fr]');
+    expect(
+      within(mobileStrip as HTMLElement).getByText(
+        /Curated Homes, Estates, Land & Spaces Across Kenya\./i
+      )
+    ).toBeInTheDocument();
+    expect(
+      within(mobileStrip as HTMLElement).getByText(/19\.5K\+ Community · 4\.9 ★ Reviews/i)
+    ).toBeInTheDocument();
+
+    // Auto-collapses cleanly into compact pill after 4000ms
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'collapsed');
+    expect(moreRegion).toHaveAttribute('aria-hidden', 'true');
+    expect(moreRegion.className).toContain('grid-rows-[0fr]');
+    expect(
+      within(mobileStrip as HTMLElement).getByText(/Pamaker Homes · Nairobi Corridors/i)
+    ).toBeInTheDocument();
+
+    // Hovering expands editorial copy cleanly in place; leaving collapses after 350ms grace delay
+    fireEvent.mouseEnter(mobileStrip);
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'expanded');
+    expect(moreRegion).toHaveAttribute('aria-hidden', 'false');
+    expect(moreRegion.className).toContain('grid-rows-[1fr]');
+
+    fireEvent.mouseLeave(mobileStrip);
+    // Still open briefly inside the 350ms grace window
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'expanded');
+
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'collapsed');
+    expect(moreRegion).toHaveAttribute('aria-hidden', 'true');
+
+    // Tapping Read more opens it on touch devices, Show less collapses it immediately
+    fireEvent.click(
+      within(mobileStrip as HTMLElement).getByRole('button', { name: /Read more/i })
+    );
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'expanded');
+
+    fireEvent.click(
+      within(mobileStrip as HTMLElement).getByRole('button', { name: /Show less/i })
+    );
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'collapsed');
+  });
+
+  test('Hovering bottom hero strip during initial 4s intro cancels auto-collapse until mouseLeave', () => {
+    render(
+      <HeroBanner
+        filters={DEFAULT_FILTERS}
+        resultCount={22}
+        currency="KES"
+        onQuickSearch={vi.fn()}
+        onExploreAll={vi.fn()}
+        onSelectFeaturedProperty={vi.fn()}
+      />
+    );
+
+    const mobileStrip = document.querySelector('[data-mobile-editorial-strip]')!;
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'expanded');
+
+    // Hover at t = 1.5s cancels initial 4s auto-collapse
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    fireEvent.mouseEnter(mobileStrip);
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'expanded');
+
+    // Once user leaves hover + 350ms grace delay, it collapses cleanly
+    fireEvent.mouseLeave(mobileStrip);
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(mobileStrip).toHaveAttribute('data-mobile-editorial-strip', 'collapsed');
+  });
+
   test('PropertyCard renders inline side arrows that cycle photos without triggering navigation, and auto-slides only when visible in viewport', () => {
     const property = PROPERTIES[0];
     const totalPhotos = property.images.length;
