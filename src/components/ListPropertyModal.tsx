@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, Loader2, X } from 'lucide-react';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import { KENYAN_NODES } from '../data/properties';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
 import {
+  dispatchLeadSubmission,
   generateInquiryRef,
   validateListPropertyForm,
   ValidationFieldKey,
@@ -14,11 +15,13 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 interface ListPropertyModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSubmitRequest?: (payload: Record<string, unknown>) => Promise<void>;
 }
 
 export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
   isOpen,
   onClose,
+  onSubmitRequest,
 }) => {
   const [ownerName, setOwnerName] = useState('');
   const [phone, setPhone] = useState('');
@@ -31,6 +34,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
   const isSaleMandate = purpose === 'For Sale';
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<ValidationFieldKey | null>(null);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [confirmedPhone, setConfirmedPhone] = useState<string>('');
@@ -41,6 +45,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
     isOpen,
     onClose: () => {
       setSubmittedRef(null);
+      setSubmitFailed(false);
       setIsSubmitting(false);
       setError(null);
       setErrorField(null);
@@ -53,6 +58,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
     if (!isOpen) {
       setError(null);
       setErrorField(null);
+      setSubmitFailed(false);
       setIsSubmitting(false);
       setSubmittedRef(null);
     }
@@ -60,7 +66,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
     const validation = validateListPropertyForm({
@@ -75,33 +81,59 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
     }
     setError(null);
     setErrorField(null);
+    setSubmitFailed(false);
     setIsSubmitting(true);
     const normalized = validation.normalizedPhone ?? phone.trim();
-    window.setTimeout(() => {
+    try {
+      await dispatchLeadSubmission(
+        {
+          type: 'list_property_mandate',
+          ownerName: ownerName.trim(),
+          phone: normalized,
+          purpose,
+          category,
+          locationNode,
+          askingPrice: askingPrice.trim(),
+          statusDetail: isSaleMandate ? titleStatus : furnishingStatus,
+        },
+        onSubmitRequest
+      );
       setConfirmedPhone(normalized);
       setSubmittedRef(generateInquiryRef('LST'));
+    } catch {
+      setSubmitFailed(true);
+    } finally {
       setIsSubmitting(false);
-    }, 150);
+    }
   };
 
   const resetAndClose = () => {
     setSubmittedRef(null);
+    setSubmitFailed(false);
     setError(null);
     setErrorField(null);
     onClose();
   };
 
+  const buildMandateWhatsappHref = (refLabel: string, phoneDisplay: string) =>
+    `https://wa.me/${sanitizeWhatsappNumber(
+      AGENCY_PROFILE.localWhatsapp
+    )}?text=${encodeURIComponent(
+      `Hello Pamaker Homes, listing mandate ${refLabel} for a ${category} (${purpose}) in ${locationNode}. Target: ${askingPrice.trim() || 'TBD'}. ${
+        isSaleMandate
+          ? `Title status: ${titleStatus}`
+          : `Readiness: ${furnishingStatus}`
+      }. Owner: ${ownerName.trim()} (${phoneDisplay}).`
+    )}`;
+
   const mandateWhatsappHref = submittedRef
-    ? `https://wa.me/${sanitizeWhatsappNumber(
-        AGENCY_PROFILE.localWhatsapp
-      )}?text=${encodeURIComponent(
-        `Hello Pamaker Homes, I logged listing mandate ${submittedRef} for a ${category} (${purpose}) in ${locationNode}. Target: ${askingPrice}. ${
-          isSaleMandate
-            ? `Title status: ${titleStatus}`
-            : `Readiness: ${furnishingStatus}`
-        }. Owner: ${ownerName.trim()} (${confirmedPhone}).`
-      )}`
+    ? buildMandateWhatsappHref(submittedRef, confirmedPhone)
     : '#';
+
+  const fallbackMandateWhatsappHref = buildMandateWhatsappHref(
+    'DIRECT-WA',
+    phone.trim() || 'Phone'
+  );
 
   return (
     <div
@@ -149,8 +181,9 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                 Listing Mandate Logged
               </h3>
               <p className="text-sm text-[#54575F]">
-                Thank you, {ownerName}. Our {locationNode} valuation advisor will
-                contact {confirmedPhone} within 14 minutes during business hours (EAT).
+                Thank you, {ownerName}. We’ll reply on WhatsApp within 15 minutes
+                (typically within 14 minutes during business hours, EAT) on{' '}
+                {confirmedPhone} for your {locationNode} property.
               </p>
               <ol className="text-xs text-[#54575F] bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg p-3 text-left space-y-1">
                 <li>
@@ -380,12 +413,41 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
               </p>
             )}
 
+            {submitFailed && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-[#FDF8EC] border border-[#C89B3C]/60 text-xs space-y-2"
+              >
+                <p className="font-semibold text-[#141517]">
+                  Could not log mandate automatically right now.
+                </p>
+                <p className="text-[#54575F]">
+                  Continue directly on WhatsApp with your property details pre-filled:
+                </p>
+                <a
+                  href={fallbackMandateWhatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 w-full min-h-[40px] px-3 py-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                >
+                  <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                  <span>Send Pre-Filled Listing via WhatsApp</span>
+                </a>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[44px] py-2.5 px-4 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors"
+              aria-busy={isSubmitting}
+              className="w-full min-h-[44px] py-2.5 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors"
             >
-              {isSubmitting ? 'Submitting Mandate...' : 'Submit Listing Inquiry'}
+              {isSubmitting && (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              )}
+              <span>
+                {isSubmitting ? 'Submitting Mandate...' : 'Submit Listing Inquiry'}
+              </span>
             </button>
           </form>
         )}

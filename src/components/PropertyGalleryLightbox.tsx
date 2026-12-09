@@ -159,7 +159,10 @@ export const PropertyGalleryLightbox: React.FC<PropertyGalleryLightboxProps> = (
             {!failedUrls[currentImage.url] ? (
               <OptimizedImage
                 src={currentImage.url}
+                sizes="(max-width: 1280px) 100vw, 1152px"
                 alt={`${title} — ${currentImage.caption}`}
+                width={1200}
+                height={800}
                 referrerPolicy="no-referrer"
                 onError={() =>
                   setFailedUrls((prev) => ({
@@ -219,6 +222,7 @@ export const PropertyGalleryLightbox: React.FC<PropertyGalleryLightboxProps> = (
                 >
                   <OptimizedImage
                     src={img.url}
+                    sizes="80px"
                     alt=""
                     width={128}
                     height={96}

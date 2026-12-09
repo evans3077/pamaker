@@ -1,4 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Heart, X } from 'lucide-react';
 import {
   Navigate,
   Route,
@@ -7,7 +8,7 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { SITE_CONFIG } from './config/siteConfig';
+import { buildPublicPageUrl, SITE_CONFIG } from './config/siteConfig';
 import { PROPERTIES } from './data/properties';
 import {
   AppPage,
@@ -209,9 +210,33 @@ export default function App() {
   const [bookingProperty, setBookingProperty] = useState<Property | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isListPropertyOpen, setIsListPropertyOpen] = useState(false);
+  const [isMobileMapOpen, setIsMobileMapOpen] = useState(false);
+  const [shortlistToast, setShortlistToast] = useState<{
+    action: 'saved' | 'removed';
+    title: string;
+    count: number;
+  } | null>(null);
+  const shortlistToastTimerRef = useRef<number | null>(null);
 
   const [searchAsMapMoves, setSearchAsMapMoves] = useState(false);
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (shortlistToastTimerRef.current !== null) {
+        window.clearTimeout(shortlistToastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleMobileViewChange = useCallback((view: 'list' | 'map') => {
+    setIsMobileMapOpen(view === 'map');
+  }, []);
+
+  const canonicalCurrentUrl = useMemo(
+    () => buildPublicPageUrl(location.pathname, location.search),
+    [location.pathname, location.search]
+  );
 
   // Sync workspace state to URL search params on property search routes
   useEffect(() => {
@@ -409,9 +434,25 @@ export default function App() {
   };
 
   const handleToggleShortlist = (id: string) => {
-    setShortlistIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    const isAlreadySaved = shortlistIds.includes(id);
+    const nextIds = isAlreadySaved
+      ? shortlistIds.filter((item) => item !== id)
+      : [...shortlistIds, id];
+    setShortlistIds(nextIds);
+
+    const matched = liveProperties.find((p) => p.id === id);
+    if (shortlistToastTimerRef.current !== null) {
+      window.clearTimeout(shortlistToastTimerRef.current);
+    }
+    setShortlistToast({
+      action: isAlreadySaved ? 'removed' : 'saved',
+      title: matched?.title ?? 'Property',
+      count: nextIds.length,
+    });
+    shortlistToastTimerRef.current = window.setTimeout(() => {
+      setShortlistToast(null);
+      shortlistToastTimerRef.current = null;
+    }, 3200);
   };
 
   const handleResetFilters = () => {
@@ -449,6 +490,8 @@ export default function App() {
       mapBounds={mapBounds}
       onBoundsChange={setMapBounds}
       corridorLanding={corridorPreset}
+      currentPageUrl={canonicalCurrentUrl}
+      onMobileViewChange={handleMobileViewChange}
     />
   );
 
@@ -572,6 +615,7 @@ export default function App() {
         pageContext={isPropertyDetailRoute ? 'property_detail' : activePage}
         activeProperty={activeDetailProperty}
         filters={filters}
+        currentPageUrl={canonicalCurrentUrl}
       />
 
       <ConversionFooter
@@ -579,9 +623,71 @@ export default function App() {
         onSelectLocationNode={handleSelectLocationNode}
         onNavigatePage={(page) => navigateToPage(page)}
         onOpenListProperty={() => setIsListPropertyOpen(true)}
+        currentPageUrl={canonicalCurrentUrl}
       />
 
-      <FloatingWhatsAppButton activeProperty={activeDetailProperty} />
+      <FloatingWhatsAppButton
+        activeProperty={activeDetailProperty}
+        currentPageUrl={canonicalCurrentUrl}
+        hideOnMobile={
+          isMobileMapOpen ||
+          isMobileFilterOpen ||
+          Boolean(selectedProperty) ||
+          isBookingOpen ||
+          isListPropertyOpen ||
+          isShortlistOpen
+        }
+        hasBottomBar={activePage === 'properties' && !isPropertyDetailRoute}
+      />
+
+      {shortlistToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 md:bottom-6 left-3 right-3 sm:left-5 sm:right-auto sm:max-w-sm z-40 bg-[#141517] text-white border border-[#C89B3C]/60 rounded-xl px-3.5 py-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.28)] flex items-center justify-between gap-3 no-print"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Heart
+              className={`w-4 h-4 shrink-0 ${
+                shortlistToast.action === 'saved'
+                  ? 'fill-[#7FD1B9] text-[#7FD1B9]'
+                  : 'text-[#C89B3C]'
+              }`}
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-white">
+                {shortlistToast.action === 'saved'
+                  ? 'Saved to your shortlist'
+                  : 'Removed from shortlist'}
+              </p>
+              <p className="text-[11px] text-[#E7E3D8] truncate">
+                {shortlistToast.title}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setIsShortlistOpen(true);
+                setShortlistToast(null);
+              }}
+              className="px-2.5 py-1 text-[11px] font-semibold bg-[#1B5E3A] hover:bg-[#237449] text-white rounded-md transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Saved ({shortlistToast.count})
+            </button>
+            <button
+              type="button"
+              onClick={() => setShortlistToast(null)}
+              aria-label="Dismiss save notification"
+              className="p-1 text-white/75 hover:text-white rounded-md hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <Suspense fallback={null}>
         {isShortlistOpen && (

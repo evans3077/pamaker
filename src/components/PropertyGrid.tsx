@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, MapPin, RotateCcw, SearchX, X } from 'lucide-react';
 import { SITE_CONFIG } from '../config/siteConfig';
 import {
@@ -53,9 +53,18 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   onClearMapBounds,
 }) => {
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+  const [isFilterUpdating, setIsFilterUpdating] = useState<boolean>(false);
+  const hasMountedRef = useRef<boolean>(false);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    setIsFilterUpdating(true);
+    const timer = window.setTimeout(() => setIsFilterUpdating(false), 180);
+    return () => window.clearTimeout(timer);
   }, [filters, sort, mapBoundsActive]);
 
   const displayedProperties = properties.slice(0, visibleCount);
@@ -249,10 +258,11 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               key={chip.label}
               type="button"
               onClick={chip.clear}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-[#F3F8F5] text-[#14452B] border border-[#1B5E3A]/25 hover:bg-[#EAF3EE] rounded-md transition-colors cursor-pointer"
+              aria-label={`Remove filter ${chip.label}`}
+              className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium bg-[#F3F8F5] text-[#14452B] border border-[#1B5E3A]/25 hover:bg-[#EAF3EE] rounded-md transition-colors cursor-pointer"
             >
               <span>{chip.label}</span>
-              <X className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
+              <X className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-[#1B5E3A]" aria-hidden="true" />
             </button>
           ))}
           <button
@@ -261,17 +271,31 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               onResetFilters();
               onClearMapBounds();
             }}
-            className="text-xs font-medium text-[#1B5E3A] hover:underline px-1.5"
+            className="min-h-[36px] sm:min-h-0 text-xs font-medium text-[#1B5E3A] hover:underline px-2.5 py-1.5 sm:px-1.5 sm:py-0"
           >
             Clear all
           </button>
         </div>
       )}
 
+      {/* Subtle Non-Blocking Filter Transition Shimmer */}
+      {isFilterUpdating && (
+        <div
+          aria-hidden="true"
+          className="h-1 w-full rounded-full bg-[#EAF3EE] overflow-hidden mt-2"
+        >
+          <div className="h-full w-1/2 bg-[#1B5E3A]/60 animate-pulse rounded-full" />
+        </div>
+      )}
+
       {/* Results Grid, Pagination & Empty State Recovery */}
       {properties.length > 0 ? (
-        <div className="pt-5 pb-10 space-y-6">
-          <div className={`grid ${gridColsClass} gap-5`}>
+        <div className="pt-5 pb-24 md:pb-10 space-y-6">
+          <div
+            className={`grid ${gridColsClass} gap-5 transition-opacity duration-150 ${
+              isFilterUpdating ? 'opacity-85' : 'opacity-100'
+            }`}
+          >
             {displayedProperties.map((property) => (
               <PropertyCard
                 key={property.id}

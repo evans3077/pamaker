@@ -20,6 +20,7 @@ import { SITE_CONFIG } from '../config/siteConfig';
 import { CurrencyCode, Property } from '../types/property';
 import {
   buildGoogleMapsDirectionsUrl,
+  buildPropertyCanonicalUrl,
   buildWhatsAppInquiryUrl,
   formatNativeCurrencyBadge,
   formatPropertyPrice,
@@ -160,7 +161,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     .slice(0, 3);
 
   const handleCopyShareLink = () => {
-    const shareUrl = `${window.location.origin}/property/${property.slug}`;
+    const shareUrl = buildPropertyCanonicalUrl(property);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
     }
@@ -312,6 +313,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 {!imgFailed ? (
                   <OptimizedImage
                     src={currentHero.url}
+                    sizes="(max-width: 1024px) 100vw, 66vw"
                     alt={`${property.title} — ${currentHero.caption}`}
                     width={960}
                     height={717}
@@ -429,6 +431,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                       >
                         <OptimizedImage
                           src={img.url}
+                          sizes="180px"
                           alt=""
                           width={320}
                           height={200}

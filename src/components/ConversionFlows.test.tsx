@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
+import { ViewingBookingModal } from './ViewingBookingModal';
+import { PROPERTIES } from '../data/properties';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -96,7 +98,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     fireEvent.click(copyBtn);
     expect(writeText).toHaveBeenCalledWith(
-      expect.stringContaining('/?saved=prop-1,prop-2')
+      'https://pamakerhomes.co.ke/?saved=prop-1,prop-2'
     );
 
     const whatsappLink = within(drawer).getByRole('link', {
@@ -360,5 +362,77 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
         name: /Request Property Callback/i,
       })
     ).toBeInTheDocument();
+  });
+
+  test('displays accessible shortlist toast on Save/Unsave and pre-filled WhatsApp fallback when form submission fails', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const saveBtns = screen.getAllByRole('button', {
+      name: /Save .* to shortlist/i,
+    });
+    fireEvent.click(saveBtns[0]);
+    const toast = await screen.findByRole('status');
+    expect(toast).toHaveTextContent(/Saved to your shortlist/i);
+    expect(toast).toHaveTextContent(/Saved \(1\)/i);
+
+    const removeBtns = screen.getAllByRole('button', {
+      name: /Remove .* from saved shortlist/i,
+    });
+    fireEvent.click(removeBtns[0]);
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /Removed from shortlist/i
+    );
+
+    // Offline / request-failure fallback in ViewingBookingModal includes entered client fields in WhatsApp URL
+    const failingSubmit = vi.fn().mockRejectedValue(new Error('Offline'));
+    render(
+      <MemoryRouter>
+        <ViewingBookingModal
+          isOpen={true}
+          onClose={() => {}}
+          property={PROPERTIES[0]}
+          currency="KES"
+          onSubmitRequest={failingSubmit}
+        />
+      </MemoryRouter>
+    );
+
+    const modal = await screen.findByRole('dialog', {
+      name: /Schedule a Property Viewing/i,
+    });
+    fireEvent.change(within(modal).getByLabelText(/Full Name/i), {
+      target: { value: 'Amina Hassan' },
+    });
+    fireEvent.change(within(modal).getByLabelText(/Phone \/ WhatsApp/i), {
+      target: { value: '0712345678' },
+    });
+    fireEvent.change(within(modal).getByLabelText(/Email Address/i), {
+      target: { value: 'amina@example.co.ke' },
+    });
+    fireEvent.change(within(modal).getByLabelText(/Preferred Date/i), {
+      target: { value: '2026-12-20' },
+    });
+    fireEvent.click(
+      within(modal).getByRole('button', { name: /Confirm Viewing Request/i })
+    );
+
+    const alert = await within(modal).findByRole('alert');
+    expect(alert).toHaveTextContent(
+      /Could not reach the booking server right now/i
+    );
+    const fallbackWa = within(modal).getByRole('link', {
+      name: /Send Pre-Filled Request via WhatsApp/i,
+    });
+    const decodedHref = decodeURIComponent(
+      fallbackWa.getAttribute('href') ?? ''
+    );
+    expect(decodedHref).toContain('Amina Hassan');
+    expect(decodedHref).toContain('0712345678');
+    expect(decodedHref).toContain('https://pamakerhomes.co.ke/property/');
+    expect(decodedHref).toContain(PROPERTIES[0].refCode);
   });
 });

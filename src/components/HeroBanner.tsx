@@ -353,6 +353,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   src={activeSlide.imageUrl}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 34vw"
                   alt={activeSlide.alt}
+                  width={960}
+                  height={960}
                   referrerPolicy="no-referrer"
                   loading="eager"
                   decoding="sync"
@@ -372,6 +374,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     src={secondaryImage.url}
                     sizes="(max-width: 1024px) 50vw, 33vw"
                     alt={secondaryImage.caption || activeSlide.alt}
+                    width={800}
+                    height={800}
                     referrerPolicy="no-referrer"
                     loading="eager"
                     decoding="async"
@@ -385,6 +389,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     src={tertiaryImage.url}
                     sizes="33vw"
                     alt={tertiaryImage.caption || activeSlide.alt}
+                    width={800}
+                    height={800}
                     referrerPolicy="no-referrer"
                     loading="eager"
                     decoding="async"
@@ -406,7 +412,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         {/* Refined Edge Vignettes — keeps showcase photography crisp while framing top badges & straddling filter */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 z-[2] bg-gradient-to-b from-[#141517]/50 via-transparent via-45% to-[#141517]/65 pointer-events-none"
+          className="absolute inset-0 z-[2] bg-gradient-to-b from-[#141517]/55 via-transparent via-45% to-[#141517]/72 pointer-events-none"
         />
 
         {/* Desktop/Tablet Side Arrows (hidden on mobile < 768px to keep edges completely unobstructed) */}
@@ -485,8 +491,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               }}
               className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full backdrop-blur-md border text-[11px] sm:text-xs font-medium transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer shadow-sm whitespace-nowrap ${
                 isWordsExpanded
-                  ? 'bg-[#141517]/90 border-[#C89B3C]/60 text-white'
-                  : 'bg-[#141517]/65 hover:bg-[#141517]/85 border-white/25 text-[#E7E3D8] hover:text-white'
+                  ? 'bg-[#141517]/92 border-[#C89B3C]/60 text-white'
+                  : 'bg-[#141517]/78 hover:bg-[#141517]/90 border-white/25 text-white'
               }`}
             >
               <ShieldCheck
@@ -572,7 +578,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             type="button"
             onClick={() => onSelectFeaturedProperty(featuredProperty)}
             aria-label={`View featured property in ${featuredProperty.locationNode}: ${featuredProperty.title}`}
-            className="relative z-30 pointer-events-auto ml-auto flex items-start justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#141517]/78 hover:bg-[#14452B]/95 backdrop-blur-md border border-[#C89B3C]/50 hover:border-[#C89B3C] text-left transition-all duration-200 cursor-pointer group shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-0 flex-1 md:flex-initial max-w-[275px] sm:max-w-[360px]"
+            className="relative z-30 pointer-events-auto ml-auto flex items-start justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#141517]/84 hover:bg-[#14452B]/95 backdrop-blur-md border border-[#C89B3C]/55 hover:border-[#C89B3C] text-left transition-all duration-200 cursor-pointer group shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-0 flex-1 md:flex-initial max-w-[275px] sm:max-w-[360px]"
           >
             <div className="min-w-0 flex-1 space-y-0.5">
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#E7E3D8]">

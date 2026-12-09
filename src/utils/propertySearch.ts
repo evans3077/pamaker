@@ -7,6 +7,7 @@ import {
   SearchFilters,
   SortOption,
 } from '../types/property';
+import { getPublicSiteOrigin } from '../config/siteConfig';
 
 export const DEFAULT_FILTERS: SearchFilters = {
   query: '',
@@ -340,7 +341,7 @@ export function buildPropertyCanonicalUrl(
   property: Property,
   siteOrigin?: string
 ): string {
-  const origin = siteOrigin ?? 'https://pamakerhomes.co.ke';
+  const origin = siteOrigin ?? getPublicSiteOrigin();
   return `${origin.replace(/\/$/, '')}/property/${property.slug}`;
 }
 

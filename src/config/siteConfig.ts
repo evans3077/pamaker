@@ -134,3 +134,43 @@ export function getActiveThemeTokens(
 ): SiteThemePreset {
   return SITE_THEME_PRESETS[presetId] ?? SITE_THEME_PRESETS['pamaker-forest'];
 }
+
+export function getPublicSiteOrigin(): string {
+  const envOrigin = (
+    import.meta as unknown as { env?: Record<string, string | undefined> }
+  )?.env?.VITE_PUBLIC_SITE_ORIGIN?.trim();
+  const base = envOrigin || SITE_CONFIG.siteOrigin;
+  return base.replace(/\/+$/, '');
+}
+
+export function buildPublicPageUrl(
+  pathname = '/',
+  search = '',
+  origin = getPublicSiteOrigin()
+): string {
+  const cleanOrigin = origin.replace(/\/+$/, '');
+  const cleanPath = pathname
+    ? pathname.startsWith('/')
+      ? pathname
+      : `/${pathname}`
+    : '/';
+  const normalizedSearch = search
+    ? search.startsWith('?')
+      ? search
+      : `?${search}`
+    : '';
+  return `${cleanOrigin}${cleanPath}${normalizedSearch}`;
+}
+
+export function getCanonicalCurrentUrl(
+  fallbackPath = '/',
+  fallbackSearch = ''
+): string {
+  if (typeof window !== 'undefined' && window.location) {
+    return buildPublicPageUrl(
+      window.location.pathname || fallbackPath,
+      window.location.search || fallbackSearch
+    );
+  }
+  return buildPublicPageUrl(fallbackPath, fallbackSearch);
+}

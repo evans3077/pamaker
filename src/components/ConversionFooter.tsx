@@ -1,4 +1,5 @@
 import React from 'react';
+import { getCanonicalCurrentUrl } from '../config/siteConfig';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import { AppPage, PropertyCategory } from '../types/property';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
@@ -16,6 +17,7 @@ interface ConversionFooterProps {
   onSelectLocationNode: (nodeName: string) => void;
   onNavigatePage: (page: AppPage) => void;
   onOpenListProperty: () => void;
+  currentPageUrl?: string;
 }
 
 export const ConversionFooter: React.FC<ConversionFooterProps> = ({
@@ -23,13 +25,11 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
   onSelectLocationNode,
   onNavigatePage,
   onOpenListProperty,
+  currentPageUrl,
 }) => {
   const localWa = sanitizeWhatsappNumber(AGENCY_PROFILE.localWhatsapp);
   const diasporaWa = sanitizeWhatsappNumber(AGENCY_PROFILE.diasporaWhatsapp);
-  const currentUrl =
-    typeof window !== 'undefined' && window.location?.href
-      ? window.location.href
-      : 'https://pamakerhomes.co.ke';
+  const currentUrl = currentPageUrl ?? getCanonicalCurrentUrl();
 
   return (
     <footer

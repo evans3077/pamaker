@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { List, Map as MapIcon, X } from 'lucide-react';
+import { getCanonicalCurrentUrl } from '../config/siteConfig';
 import {
   CurrencyCode,
   MapBounds,
@@ -26,15 +27,44 @@ const LazyInteractiveMapPane = React.lazy(() =>
 
 const MapPaneSkeleton: React.FC = () => (
   <div
-    aria-label="Loading Kenyan corridor map"
-    className="w-full h-full min-h-[440px] bg-[#ECE9DF] flex flex-col items-center justify-center p-6 text-center border-l border-[#E4E2DD]"
+    role="status"
+    aria-label="Preparing Nairobi corridor map"
+    className="w-full h-full min-h-[440px] bg-[#ECE9DF] relative overflow-hidden flex flex-col justify-between p-4 sm:p-5 border-l border-[#E4E2DD]"
   >
-    <p className="text-xs font-semibold text-[#141517]">
-      Loading Nairobi Residential Neighborhood Map…
-    </p>
-    <p className="text-[11px] text-[#54575F] mt-1">
-      Interactive price pins and last-mile landmarks are preparing.
-    </p>
+    <div
+      aria-hidden="true"
+      className="flex items-center justify-between gap-2 animate-pulse"
+    >
+      <div className="h-8 w-44 rounded-lg bg-white/75 border border-[#D8D4C9]" />
+      <div className="flex items-center gap-1.5">
+        <div className="h-8 w-8 rounded-lg bg-white/75 border border-[#D8D4C9]" />
+        <div className="h-8 w-8 rounded-lg bg-white/75 border border-[#D8D4C9]" />
+      </div>
+    </div>
+
+    <div
+      aria-hidden="true"
+      className="flex-1 my-4 relative flex items-center justify-center"
+    >
+      <div className="grid grid-cols-3 gap-6 opacity-70 animate-pulse">
+        <div className="h-7 w-20 rounded-full bg-[#1B5E3A]/20 border border-[#1B5E3A]/30" />
+        <div className="h-7 w-24 rounded-full bg-white/80 border border-[#D8D4C9] translate-y-4" />
+        <div className="h-7 w-20 rounded-full bg-[#1B5E3A]/20 border border-[#1B5E3A]/30 -translate-y-2" />
+        <div className="h-7 w-24 rounded-full bg-white/80 border border-[#D8D4C9]" />
+        <div className="h-7 w-20 rounded-full bg-[#C89B3C]/30 border border-[#C89B3C]/40 translate-y-2" />
+        <div className="h-7 w-20 rounded-full bg-white/80 border border-[#D8D4C9]" />
+      </div>
+      <div className="absolute inset-x-0 flex justify-center">
+        <span className="px-3 py-1.5 rounded-full bg-white/95 border border-[#E4E2DD] shadow-xs text-[11px] font-medium text-[#14452B]">
+          Preparing map pins…
+        </span>
+      </div>
+    </div>
+
+    <div
+      aria-hidden="true"
+      className="h-12 w-full rounded-xl bg-white/65 border border-[#D8D4C9] animate-pulse"
+    />
   </div>
 );
 
@@ -58,6 +88,8 @@ interface SplitSearchLayoutProps {
   onToggleSearchAsMapMoves: (enabled: boolean) => void;
   mapBoundsActive: boolean;
   onBoundsChange: (bounds: MapBounds | null) => void;
+  currentPageUrl?: string;
+  onMobileViewChange?: (view: 'list' | 'map') => void;
 }
 
 export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
@@ -80,6 +112,8 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   onToggleSearchAsMapMoves,
   mapBoundsActive,
   onBoundsChange,
+  currentPageUrl,
+  onMobileViewChange,
 }) => {
   const [highlightedPropertyId, setHighlightedPropertyId] = useState<
     string | null
@@ -98,6 +132,13 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
+  useEffect(() => {
+    onMobileViewChange?.(!isDesktopViewport ? mobileView : 'list');
+    return () => {
+      onMobileViewChange?.('list');
+    };
+  }, [isDesktopViewport, mobileView, onMobileViewChange]);
+
   const showGridDesktop = viewMode !== 'map';
   const showMapDesktop = viewMode !== 'grid';
   const shouldMountMap =
@@ -113,10 +154,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
     });
   };
 
-  const currentUrl =
-    typeof window !== 'undefined' && window.location?.href
-      ? window.location.href
-      : 'https://pamakerhomes.co.ke';
+  const currentUrl = currentPageUrl ?? getCanonicalCurrentUrl();
   const mobileWhatsappHref = `https://wa.me/${sanitizeWhatsappNumber(
     AGENCY_PROFILE.localWhatsapp
   )}?text=${encodeURIComponent(
@@ -243,10 +281,11 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
             <button
               type="button"
               onClick={handleReturnToList}
+              aria-label={`Back to List View (${properties.length})`}
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-xs font-semibold text-white bg-[#14452B] hover:bg-[#1B5E3A] rounded-lg transition-colors"
             >
               <List className="w-4 h-4" aria-hidden="true" />
-              <span>List View ({properties.length})</span>
+              <span>Back to List View ({properties.length})</span>
               <X className="w-3.5 h-3.5 ml-0.5 opacity-80" aria-hidden="true" />
             </button>
           </div>
@@ -284,6 +323,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
               >
                 <OptimizedImage
                   src={p.imageUrl}
+                  sizes="64px"
                   alt={p.title}
                   width={128}
                   height={112}

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  dispatchLeadSubmission,
   generateInquiryRef,
   normalizeAndValidatePhone,
   validateCallbackForm,
@@ -28,13 +29,28 @@ describe('Kenyan & international conversion form validation', () => {
       normalizedE164: '254722112233',
       formattedDisplay: '+254722112233',
     });
+
+    expect(normalizeAndValidatePhone('+254110223344')).toEqual({
+      valid: true,
+      normalizedE164: '254110223344',
+      formattedDisplay: '+254110223344',
+    });
   });
 
-  test('supports diaspora E.164 numbers and rejects letters or short strings', () => {
+  test('supports diaspora E.164 numbers and rejects malformed Kenyan or short strings', async () => {
     expect(normalizeAndValidatePhone('+44 7700 900077').valid).toBe(true);
     expect(normalizeAndValidatePhone('abc').valid).toBe(false);
     expect(normalizeAndValidatePhone('07123').valid).toBe(false);
     expect(normalizeAndValidatePhone('0900123456').valid).toBe(false);
+    expect(normalizeAndValidatePhone('+2540712345678').valid).toBe(false);
+    expect(normalizeAndValidatePhone('+254912345678').valid).toBe(false);
+    expect(normalizeAndValidatePhone('+0712345678').valid).toBe(false);
+
+    await expect(
+      dispatchLeadSubmission({ test: true }, () =>
+        Promise.reject(new Error('Network down'))
+      )
+    ).rejects.toThrow('Network down');
   });
 
   test('validates RFC-style email format strictly', () => {

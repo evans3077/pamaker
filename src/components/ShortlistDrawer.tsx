@@ -4,10 +4,12 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  Loader2,
   Share2,
   Trash2,
   X,
 } from 'lucide-react';
+import { buildPublicPageUrl } from '../config/siteConfig';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import { CurrencyCode, Property } from '../types/property';
 import {
@@ -16,6 +18,7 @@ import {
   formatSpecSummary,
 } from '../utils/propertySearch';
 import {
+  dispatchLeadSubmission,
   generateInquiryRef,
   validateCallbackForm,
   ValidationFieldKey,
@@ -32,6 +35,7 @@ interface ShortlistDrawerProps {
   onRemove: (id: string) => void;
   onClearAll: () => void;
   onSelectProperty: (property: Property) => void;
+  onSubmitRequest?: (payload: Record<string, unknown>) => Promise<void>;
 }
 
 export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
@@ -41,6 +45,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
   currency,
   onRemove,
   onClearAll,
+  onSubmitRequest,
 }) => {
   const [copiedShare, setCopiedShare] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -50,6 +55,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
   const [tourError, setTourError] = useState<string | null>(null);
   const [tourErrorField, setTourErrorField] =
     useState<ValidationFieldKey | null>(null);
+  const [tourSubmitFailed, setTourSubmitFailed] = useState(false);
   const [isTourSubmitting, setIsTourSubmitting] = useState(false);
   const [tourRef, setTourRef] = useState<string | null>(null);
   const [confirmedTourPhone, setConfirmedTourPhone] = useState('');
@@ -69,6 +75,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
       setShowGroupTourForm(false);
       setTourError(null);
       setTourErrorField(null);
+      setTourSubmitFailed(false);
       setIsTourSubmitting(false);
       setTourRef(null);
     }
@@ -84,7 +91,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
 
   const handleCopyShareUrl = () => {
     const ids = properties.map((p) => p.id).join(',');
-    const shareUrl = `${window.location.origin}/?saved=${ids}`;
+    const shareUrl = buildPublicPageUrl('/', `saved=${ids}`);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
     }
@@ -166,10 +173,15 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
             </p>
           )}
           {properties.length === 0 ? (
-            <p className="text-sm text-[#54575F] text-center py-12">
-              Tap the heart icon on any listing to save properties here for
-              comparison or group viewings.
-            </p>
+            <div className="text-center py-12 space-y-2">
+              <p className="text-sm text-[#54575F]">
+                Tap the heart icon on any listing to save properties here for
+                comparison or group viewings.
+              </p>
+              <p className="text-xs text-[#6E727B]">
+                Saves stay stored in this browser.
+              </p>
+            </div>
           ) : (
             properties.map((p) => {
               const specs = formatSpecSummary(p).slice(0, 3);
@@ -234,16 +246,16 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                   Combined Shortlist Itinerary Logged ({properties.length} properties)
                 </p>
                 <p className="text-[#54575F]">
-                  Your Pamaker Homes route coordinator will reach out on{' '}
-                  {confirmedTourPhone} within 14 minutes during business hours
-                  (EAT) to sequence all viewings cleanly.
+                  We’ll reply on WhatsApp within 15 minutes (typically within 14
+                  minutes during business hours, EAT) on {confirmedTourPhone} to
+                  sequence all viewings cleanly.
                 </p>
               </div>
             ) : showGroupTourForm ? (
               <form
                 method="post"
                 noValidate
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   if (isTourSubmitting) return;
                   const validation = validateCallbackForm({
@@ -259,13 +271,26 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                   }
                   setTourError(null);
                   setTourErrorField(null);
+                  setTourSubmitFailed(false);
                   setIsTourSubmitting(true);
                   const normalized = validation.normalizedPhone ?? tourPhone.trim();
-                  window.setTimeout(() => {
+                  try {
+                    await dispatchLeadSubmission(
+                      {
+                        type: 'shortlist_group_tour',
+                        name: tourName.trim(),
+                        phone: normalized,
+                        propertyIds: properties.map((p) => p.refCode),
+                      },
+                      onSubmitRequest
+                    );
                     setConfirmedTourPhone(normalized);
                     setTourRef(generateInquiryRef('GRP'));
+                  } catch {
+                    setTourSubmitFailed(true);
+                  } finally {
                     setIsTourSubmitting(false);
-                  }, 150);
+                  }
                 }}
                 className="p-3 bg-white border border-[#E4E2DD] rounded-lg space-y-2.5"
               >
@@ -337,12 +362,37 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                     {tourError}
                   </p>
                 )}
+                {tourSubmitFailed && (
+                  <div
+                    role="alert"
+                    className="p-2.5 rounded-md bg-[#FDF8EC] border border-[#C89B3C]/60 text-[11px] space-y-1.5"
+                  >
+                    <p className="font-semibold text-[#141517]">
+                      Unable to submit right now — send your shortlist via WhatsApp below:
+                    </p>
+                    <a
+                      href={batchWhatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 w-full py-1.5 px-2.5 font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded"
+                    >
+                      <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
+                      <span>Send Pre-Filled Tour via WhatsApp</span>
+                    </a>
+                  </div>
+                )}
                 <button
                   type="submit"
                   disabled={isTourSubmitting}
-                  className="w-full min-h-[44px] py-2 px-3 text-xs font-semibold text-white bg-[#141517] hover:bg-[#1B5E3A] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors"
+                  aria-busy={isTourSubmitting}
+                  className="w-full min-h-[44px] py-2 px-3 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-white bg-[#141517] hover:bg-[#1B5E3A] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors"
                 >
-                  {isTourSubmitting ? 'Logging Itinerary...' : 'Confirm Combined Viewing Request'}
+                  {isTourSubmitting && (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  )}
+                  <span>
+                    {isTourSubmitting ? 'Logging Itinerary...' : 'Confirm Combined Viewing Request'}
+                  </span>
                 </button>
               </form>
             ) : (
@@ -383,6 +433,9 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
               <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
               <span>Send Shortlist via WhatsApp</span>
             </a>
+            <p className="text-[11px] text-center text-[#54575F]">
+              Saved locally in this browser. Share the link above to view on another device.
+            </p>
           </div>
         )}
       </div>

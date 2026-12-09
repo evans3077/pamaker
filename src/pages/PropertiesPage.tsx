@@ -52,6 +52,8 @@ interface PropertiesPageProps {
   mapBounds: MapBounds | null;
   onBoundsChange: (bounds: MapBounds | null) => void;
   corridorLanding?: CorridorLandingPreset | null;
+  currentPageUrl?: string;
+  onMobileViewChange?: (view: 'list' | 'map') => void;
 }
 
 export const PropertiesPage: React.FC<PropertiesPageProps> = ({
@@ -83,6 +85,8 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   mapBounds,
   onBoundsChange,
   corridorLanding = null,
+  currentPageUrl,
+  onMobileViewChange,
 }) => {
   return (
     <>
@@ -213,6 +217,8 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
           onToggleSearchAsMapMoves={onToggleSearchAsMapMoves}
           mapBoundsActive={searchAsMapMoves && mapBounds !== null}
           onBoundsChange={onBoundsChange}
+          currentPageUrl={currentPageUrl}
+          onMobileViewChange={onMobileViewChange}
         />
       </div>
 

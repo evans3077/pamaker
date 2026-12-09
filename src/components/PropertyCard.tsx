@@ -97,9 +97,10 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         {!imgFailed ? (
           <OptimizedImage
             src={activeImage.url}
+            sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
             alt={`${property.title} in ${property.locationNode} — ${activeImage.caption}`}
             width={800}
-            height={597}
+            height={800}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"

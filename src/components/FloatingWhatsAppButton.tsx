@@ -1,16 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Globe2, Home, X } from 'lucide-react';
-import { SITE_CONFIG } from '../config/siteConfig';
+import { getCanonicalCurrentUrl, SITE_CONFIG } from '../config/siteConfig';
 import { Property } from '../types/property';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FloatingWhatsAppButtonProps {
   activeProperty?: Property | null;
+  currentPageUrl?: string;
+  hideOnMobile?: boolean;
+  hasBottomBar?: boolean;
 }
 
 export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
   activeProperty = null,
+  currentPageUrl,
+  hideOnMobile = false,
+  hasBottomBar = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,10 +54,7 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
   const primaryWa = sanitizeWhatsappNumber(SITE_CONFIG.localWhatsapp);
   const diasporaWa = sanitizeWhatsappNumber(SITE_CONFIG.diasporaWhatsapp);
 
-  const currentUrl =
-    typeof window !== 'undefined' && window.location?.href
-      ? window.location.href
-      : 'https://pamakerhomes.co.ke';
+  const currentUrl = currentPageUrl ?? getCanonicalCurrentUrl();
 
   const contextSuffix = activeProperty
     ? ` regarding ${activeProperty.refCode} (${activeProperty.title} in ${activeProperty.locationNode}).`
@@ -65,11 +68,15 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
     `Hello Pamaker Homes Investment & Diaspora Desk, I would like advisory insights${contextSuffix} Page: ${currentUrl}`
   )}`;
 
+  const shouldHideOnMobile = hideOnMobile || Boolean(activeProperty);
+
   return (
     <div
       ref={containerRef}
-      className={`fixed bottom-[74px] right-3 md:bottom-6 md:right-6 z-40 flex-col items-end gap-2.5 no-print ${
-        activeProperty ? 'hidden lg:flex' : 'flex'
+      className={`fixed ${
+        hasBottomBar ? 'bottom-[78px]' : 'bottom-4'
+      } right-3 md:bottom-6 md:right-6 z-40 flex-col items-end gap-2.5 no-print ${
+        shouldHideOnMobile ? 'hidden lg:flex' : 'flex'
       }`}
     >
       {isOpen && (

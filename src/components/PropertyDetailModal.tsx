@@ -15,6 +15,7 @@ import {
 import { CurrencyCode, Property } from '../types/property';
 import {
   buildGoogleMapsDirectionsUrl,
+  buildPropertyCanonicalUrl,
   buildWhatsAppInquiryUrl,
   formatPropertyPrice,
   formatSpecSummary,
@@ -80,7 +81,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
   const currentHero = galleryImages[activeImageIndex] ?? galleryImages[0];
 
   const handleCopyLink = () => {
-    const shareUrl = `${window.location.origin}/property/${property.slug}`;
+    const shareUrl = buildPropertyCanonicalUrl(property);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
     }
@@ -110,6 +111,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
           {!imgFailed ? (
             <OptimizedImage
               src={currentHero.url}
+              sizes="(max-width: 768px) 100vw, 768px"
               alt={`${property.title} — ${currentHero.caption}`}
               width={960}
               height={717}
