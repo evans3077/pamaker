@@ -103,7 +103,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 
   if (!property) {
     return (
-      <main className="flex-1 bg-[#FAF9F6] py-16 px-4">
+      <main id="main-content" tabIndex={-1} className="flex-1 bg-[#FAF9F6] py-16 px-4 focus:outline-none">
         <SeoHead
           titleOverride="Property Not Found — Pamaker Homes & Properties Kenya"
           descriptionOverride="This Nairobi residence may have been leased or sold. Explore active verified homes across Nairobi and surrounding residential neighborhoods."
@@ -176,7 +176,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
       : 'Full Compound / Turnkey';
 
   return (
-    <main className="flex-1 bg-[#FAF9F6] pb-24 lg:pb-12">
+    <main id="main-content" tabIndex={-1} className="flex-1 bg-[#FAF9F6] pb-24 lg:pb-12 focus:outline-none">
       <SeoHead property={property} currency={currency} />
       {/* Print-Only Client Dossier Letterhead */}
       <div className="hidden print:flex items-center justify-between border-b-2 border-[#1B5E3A] pb-3 mb-4 px-4">
@@ -197,13 +197,32 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
       {/* Top Breadcrumb & Action Bar */}
       <div className="bg-white border-b border-[#E4E2DD] no-print">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <Link
-            to={backTarget}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to Search Results</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Link
+              to={backTarget}
+              className="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Back to Search Results</span>
+            </Link>
+            <span aria-hidden="true" className="hidden sm:inline text-[#D5D2CA]">|</span>
+            <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-xs text-[#54575F]">
+              <Link to="/" className="hover:text-[#1B5E3A] hover:underline">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link
+                to={`/properties?nodes=${encodeURIComponent(property.locationNode)}`}
+                className="hover:text-[#1B5E3A] hover:underline"
+              >
+                {property.locationNode}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" className="font-mono text-[#141517] font-medium">
+                {property.refCode}
+              </span>
+            </nav>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -309,7 +328,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         goPrev(true);
                       }}
                       aria-label="Previous property photo"
-                      className="no-print absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                      className="no-print absolute left-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -321,7 +340,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                         goNext(true);
                       }}
                       aria-label="Next property photo"
-                      className="no-print absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                      className="no-print absolute right-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-80 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       <ChevronRight className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -662,8 +681,8 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
         onClose={() => setIsLightboxOpen(false)}
       />
 
-      {/* Mobile Sticky Conversion Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E2DD] px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] no-print">
+      {/* Mobile & Tablet Sticky Conversion Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E4E2DD] px-3.5 py-2 flex items-center justify-between gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] no-print">
         <div className="min-w-0">
           <p className="text-[10px] font-mono text-[#54575F] truncate">
             {property.refCode} · {property.locationNode}
@@ -678,17 +697,17 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`WhatsApp agent about ${property.refCode}`}
-            className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3 text-xs font-semibold text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg whitespace-nowrap"
           >
-            <WhatsAppIcon className="w-3.5 h-3.5" />
+            <WhatsAppIcon className="w-4 h-4" />
             <span>WhatsApp</span>
           </a>
           <button
             type="button"
             onClick={() => onBookViewing(property)}
-            className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg whitespace-nowrap"
           >
-            <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+            <Calendar className="w-4 h-4" aria-hidden="true" />
             <span>Book Viewing</span>
           </button>
         </div>

@@ -102,7 +102,8 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
   });
 
   test('PropertyCard renders inline side arrows that cycle photos without triggering navigation, and auto-slides only when visible in viewport', () => {
-    const property = PROPERTIES[0]; // 4 photos
+    const property = PROPERTIES[0];
+    const totalPhotos = property.images.length;
     const onSelectProperty = vi.fn();
 
     render(
@@ -120,7 +121,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     );
 
     expect(
-      screen.getByText(`${property.refCode} · 1/${property.images.length} photos`)
+      screen.getByText(`${property.refCode} · 1/${totalPhotos} photos`)
     ).toBeInTheDocument();
 
     // Before intersection, timer does not advance card slide
@@ -128,7 +129,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
       vi.advanceTimersByTime(5000);
     });
     expect(
-      screen.getByText(`${property.refCode} · 1/${property.images.length} photos`)
+      screen.getByText(`${property.refCode} · 1/${totalPhotos} photos`)
     ).toBeInTheDocument();
 
     // Simulate scrolling card into viewport
@@ -139,7 +140,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
       vi.advanceTimersByTime(4200);
     });
     expect(
-      screen.getByText(`${property.refCode} · 2/${property.images.length} photos`)
+      screen.getByText(`${property.refCode} · 2/${totalPhotos} photos`)
     ).toBeInTheDocument();
 
     // Clicking Next/Prev side arrows advances cleanly and stops propagation
@@ -152,25 +153,25 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
 
     fireEvent.click(nextBtn);
     expect(
-      screen.getByText(`${property.refCode} · 3/${property.images.length} photos`)
+      screen.getByText(`${property.refCode} · 3/${totalPhotos} photos`)
     ).toBeInTheDocument();
 
     fireEvent.click(prevBtn);
     fireEvent.click(prevBtn);
     fireEvent.click(prevBtn);
     expect(
-      screen.getByText(`${property.refCode} · 4/${property.images.length} photos`)
+      screen.getByText(`${property.refCode} · ${totalPhotos}/${totalPhotos} photos`)
     ).toBeInTheDocument();
 
     // Parent card modal callback was never fired by arrow clicks
     expect(onSelectProperty).not.toHaveBeenCalled();
 
-    // Manual interaction paused auto-sliding so subsequent timers leave slide at 4/4
+    // Manual interaction paused auto-sliding so subsequent timers leave slide at last slide
     act(() => {
       vi.advanceTimersByTime(9000);
     });
     expect(
-      screen.getByText(`${property.refCode} · 4/${property.images.length} photos`)
+      screen.getByText(`${property.refCode} · ${totalPhotos}/${totalPhotos} photos`)
     ).toBeInTheDocument();
   });
 });

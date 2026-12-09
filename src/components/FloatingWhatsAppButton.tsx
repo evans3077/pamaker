@@ -68,7 +68,9 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-[68px] right-4 md:bottom-6 md:right-6 z-40 flex flex-col items-end gap-2.5 no-print"
+      className={`fixed bottom-[74px] right-3 md:bottom-6 md:right-6 z-40 flex-col items-end gap-2.5 no-print ${
+        activeProperty ? 'hidden lg:flex' : 'flex'
+      }`}
     >
       {isOpen && (
         <div

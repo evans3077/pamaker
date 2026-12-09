@@ -326,11 +326,7 @@ export function buildPropertyCanonicalUrl(
   property: Property,
   siteOrigin?: string
 ): string {
-  const origin =
-    siteOrigin ??
-    (typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : 'https://pamakerhomes.co.ke');
+  const origin = siteOrigin ?? 'https://pamakerhomes.co.ke';
   return `${origin.replace(/\/$/, '')}/property/${property.slug}`;
 }
 

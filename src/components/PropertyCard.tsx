@@ -136,7 +136,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               ? `Remove ${property.title} from saved shortlist`
               : `Save ${property.title} to shortlist`
           }
-          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#141517] transition-colors shadow-xs"
+          className="absolute top-2.5 right-2.5 z-10 w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#141517] transition-colors shadow-xs"
         >
           <Heart
             className={`w-4 h-4 ${
@@ -157,7 +157,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 goPrev(true);
               }}
               aria-label={`Previous photo of ${property.title}`}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -169,7 +169,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 goNext(true);
               }}
               aria-label={`Next photo of ${property.title}`}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -230,7 +230,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <Link
             to={detailPath}
             state={{ returnSearch }}
-            className="inline-flex items-center gap-1 text-[11px] 2xl:text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] transition-colors whitespace-nowrap py-1 shrink-0"
+            className="inline-flex items-center gap-1 text-[11px] 2xl:text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] transition-colors whitespace-nowrap min-h-[44px] sm:min-h-0 py-1 shrink-0"
           >
             <span>View Details</span>
             <ArrowRight className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" aria-hidden="true" />
@@ -241,7 +241,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Inquire about ${property.refCode} on WhatsApp`}
-            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] 2xl:text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#1B5E3A] hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 min-h-[44px] sm:min-h-0 sm:px-2 py-1 text-[11px] 2xl:text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#1B5E3A] hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
           >
             <WhatsAppIcon className="w-3.5 h-3.5" />
             <span>WhatsApp</span>

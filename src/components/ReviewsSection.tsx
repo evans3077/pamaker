@@ -30,9 +30,10 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
 
   return (
     <main
-      id="client-reviews"
+      id="main-content"
+      tabIndex={-1}
       aria-label="Verified Google Reviews and Client Stories"
-      className="bg-white border-b border-[#E4E2DD] py-10 lg:py-14"
+      className="bg-white border-b border-[#E4E2DD] py-10 lg:py-14 focus:outline-none"
     >
       <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-8">
         {/* Header & Google Rating Attribution */}

@@ -198,18 +198,18 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     const emptyStatus = screen.getByRole('status');
     expect(emptyStatus).toHaveTextContent(/no matching residences/i);
 
-    // Click Runda recovery suggestion -> restores Runda result
-    fireEvent.click(within(emptyStatus).getByRole('button', { name: 'Runda' }));
-    expect(screen.getByText(/Showing 1–1 of 1 verified listing/i)).toBeInTheDocument();
+    // Click Karen recovery suggestion -> restores Karen results (4 listings)
+    fireEvent.click(within(emptyStatus).getByRole('button', { name: 'Karen' }));
+    expect(screen.getByText(/Showing 1–4 of 4 verified listings/i)).toBeInTheDocument();
 
-    // Reset via Clear all chip -> renders first 6 of 12 and expands to 12 on Show More
+    // Reset via Clear all chip -> renders first 6 of 22 and expands to 12 on Show More
     fireEvent.click(screen.getByRole('button', { name: /Clear all/i }));
-    expect(screen.getByText(/Showing 1–6 of 12 verified listings/i)).toBeInTheDocument();
+    expect(screen.getByText(/Showing 1–6 of 22 verified listings/i)).toBeInTheDocument();
     const showMoreBtn = screen.getByRole('button', {
       name: /Show 6 More Properties/i,
     });
     fireEvent.click(showMoreBtn);
-    expect(screen.getByText(/Showing 1–12 of 12 verified listings/i)).toBeInTheDocument();
+    expect(screen.getByText(/Showing 1–12 of 22 verified listings/i)).toBeInTheDocument();
   });
 
   test('FaqSection toggles disclosure panels with valid aria-controls and topic scope', () => {
@@ -244,7 +244,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       { path: '/reviews', cta: /Connect with an Advisor/i },
       { path: '/guides', cta: /Request Custom Yield Sheet/i },
       {
-        path: '/property/4-bedroom-luxury-villa-dsq-runda',
+        path: '/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103',
         cta: /Request Property Callback/i,
       },
     ];
@@ -269,18 +269,18 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
 
   test('Semantic corridor landing routes pre-apply filters and display neighborhood context banner', () => {
     render(
-      <MemoryRouter initialEntries={['/villas/runda']}>
+      <MemoryRouter initialEntries={['/villas/karen']}>
         <App />
       </MemoryRouter>
     );
 
     expect(
       screen.getByRole('heading', {
-        name: /Runda Luxury Villas & Gated Diplomatic Estates/i,
+        name: /Karen Luxury Villas & Multi-Acre Estates/i,
       })
     ).toBeInTheDocument();
-    expect(document.title).toMatch(/Runda Luxury Villas/i);
-    expect(screen.getByText(/PM-RUN-101/i)).toBeInTheDocument();
+    expect(document.title).toMatch(/Karen Luxury Villas/i);
+    expect(screen.getAllByText(/PM-101/i).length).toBeGreaterThanOrEqual(1);
   });
 
   test('Phase C upgrades appear cleanly across Locations, Services, Guides, Reviews, Footer, and Property Detail print view', async () => {
@@ -378,13 +378,25 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     reviews.unmount();
 
     const detail = render(
-      <MemoryRouter initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}>
+      <MemoryRouter
+        initialEntries={[
+          '/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103',
+        ]}
+      >
         <App />
       </MemoryRouter>
     );
     expect(
       await screen.findByRole('button', { name: /Print \/ Save PDF Dossier/i })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('navigation', { name: /Breadcrumb/i })
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector('link[rel="canonical"]')?.getAttribute('href')
+    ).toBe(
+      'https://pamakerhomes.co.ke/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103'
+    );
     detail.unmount();
   });
 

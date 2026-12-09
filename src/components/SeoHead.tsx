@@ -49,12 +49,18 @@ function upsertCanonicalLink(href: string): void {
   link.setAttribute('href', href);
 }
 
+function removeMetaTag(attrName: 'name' | 'property', attrValue: string): void {
+  if (typeof document === 'undefined') return;
+  const el = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+  el?.remove();
+}
+
 function resolveAbsoluteUrl(urlOrPath: string, origin: string): string {
-  if (!urlOrPath) return `${origin}/favicon.ico`;
+  const cleanOrigin = origin.replace(/\/$/, '');
+  if (!urlOrPath) return `${cleanOrigin}/og-image.jpg`;
   if (/^https?:\/\//i.test(urlOrPath) || urlOrPath.startsWith('data:')) {
     return urlOrPath;
   }
-  const cleanOrigin = origin.replace(/\/$/, '');
   const cleanPath = urlOrPath.startsWith('/') ? urlOrPath : `/${urlOrPath}`;
   return `${cleanOrigin}${cleanPath}`;
 }
@@ -276,12 +282,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    const runtimeOrigin =
-      typeof window !== 'undefined' &&
-      window.location?.origin &&
-      !window.location.origin.startsWith('null')
-        ? window.location.origin
-        : SITE_CONFIG.siteOrigin;
+    const canonicalOrigin = SITE_CONFIG.siteOrigin.replace(/\/$/, '');
 
     const routeMeta = getRouteMeta(location.pathname);
 
@@ -300,12 +301,16 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
       rawDesc.length > 160 ? `${rawDesc.slice(0, 157).trimEnd()}...` : rawDesc;
 
     const canonicalUrl = property
-      ? buildPropertyCanonicalUrl(property, runtimeOrigin)
-      : `${runtimeOrigin.replace(/\/$/, '')}${location.pathname === '/' ? '/' : location.pathname}`;
+      ? buildPropertyCanonicalUrl(property, canonicalOrigin)
+      : `${canonicalOrigin}${location.pathname === '/' ? '/' : location.pathname}`;
 
+    const isDefaultOgBanner = !property && !imageOverride;
     const imageUrl = property
-      ? resolveAbsoluteUrl(property.imageUrl, runtimeOrigin)
-      : resolveAbsoluteUrl(imageOverride ?? '/favicon.ico', runtimeOrigin);
+      ? resolveAbsoluteUrl(property.imageUrl, canonicalOrigin)
+      : resolveAbsoluteUrl(imageOverride ?? '/og-image.jpg', canonicalOrigin);
+    const imageAlt = property
+      ? `${property.title} in ${property.locationNode}`
+      : 'Pamaker Homes & Properties Kenya — Luxury Homes, Apartments and Villas in Nairobi';
 
     document.title = title;
     upsertCanonicalLink(canonicalUrl);
@@ -323,11 +328,20 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
     upsertMetaTag('property', 'og:description', description);
     upsertMetaTag('property', 'og:url', canonicalUrl);
     upsertMetaTag('property', 'og:image', imageUrl);
+    upsertMetaTag('property', 'og:image:alt', imageAlt);
+    if (isDefaultOgBanner) {
+      upsertMetaTag('property', 'og:image:width', '1200');
+      upsertMetaTag('property', 'og:image:height', '630');
+    } else {
+      removeMetaTag('property', 'og:image:width');
+      removeMetaTag('property', 'og:image:height');
+    }
 
     upsertMetaTag('name', 'twitter:card', 'summary_large_image');
     upsertMetaTag('name', 'twitter:title', title);
     upsertMetaTag('name', 'twitter:description', description);
     upsertMetaTag('name', 'twitter:image', imageUrl);
+    upsertMetaTag('name', 'twitter:image:alt', imageAlt);
 
     const scriptId = 'pamaker-jsonld-graph';
     let scriptEl = document.getElementById(
@@ -341,8 +355,8 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
     }
 
     scriptEl.textContent = property
-      ? buildPropertyJsonLd(property, runtimeOrigin, currency)
-      : buildDirectoryJsonLd(runtimeOrigin);
+      ? buildPropertyJsonLd(property, canonicalOrigin, currency)
+      : buildDirectoryJsonLd(canonicalOrigin);
   }, [
     currency,
     descriptionOverride,

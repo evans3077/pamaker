@@ -442,6 +442,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         <label className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-white/95 backdrop-blur-xs text-[#141517] rounded-lg border border-[#E4E2DD] shadow-xs cursor-pointer">
           <input
             type="checkbox"
+            name="searchAsMapMoves"
             checked={searchAsMapMoves}
             onChange={(e) => {
               const checked = e.target.checked;
@@ -654,7 +655,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             type="button"
             aria-label="Zoom in map"
             onClick={() => handleZoom(0.25)}
-            className="p-2 text-[#141517] hover:bg-[#F2F0EB] border-b border-[#E4E2DD]"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-2 inline-flex items-center justify-center text-[#141517] hover:bg-[#F2F0EB] border-b border-[#E4E2DD]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -662,7 +663,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             type="button"
             aria-label="Zoom out map"
             onClick={() => handleZoom(-0.25)}
-            className="p-2 text-[#141517] hover:bg-[#F2F0EB]"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-2 inline-flex items-center justify-center text-[#141517] hover:bg-[#F2F0EB]"
           >
             <Minus className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -704,9 +705,9 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                   type="button"
                   aria-label="Close map pin preview"
                   onClick={closePinPopover}
-                  className="text-[#54575F] hover:text-[#141517] p-0.5"
+                  className="text-[#54575F] hover:text-[#141517] min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1 -mr-2 -mt-2 sm:mr-0 sm:mt-0 inline-flex items-center justify-center"
                 >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
                 </button>
               </div>
               <p className="text-xs font-semibold text-[#141517] line-clamp-1 mt-0.5">

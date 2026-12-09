@@ -555,7 +555,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
 
   if (!isUnlocked) {
     return (
-      <main className="flex-1 bg-[#FAF9F6] py-16 px-4">
+      <main id="main-content" className="flex-1 bg-[#FAF9F6] py-16 px-4">
         <SeoHead noIndex />
         <div className="max-w-md mx-auto bg-white border border-[#E4E2DD] rounded-2xl p-7 shadow-xs space-y-5">
           <div className="flex items-center gap-3">
@@ -572,7 +572,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
             </div>
           </div>
 
-          <form onSubmit={handleUnlock} className="space-y-4">
+          <form method="post" onSubmit={handleUnlock} className="space-y-4">
             <div>
               <label
                 htmlFor="admin-studio-pin"
@@ -587,6 +587,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 />
                 <input
                   id="admin-studio-pin"
+                  name="studioPin"
                   type="password"
                   inputMode="numeric"
                   autoComplete="off"
@@ -632,7 +633,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   }
 
   return (
-    <main className="flex-1 bg-[#FAF9F6] pb-16">
+    <main id="main-content" className="flex-1 bg-[#FAF9F6] pb-16">
       <SeoHead noIndex />
 
       {/* Studio Header */}
@@ -753,6 +754,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                   </label>
                   <input
                     id="admin-ref-prefix"
+                    name="refPrefix"
                     type="text"
                     value={refPrefix}
                     onChange={(e) => setRefPrefix(e.target.value)}
@@ -769,6 +771,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                   </label>
                   <textarea
                     id="admin-caption-input"
+                    name="rawCaption"
                     rows={6}
                     value={rawCaption}
                     onChange={(e) => setRawCaption(e.target.value)}
@@ -839,6 +842,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                   <ImagePlus className="w-4 h-4" aria-hidden="true" />
                   <span>Upload Property Images (.webp, .jpg, .png)</span>
                   <input
+                    name="galleryFiles"
                     type="file"
                     accept="image/*"
                     multiple
@@ -849,6 +853,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
 
                 <div className="flex gap-2">
                   <input
+                    name="imageUrl"
                     type="url"
                     value={imageUrlInput}
                     onChange={(e) => setImageUrlInput(e.target.value)}
@@ -879,6 +884,8 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                         <img
                           src={url}
                           alt={`Listing upload ${idx + 1}`}
+                          width={320}
+                          height={200}
                           className="w-full h-full object-cover"
                         />
                         {idx === 0 && (
@@ -941,6 +948,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
 
           {/* Right Column: Listing Editor Form */}
           <form
+            method="post"
             onSubmit={handleSaveListing}
             className="lg:col-span-7 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-5"
           >
@@ -989,6 +997,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-title"
+                  name="title"
                   type="text"
                   required
                   value={draft.title}
@@ -1016,6 +1025,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-ref"
+                  name="refCode"
                   type="text"
                   value={draft.refCode}
                   onChange={(e) =>
@@ -1034,6 +1044,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <select
                   id="studio-purpose"
+                  name="purpose"
                   value={draft.purpose}
                   onChange={(e) =>
                     setDraft((prev) => ({
@@ -1058,6 +1069,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <select
                   id="studio-category"
+                  name="category"
                   value={draft.category}
                   onChange={(e) =>
                     setDraft((prev) => ({
@@ -1084,6 +1096,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <select
                   id="studio-status"
+                  name="statusLabel"
                   value={draft.statusLabel}
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, statusLabel: e.target.value }))
@@ -1107,6 +1120,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <select
                   id="studio-node"
+                  name="locationNode"
                   value={
                     (KENYAN_NODES as readonly string[]).includes(draft.locationNode)
                       ? draft.locationNode
@@ -1134,6 +1148,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-landmark"
+                  name="landmarkSummary"
                   type="text"
                   value={draft.landmarkSummary}
                   onChange={(e) =>
@@ -1155,6 +1170,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <select
                   id="studio-currency"
+                  name="primaryCurrency"
                   value={draft.primaryCurrency}
                   onChange={(e) =>
                     setDraft((prev) => ({
@@ -1178,6 +1194,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-price-kes"
+                  name="priceKes"
                   type="number"
                   min={0}
                   value={draft.priceKes}
@@ -1195,6 +1212,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-price-usd"
+                  name="priceUsd"
                   type="number"
                   min={0}
                   value={draft.priceUsd}
@@ -1212,6 +1230,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-beds"
+                  name="bedrooms"
                   type="number"
                   min={0}
                   value={draft.bedrooms ?? ''}
@@ -1234,6 +1253,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-baths"
+                  name="bathrooms"
                   type="number"
                   min={0}
                   value={draft.bathrooms ?? ''}
@@ -1256,6 +1276,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-sqft"
+                  name="floorAreaSqft"
                   type="number"
                   min={0}
                   value={draft.floorAreaSqft ?? ''}
@@ -1280,6 +1301,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <input
                   id="studio-acres"
+                  name="landAcres"
                   type="number"
                   step="0.05"
                   min={0}
@@ -1319,6 +1341,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                     >
                       <input
                         type="checkbox"
+                        name={key}
                         checked={Boolean(draft[key])}
                         onChange={(e) =>
                           setDraft((prev) => ({
@@ -1343,6 +1366,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </label>
                 <textarea
                   id="studio-description"
+                  name="description"
                   rows={4}
                   value={draft.description}
                   onChange={(e) =>
@@ -1382,6 +1406,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
 
             <div className="flex flex-wrap items-center gap-2">
               <input
+                name="inventorySearch"
                 type="search"
                 value={inventorySearch}
                 onChange={(e) => setInventorySearch(e.target.value)}
@@ -1390,6 +1415,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 className="h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
               />
               <select
+                name="inventoryCategory"
                 value={inventoryCategory}
                 onChange={(e) =>
                   setInventoryCategory(e.target.value as PropertyCategory)
@@ -1428,6 +1454,8 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                         <img
                           src={prop.imageUrl}
                           alt=""
+                          width={48}
+                          height={36}
                           className="w-12 h-9 object-cover rounded bg-[#EFECE4] shrink-0"
                         />
                         <span className="font-semibold text-[#141517] line-clamp-1">
@@ -1449,6 +1477,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                     </td>
                     <td className="py-2.5 px-3">
                       <select
+                        name={`status-${prop.refCode}`}
                         value={prop.statusLabel ?? 'Verified Listing'}
                         onChange={(e) =>
                           handleInlineStatusChange(prop.id, e.target.value)

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   Calculator,
+  Check,
   Clock,
   Compass,
   Layers,
@@ -225,12 +226,23 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
           )}
 
           <div>
-            <p className="text-xs font-semibold text-[#141517] mb-1.5">
+            <p className="text-xs font-semibold text-[#141517] mb-2">
               Verified Utilities &amp; Features
             </p>
-            <p className="text-xs text-[#54575F]">
-              {property.amenities.join(' · ')}
-            </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+              {property.amenities.map((amenity) => (
+                <li
+                  key={amenity}
+                  className="flex items-start gap-2 text-xs text-[#141517] leading-snug"
+                >
+                  <Check
+                    className="w-3.5 h-3.5 text-[#1B5E3A] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{amenity}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {isResidentialAsset && (
@@ -347,6 +359,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               </label>
               <input
                 id="mortgage-deposit-pct"
+                name="depositPercent"
                 type="number"
                 min={10}
                 max={80}
@@ -364,6 +377,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               </label>
               <input
                 id="mortgage-interest-rate"
+                name="interestRate"
                 type="number"
                 min={5}
                 max={25}
@@ -384,6 +398,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               </label>
               <select
                 id="mortgage-tenure-years"
+                name="tenureYears"
                 value={tenureYears}
                 onChange={(e) => setTenureYears(Number(e.target.value))}
                 className="w-full px-3 py-1.5 text-sm font-mono tabular-nums bg-white border border-[#E4E2DD] rounded-lg"
@@ -400,6 +415,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             <label className="inline-flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
               <input
                 type="checkbox"
+                name="isUrbanMunicipality"
                 checked={isUrban}
                 onChange={(e) => setIsUrban(e.target.checked)}
                 className="accent-[#1B5E3A]"

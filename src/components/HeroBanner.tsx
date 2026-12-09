@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowUpRight,
   Building2,
+  ChevronDown,
   MapPin,
   Minimize2,
   Pause,
@@ -121,6 +122,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [isTappedOpen, setIsTappedOpen] = useState(false);
   const [hoverSuppressed, setHoverSuppressed] = useState(false);
+  const [isMobileQuickOpen, setIsMobileQuickOpen] = useState(false);
 
   const isOverlayExpanded =
     (isHovered && !hoverSuppressed) || isFocusWithin || isTappedOpen;
@@ -210,7 +212,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       aria-label="Pamaker Homes & Properties Kenya Hero"
       className="relative w-full bg-[#141517] overflow-hidden"
     >
-      <div className="relative w-full min-h-[440px] sm:min-h-[540px] lg:min-h-[620px] xl:min-h-[650px] flex flex-col justify-between">
+      <div className="relative w-full min-h-[360px] sm:min-h-[540px] lg:min-h-[620px] xl:min-h-[650px] flex flex-col justify-between">
         <div
           key={activeSlide.id}
           className="absolute inset-0 transition-opacity duration-300"
@@ -409,16 +411,57 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 : 'bg-[#141517]/[0.10] backdrop-blur-[2px] border-white/20 text-white hover:border-white/35'
             }`}
           >
+            {/* Mobile Compact Filter Toggle Row (< sm) */}
+            <div className="flex sm:hidden items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMobileQuickOpen((prev) => !prev);
+                  setIsTappedOpen(true);
+                }}
+                aria-expanded={isMobileQuickOpen}
+                className={`inline-flex items-center gap-2 min-h-[44px] px-3 text-xs font-semibold rounded-lg border transition-colors ${
+                  isOverlayExpanded
+                    ? 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD]'
+                    : 'bg-white/15 text-white border-white/30'
+                }`}
+              >
+                <Sliders className="w-3.5 h-3.5 text-[#C89B3C]" aria-hidden="true" />
+                <span>
+                  {isMobileQuickOpen ? 'Hide Filters' : 'Filter Property & Area'}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    isMobileQuickOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                type="submit"
+                className={`min-h-[44px] px-3.5 text-xs font-semibold rounded-lg transition-all tabular-nums ${
+                  isOverlayExpanded
+                    ? 'text-white bg-[#1B5E3A] hover:bg-[#14452B]'
+                    : 'text-white bg-[#1B5E3A]/90 border border-[#C89B3C]/50'
+                }`}
+              >
+                Show {resultCount}
+              </button>
+            </div>
+
             {/* Intent Tabs + Expand/Collapse Handle */}
             <div
-              className={`flex items-start sm:items-center justify-between gap-2 pb-1.5 border-b transition-colors duration-200 ${
+              className={`${
+                isMobileQuickOpen ? 'flex' : 'hidden sm:flex'
+              } items-start sm:items-center justify-between gap-2 pb-1.5 border-b transition-colors duration-200 ${
                 isOverlayExpanded ? 'border-[#E4E2DD]' : 'border-white/15'
               }`}
             >
               <div
                 role="group"
                 aria-label="Quick search property vertical"
-                className="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1 flex-1"
+                className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 flex-1"
               >
                 {INTENT_TABS.map((tab) => {
                   const active = intent === tab.value;
@@ -428,7 +471,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => emitSearch(tab.value, selectedNode, '', false)}
-                      className={`px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold rounded-lg border transition-all duration-150 whitespace-nowrap text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 ${
+                      className={`min-h-[36px] sm:min-h-0 px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold rounded-lg border transition-all duration-150 whitespace-nowrap text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 ${
                         active
                           ? isOverlayExpanded
                             ? 'bg-[#1B5E3A] hover:bg-[#14452B] text-white border-[#1B5E3A] shadow-xs focus-visible:outline-[#1B5E3A]'
@@ -449,10 +492,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   type="button"
                   onClick={collapseOverlay}
                   aria-label="Collapse filter overlay to view hero media"
-                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#54575F] hover:text-[#141517] hover:bg-[#F2F0EB] rounded-md transition-colors shrink-0 cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#54575F] hover:text-[#141517] hover:bg-[#F2F0EB] rounded-md transition-colors shrink-0 cursor-pointer"
                 >
                   <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Minimize</span>
+                  <span>Minimize</span>
                 </button>
               ) : (
                 <button
@@ -463,16 +506,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     setIsTappedOpen(true);
                   }}
                   aria-label="Expand filter overlay"
-                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-white/95 hover:text-white hover:bg-white/15 rounded-md transition-colors shrink-0 cursor-pointer [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]"
+                  className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-white/95 hover:text-white hover:bg-white/15 rounded-md transition-colors shrink-0 cursor-pointer [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]"
                 >
                   <Sliders className="w-3 h-3" aria-hidden="true" />
-                  <span className="hidden sm:inline">Expand</span>
+                  <span>Expand</span>
                 </button>
               )}
             </div>
 
             {/* Neighborhood + Bedrooms + Live Result Jump CTA */}
-            <div className="grid grid-cols-2 md:grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch">
+            <div
+              className={`${
+                isMobileQuickOpen ? 'grid' : 'hidden sm:grid'
+              } grid-cols-2 md:grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch`}
+            >
               <div className="col-span-1 md:col-span-4 relative">
                 <label htmlFor="hero-quick-node" className="sr-only">
                   Select Nairobi neighborhood
@@ -485,11 +532,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 />
                 <select
                   id="hero-quick-node"
+                  name="neighborhood"
                   value={selectedNode}
                   onChange={(e) =>
                     emitSearch(intent, e.target.value, specFilterValue, false)
                   }
-                  className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
+                  className={`w-full h-11 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
                 >
                   <option value="">All Nairobi Neighborhoods</option>
                   {KENYAN_NODES.map((node) => (
@@ -512,11 +560,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 />
                 <select
                   id="hero-quick-spec"
+                  name="minBedrooms"
                   value={specFilterValue}
                   onChange={(e) =>
                     emitSearch(intent, selectedNode, e.target.value, false)
                   }
-                  className={`w-full h-9 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
+                  className={`w-full h-11 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-lg transition-colors focus:outline-none ${glassSelectClass}`}
                 >
                   <option value="">Any Bedrooms</option>
                   <option value="1">1+ Bedroom</option>
@@ -527,10 +576,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 </select>
               </div>
 
-              <div className="col-span-2 md:col-span-4">
+              <div className="hidden sm:block col-span-2 md:col-span-4">
                 <button
                   type="submit"
-                  className={`w-full h-9 sm:h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 whitespace-nowrap tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  className={`w-full h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 whitespace-nowrap tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     isOverlayExpanded
                       ? 'text-white bg-[#1B5E3A] hover:bg-[#14452B] hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 focus-visible:outline-[#1B5E3A]'
                       : 'text-white bg-white/[0.08] hover:bg-white/20 border border-white/25 hover:border-white/45 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)] focus-visible:outline-white'

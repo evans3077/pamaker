@@ -13,7 +13,9 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
   test('renders multi-photo gallery, Kenyan compliance explanations, and accessible Lightbox with keyboard navigation & focus restore', async () => {
     render(
       <MemoryRouter
-        initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}
+        initialEntries={[
+          '/property/5-bedroom-family-house-rent-nyari-south-pm-100',
+        ]}
       >
         <App />
       </MemoryRouter>
@@ -33,26 +35,26 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     // Switch thumbnail to photo 2
     const thumb2 = screen.getByRole('button', { name: /Preview photo 2:/i });
     fireEvent.click(thumb2);
-    expect(screen.getByText(/Photo 2 of 4/i)).toBeInTheDocument();
+    expect(screen.getByText(/Photo 2 of 13/i)).toBeInTheDocument();
 
     // Open Lightbox via View all photos button
     const openBtn = screen.getByRole('button', {
-      name: /View all 4 photos/i,
+      name: /View all 13 photos/i,
     });
     openBtn.focus();
     fireEvent.click(openBtn);
 
     const dialog = screen.getByRole('dialog', {
-      name: /Brand-New 4-Bedroom Luxury Villa \+ DSQ in Runda.*photo gallery/i,
+      name: /5-Bedroom Family House to Let in Nyari South.*photo gallery/i,
     });
     expect(dialog).toBeInTheDocument();
-    expect(within(dialog).getByText(/Photo 2 of 4/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Photo 2 of 13/i)).toBeInTheDocument();
 
     // ArrowRight -> Photo 3, ArrowLeft -> Photo 2
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(within(dialog).getByText(/Photo 3 of 4/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Photo 3 of 13/i)).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(within(dialog).getByText(/Photo 2 of 4/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Photo 2 of 13/i)).toBeInTheDocument();
 
     // Escape closes Lightbox and restores focus to opener
     fireEvent.keyDown(window, { key: 'Escape' });
@@ -108,33 +110,33 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
       within(mapPane).getByLabelText(/Map pin category legend/i)
     ).toBeInTheDocument();
 
-    // Click separated Westlands/Peponi pins individually (prop-2 & prop-10)
-    const pin2 = within(mapPane).getByRole('button', {
-      name: /Exclusive 6-Bedroom Architectural Luxury Villa on Peponi Road/i,
+    // Click separated Westlands pins individually (prop-11 & prop-12)
+    const pin11 = within(mapPane).getByRole('button', {
+      name: /Luxury 3-Bedroom Apartment \(142\.43 SQM\) for Sale on Rhapta Road, Westlands/i,
     });
-    fireEvent.click(pin2);
+    fireEvent.click(pin11);
     expect(
       within(mapPane).queryByLabelText(/Map pin category legend/i)
     ).not.toBeInTheDocument();
 
     const popover = within(mapPane).getByRole('dialog', {
-      name: /Map preview for Exclusive 6-Bedroom Architectural Luxury Villa on Peponi Road/i,
+      name: /Map preview for Luxury 3-Bedroom Apartment \(142\.43 SQM\) for Sale on Rhapta Road, Westlands/i,
     });
     expect(popover).toBeInTheDocument();
     expect(
       within(popover).getByRole('link', { name: /Full Dossier/i })
     ).toHaveAttribute(
       'href',
-      '/property/6-bedroom-architectural-villa-peponi-road-westlands'
+      '/property/3-bedroom-luxury-apartment-sale-rhapta-road-westlands-pm-111'
     );
 
-    const pin10 = within(mapPane).getByRole('button', {
-      name: /4-Bedroom All-En-Suite Apartment near Sarit Centre/i,
+    const pin12 = within(mapPane).getByRole('button', {
+      name: /Luxury Furnished 2-Bedroom Apartment at GTC Residences, Westlands/i,
     });
-    fireEvent.click(pin10);
+    fireEvent.click(pin12);
     expect(
       within(mapPane).getByRole('dialog', {
-        name: /Map preview for 4-Bedroom All-En-Suite Apartment near Sarit Centre/i,
+        name: /Map preview for Luxury Furnished 2-Bedroom Apartment at GTC Residences, Westlands/i,
       })
     ).toBeInTheDocument();
 
@@ -142,11 +144,11 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(within(mapPane).queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(document.activeElement).toBe(pin10);
+      expect(document.activeElement).toBe(pin12);
     });
   });
 
-  test('SplitSearchLayout renders tablet list/map switcher markup cleanly', () => {
+  test('SplitSearchLayout defaults mobile/tablet to List view and toggles full-screen Map overlay cleanly', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -157,19 +159,25 @@ describe('Phase 3 Gallery Lightbox, Trust Signals & Map Controls', () => {
     const tabletGroup = screen.getByRole('group', {
       name: /Tablet list and map switcher/i,
     });
-    const mapBtn = within(tabletGroup).getByRole('button', {
-      name: /Map View/i,
-    });
-    fireEvent.click(mapBtn);
-    expect(mapBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(window.localStorage.getItem('pamaker_mobile_view_v1')).toBe('map');
-
     const listBtn = within(tabletGroup).getByRole('button', {
       name: /List View/i,
     });
+    const mapBtn = within(tabletGroup).getByRole('button', {
+      name: /Map View/i,
+    });
+
+    expect(listBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(mapBtn).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(mapBtn);
+    expect(mapBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('button', { name: /List View \(22\)/i })
+    ).toBeInTheDocument();
+    expect(window.localStorage.getItem('pamaker_mobile_view_v1')).toBeNull();
+
     fireEvent.click(listBtn);
     expect(listBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(window.localStorage.getItem('pamaker_mobile_view_v1')).toBe('list');
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
   });

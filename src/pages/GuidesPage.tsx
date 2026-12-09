@@ -43,9 +43,10 @@ export const GuidesPage: React.FC<GuidesPageProps> = ({
   return (
     <>
       <main
-        id="guides-page"
+        id="main-content"
+        tabIndex={-1}
         aria-label="Kenyan Market Intelligence and Rate Guides"
-        className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-10 lg:py-14"
+        className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-10 lg:py-14 focus:outline-none"
       >
         <div className="max-w-[1400px] mx-auto px-4 lg:px-6 space-y-10">
           {/* Page Header */}

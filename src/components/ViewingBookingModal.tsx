@@ -45,6 +45,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
   const [preferredDate, setPreferredDate] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<ValidationFieldKey | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [confirmedPhone, setConfirmedPhone] = useState<string>('');
   const panelRef = useRef<HTMLDivElement>(null);
@@ -56,6 +57,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
     isOpen,
     onClose: () => {
       setSubmittedRef(null);
+      setIsSubmitting(false);
       setError(null);
       setErrorField(null);
       onClose();
@@ -67,6 +69,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
     if (!isOpen) {
       setError(null);
       setErrorField(null);
+      setIsSubmitting(false);
       setSubmittedRef(null);
     }
   }, [isOpen]);
@@ -75,6 +78,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const validation = validateViewingBookingForm({
       fullName,
       phone,
@@ -89,8 +93,13 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
     }
     setError(null);
     setErrorField(null);
-    setConfirmedPhone(validation.normalizedPhone ?? phone.trim());
-    setSubmittedRef(generateInquiryRef('VW'));
+    setIsSubmitting(true);
+    const normalized = validation.normalizedPhone ?? phone.trim();
+    window.setTimeout(() => {
+      setConfirmedPhone(normalized);
+      setSubmittedRef(generateInquiryRef('VW'));
+      setIsSubmitting(false);
+    }, 150);
   };
 
   const resetAndClose = () => {
@@ -140,7 +149,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
             type="button"
             aria-label="Close viewing booking modal"
             onClick={resetAndClose}
-            className="p-1 text-[#54575F] hover:text-[#141517]"
+            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-[#54575F] hover:text-[#141517] rounded-lg"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -231,10 +240,15 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
           </div>
         ) : (
           <form
+            method="post"
             noValidate
             onSubmit={handleSubmit}
             className="p-5 space-y-4 overflow-y-auto"
           >
+            <input type="hidden" name="tourMode" value={tourMode} />
+            {property && (
+              <input type="hidden" name="propertyRef" value={property.refCode} />
+            )}
             {/* Tour Mode Selector */}
             <div>
               <span className="block text-xs font-semibold text-[#141517] mb-1.5">
@@ -245,7 +259,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                   type="button"
                   aria-pressed={tourMode === 'in_person'}
                   onClick={() => setTourMode('in_person')}
-                  className={`flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-medium rounded-lg border ${
+                  className={`min-h-[44px] flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-medium rounded-lg border ${
                     tourMode === 'in_person'
                       ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
                       : 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD]'
@@ -258,7 +272,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                   type="button"
                   aria-pressed={tourMode === 'live_video'}
                   onClick={() => setTourMode('live_video')}
-                  className={`flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-medium rounded-lg border ${
+                  className={`min-h-[44px] flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-medium rounded-lg border ${
                     tourMode === 'live_video'
                       ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
                       : 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD]'
@@ -275,17 +289,20 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                 htmlFor="booking-name"
                 className="block text-xs font-medium text-[#141517] mb-1"
               >
-                Full Name
+                Full Name <span className="text-[#B91C1C]" aria-hidden="true">*</span>
               </label>
               <input
                 id="booking-name"
+                name="fullName"
                 type="text"
+                required
+                autoComplete="name"
                 value={fullName}
                 aria-invalid={Boolean(error && errorField === 'fullName')}
                 aria-describedby={error && errorField === 'fullName' ? errorId : undefined}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Grace Mwangi"
-                className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
               />
             </div>
 
@@ -295,17 +312,20 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                   htmlFor="booking-phone"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Phone / WhatsApp
+                  Phone / WhatsApp <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="booking-phone"
+                  name="phone"
                   type="tel"
+                  required
+                  autoComplete="tel"
                   value={phone}
                   aria-invalid={Boolean(error && errorField === 'phone')}
                   aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+254 712 942 742"
-                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
               <div>
@@ -313,17 +333,19 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                   htmlFor="booking-date"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Preferred Date
+                  Preferred Date <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="booking-date"
+                  name="preferredDate"
                   type="date"
+                  required
                   min={minDate}
                   value={preferredDate}
                   aria-invalid={Boolean(error && errorField === 'preferredDate')}
                   aria-describedby={error && errorField === 'preferredDate' ? errorId : undefined}
                   onChange={(e) => setPreferredDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
             </div>
@@ -333,17 +355,20 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                 htmlFor="booking-email"
                 className="block text-xs font-medium text-[#141517] mb-1"
               >
-                Email Address
+                Email Address <span className="text-[#B91C1C]" aria-hidden="true">*</span>
               </label>
               <input
                 id="booking-email"
+                name="email"
                 type="email"
+                required
+                autoComplete="email"
                 value={email}
                 aria-invalid={Boolean(error && errorField === 'email')}
                 aria-describedby={error && errorField === 'email' ? errorId : undefined}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.co.ke"
-                className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
               />
             </div>
 
@@ -355,9 +380,10 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+              disabled={isSubmitting}
+              className="w-full min-h-[44px] py-2.5 px-4 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors"
             >
-              Confirm Viewing Request
+              {isSubmitting ? 'Submitting Viewing Request...' : 'Confirm Viewing Request'}
             </button>
           </form>
         )}

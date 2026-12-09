@@ -228,6 +228,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
           </label>
           <select
             id="property-sort"
+            name="sort"
             value={sort}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
             className="px-2.5 py-1 sm:py-1.5 text-xs font-medium bg-white border border-[#E4E2DD] hover:border-[#1B5E3A]/50 rounded-lg text-[#141517] focus:outline-none focus:border-[#1B5E3A] cursor-pointer transition-colors"

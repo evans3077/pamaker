@@ -50,6 +50,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
   const [tourError, setTourError] = useState<string | null>(null);
   const [tourErrorField, setTourErrorField] =
     useState<ValidationFieldKey | null>(null);
+  const [isTourSubmitting, setIsTourSubmitting] = useState(false);
   const [tourRef, setTourRef] = useState<string | null>(null);
   const [confirmedTourPhone, setConfirmedTourPhone] = useState('');
   const panelRef = useRef<HTMLDivElement>(null);
@@ -68,6 +69,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
       setShowGroupTourForm(false);
       setTourError(null);
       setTourErrorField(null);
+      setIsTourSubmitting(false);
       setTourRef(null);
     }
   }, [isOpen]);
@@ -148,7 +150,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
               type="button"
               aria-label="Close shortlist drawer"
               onClick={onClose}
-              className="p-1.5 text-[#54575F] hover:text-[#141517] rounded-md"
+              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1.5 inline-flex items-center justify-center text-[#54575F] hover:text-[#141517] rounded-md"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -210,7 +212,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                     type="button"
                     aria-label={`Remove ${p.title} from shortlist`}
                     onClick={() => onRemove(p.id)}
-                    className="text-[#54575F] hover:text-red-700 p-1 self-start"
+                    className="text-[#54575F] hover:text-red-700 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1 inline-flex items-center justify-center self-start"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -239,9 +241,11 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
               </div>
             ) : showGroupTourForm ? (
               <form
+                method="post"
                 noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (isTourSubmitting) return;
                   const validation = validateCallbackForm({
                     name: tourName,
                     phone: tourPhone,
@@ -255,10 +259,13 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                   }
                   setTourError(null);
                   setTourErrorField(null);
-                  setConfirmedTourPhone(
-                    validation.normalizedPhone ?? tourPhone.trim()
-                  );
-                  setTourRef(generateInquiryRef('GRP'));
+                  setIsTourSubmitting(true);
+                  const normalized = validation.normalizedPhone ?? tourPhone.trim();
+                  window.setTimeout(() => {
+                    setConfirmedTourPhone(normalized);
+                    setTourRef(generateInquiryRef('GRP'));
+                    setIsTourSubmitting(false);
+                  }, 150);
                 }}
                 className="p-3 bg-white border border-[#E4E2DD] rounded-lg space-y-2.5"
               >
@@ -283,11 +290,14 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                       htmlFor="shortlist-tour-name"
                       className="block text-[11px] font-medium text-[#43464D] mb-0.5"
                     >
-                      Your Name
+                      Your Name <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                     </label>
                     <input
                       id="shortlist-tour-name"
+                      name="fullName"
                       type="text"
+                      required
+                      autoComplete="name"
                       value={tourName}
                       aria-invalid={Boolean(tourError && tourErrorField === 'name')}
                       aria-describedby={
@@ -295,7 +305,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                       }
                       onChange={(e) => setTourName(e.target.value)}
                       placeholder="e.g. Grace Mwangi"
-                      className="w-full px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md"
                     />
                   </div>
                   <div>
@@ -303,11 +313,14 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                       htmlFor="shortlist-tour-phone"
                       className="block text-[11px] font-medium text-[#43464D] mb-0.5"
                     >
-                      Phone / WhatsApp
+                      Phone / WhatsApp <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                     </label>
                     <input
                       id="shortlist-tour-phone"
+                      name="phone"
                       type="tel"
+                      required
+                      autoComplete="tel"
                       value={tourPhone}
                       aria-invalid={Boolean(tourError && tourErrorField === 'phone')}
                       aria-describedby={
@@ -315,7 +328,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                       }
                       onChange={(e) => setTourPhone(e.target.value)}
                       placeholder="+254 712 942 742"
-                      className="w-full px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md"
+                      className="w-full min-h-[44px] px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md"
                     />
                   </div>
                 </div>
@@ -326,9 +339,10 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="w-full py-2 px-3 text-xs font-semibold text-white bg-[#141517] hover:bg-[#1B5E3A] rounded-lg transition-colors"
+                  disabled={isTourSubmitting}
+                  className="w-full min-h-[44px] py-2 px-3 text-xs font-semibold text-white bg-[#141517] hover:bg-[#1B5E3A] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors"
                 >
-                  Confirm Combined Viewing Request
+                  {isTourSubmitting ? 'Logging Itinerary...' : 'Confirm Combined Viewing Request'}
                 </button>
               </form>
             ) : (

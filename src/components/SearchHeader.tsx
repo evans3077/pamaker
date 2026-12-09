@@ -101,7 +101,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden p-1.5 text-[#141517] border border-[#E4E2DD] rounded-lg bg-white"
+            className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#141517] border border-[#E4E2DD] rounded-lg bg-white"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -229,6 +229,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
             />
             <input
               id="kenya-location-search"
+              name="q"
               type="text"
               value={query}
               onFocus={() => setShowSuggestions(true)}
@@ -242,7 +243,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
                 type="button"
                 aria-label="Clear search query"
                 onClick={() => onQueryChange('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#54575F] hover:text-[#141517] p-0.5"
+                className="absolute right-0 top-1/2 -translate-y-1/2 text-[#54575F] hover:text-[#141517] min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

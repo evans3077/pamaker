@@ -104,7 +104,7 @@ export const PropertyGalleryLightbox: React.FC<PropertyGalleryLightboxProps> = (
           type="button"
           onClick={onClose}
           aria-label="Close photo gallery"
-          className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-white"
+          className="w-11 h-11 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-white"
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -122,7 +122,7 @@ export const PropertyGalleryLightbox: React.FC<PropertyGalleryLightboxProps> = (
             type="button"
             onClick={showPrev}
             aria-label="Previous photo"
-            className="absolute left-3 sm:left-6 z-10 w-10 h-10 rounded-full bg-[#141517]/80 hover:bg-[#1B5E3A] border border-white/20 text-white flex items-center justify-center transition-colors"
+            className="absolute left-3 sm:left-6 z-10 w-11 h-11 rounded-full bg-[#141517]/80 hover:bg-[#1B5E3A] border border-white/20 text-white flex items-center justify-center transition-colors"
           >
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -163,7 +163,7 @@ export const PropertyGalleryLightbox: React.FC<PropertyGalleryLightboxProps> = (
             type="button"
             onClick={showNext}
             aria-label="Next photo"
-            className="absolute right-3 sm:right-6 z-10 w-10 h-10 rounded-full bg-[#141517]/80 hover:bg-[#1B5E3A] border border-white/20 text-white flex items-center justify-center transition-colors"
+            className="absolute right-3 sm:right-6 z-10 w-11 h-11 rounded-full bg-[#141517]/80 hover:bg-[#1B5E3A] border border-white/20 text-white flex items-center justify-center transition-colors"
           >
             <ChevronRight className="w-5 h-5" aria-hidden="true" />
           </button>

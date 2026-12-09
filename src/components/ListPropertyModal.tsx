@@ -29,6 +29,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
   const [titleStatus, setTitleStatus] = useState('Ready Freehold / Leasehold Title');
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<ValidationFieldKey | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [confirmedPhone, setConfirmedPhone] = useState<string>('');
   const panelRef = useRef<HTMLDivElement>(null);
@@ -38,6 +39,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
     isOpen,
     onClose: () => {
       setSubmittedRef(null);
+      setIsSubmitting(false);
       setError(null);
       setErrorField(null);
       onClose();
@@ -49,6 +51,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
     if (!isOpen) {
       setError(null);
       setErrorField(null);
+      setIsSubmitting(false);
       setSubmittedRef(null);
     }
   }, [isOpen]);
@@ -57,6 +60,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const validation = validateListPropertyForm({
       ownerName,
       phone,
@@ -69,8 +73,13 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
     }
     setError(null);
     setErrorField(null);
-    setConfirmedPhone(validation.normalizedPhone ?? phone.trim());
-    setSubmittedRef(generateInquiryRef('LST'));
+    setIsSubmitting(true);
+    const normalized = validation.normalizedPhone ?? phone.trim();
+    window.setTimeout(() => {
+      setConfirmedPhone(normalized);
+      setSubmittedRef(generateInquiryRef('LST'));
+      setIsSubmitting(false);
+    }, 150);
   };
 
   const resetAndClose = () => {
@@ -114,7 +123,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
             type="button"
             aria-label="Close list property modal"
             onClick={resetAndClose}
-            className="p-1 text-[#54575F] hover:text-[#141517]"
+            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-[#54575F] hover:text-[#141517] rounded-lg"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -169,6 +178,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
           </div>
         ) : (
           <form
+            method="post"
             noValidate
             onSubmit={handleSubmit}
             className="p-5 space-y-4 overflow-y-auto"
@@ -179,17 +189,20 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   htmlFor="list-owner-name"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Owner / Developer Name
+                  Owner / Developer Name <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="list-owner-name"
+                  name="ownerName"
                   type="text"
+                  required
+                  autoComplete="name"
                   value={ownerName}
                   aria-invalid={Boolean(error && errorField === 'ownerName')}
                   aria-describedby={error && errorField === 'ownerName' ? errorId : undefined}
                   onChange={(e) => setOwnerName(e.target.value)}
                   placeholder="e.g. Samuel Karanja"
-                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
               <div>
@@ -197,17 +210,20 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   htmlFor="list-owner-phone"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Phone / WhatsApp
+                  Phone / WhatsApp <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="list-owner-phone"
+                  name="phone"
                   type="tel"
+                  required
+                  autoComplete="tel"
                   value={phone}
                   aria-invalid={Boolean(error && errorField === 'phone')}
                   aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+254 712 942 742"
-                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
             </div>
@@ -218,13 +234,15 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   htmlFor="list-purpose"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Mandate Type
+                  Mandate Type <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <select
                   id="list-purpose"
+                  name="purpose"
+                  required
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   <option value="For Sale">For Sale</option>
                   <option value="To Rent">To Rent</option>
@@ -236,13 +254,15 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   htmlFor="list-category"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Property Type
+                  Property Type <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <select
                   id="list-category"
+                  name="category"
+                  required
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   <option value="Villa / Townhouse">Villa / Townhouse</option>
                   <option value="Apartment / Suite">Apartment / Suite</option>
@@ -255,13 +275,15 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   htmlFor="list-node"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Location Node
+                  Location Node <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <select
                   id="list-node"
+                  name="locationNode"
+                  required
                   value={locationNode}
                   onChange={(e) => setLocationNode(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   {KENYAN_NODES.map((n) => (
                     <option key={n} value={n}>
@@ -278,17 +300,19 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   htmlFor="list-asking-price"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Target Price / Monthly Rate (KES or USD)
+                  Target Price / Monthly Rate (KES or USD) <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="list-asking-price"
+                  name="askingPrice"
                   type="text"
+                  required
                   value={askingPrice}
                   aria-invalid={Boolean(error && errorField === 'askingPrice')}
                   aria-describedby={error && errorField === 'askingPrice' ? errorId : undefined}
                   onChange={(e) => setAskingPrice(e.target.value)}
                   placeholder="e.g. KES 45M or KES 180K/mo"
-                  className="w-full px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 />
               </div>
               <div>
@@ -296,13 +320,15 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   htmlFor="list-title-status"
                   className="block text-xs font-medium text-[#141517] mb-1"
                 >
-                  Title / Ownership Status
+                  Title / Ownership Status <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                 </label>
                 <select
                   id="list-title-status"
+                  name="titleStatus"
+                  required
                   value={titleStatus}
                   onChange={(e) => setTitleStatus(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  className="w-full min-h-[44px] px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
                   <option value="Ready Freehold / Leasehold Title">
                     Ready Individual Title
@@ -323,9 +349,10 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+              disabled={isSubmitting}
+              className="w-full min-h-[44px] py-2.5 px-4 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg transition-colors"
             >
-              Submit Listing Inquiry
+              {isSubmitting ? 'Submitting Mandate...' : 'Submit Listing Inquiry'}
             </button>
           </form>
         )}

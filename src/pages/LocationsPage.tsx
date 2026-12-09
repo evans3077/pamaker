@@ -129,9 +129,10 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
   return (
     <>
       <main
-        id="locations-page"
+        id="main-content"
+        tabIndex={-1}
         aria-label="Nairobi Property Neighborhoods and Investment Nodes"
-        className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-10 lg:py-14"
+        className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-10 lg:py-14 focus:outline-none"
       >
         <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-10">
           {/* Page Header */}

@@ -228,8 +228,8 @@ export const MARKET_GUIDES: MarketGuide[] = [
     lastUpdated: '12 Nov 2026',
     methodologyNote:
       'Benchmarked across gated villas, quarter-acre estates, and forest-facing penthouses in Runda, Peponi Road (Westlands), Ridgeways, Loresho & General Mathenge.',
-    deepLinkPath: '/villas/westlands',
-    deepLinkLabel: 'Browse Peponi & Westlands Villas',
+    deepLinkPath: '/villas/old-kitisuru',
+    deepLinkLabel: 'Browse Diplomatic Villas',
     title: 'Runda, Peponi Road, Ridgeways & General Mathenge: Luxury Villas & Penthouses Guide',
     summary:
       'Understand gated enclave pricing, indoor lifts, dual kitchens, quarter-acre plots, and diplomatic lease benchmarks across Nairobi’s premier villa and penthouse belts.',
@@ -258,8 +258,8 @@ export const MARKET_GUIDES: MarketGuide[] = [
     lastUpdated: '05 Nov 2026',
     methodologyNote:
       'Reviewed against Ministry of Lands Ardhisasa workflows & Finance Act 2025/2026 residential closing schedules.',
-    deepLinkPath: '/villas/runda',
-    deepLinkLabel: 'Browse Runda Ready & Off-Plan Homes',
+    deepLinkPath: '/villas/karen',
+    deepLinkLabel: 'Browse Karen Freehold Estates',
     title: 'Kenya Title Verification (Ardhisasa), Stamp Duty (4% vs 2%) & Diaspora Buying Guide',
     summary:
       'Step-by-step due diligence checklist for local and diaspora buyers purchasing villas, townhouses, or sectional apartments across Kenya.',
@@ -385,5 +385,29 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: 'How does Pamaker verify borehole water, backup generators, and estate security before listing?',
     answer:
       'Every residence undergoes our physical inspection checklist confirming borehole water supply, full backup generator coverage (including common lifts), DSQ layout, and 24/7 manned gatehouse security before going live.',
+  },
+  {
+    id: 'faq-14',
+    category: 'buying',
+    pages: ['properties', 'locations', 'guides'],
+    question: 'How much does a house cost in Karen, Nairobi in 2026?',
+    answer:
+      'In 2026, half-acre 4-bedroom all-en-suite residences in Karen (such as Warai South) start around KES 95M–165M, while expansive multi-acre freehold estates on Milima Road or Hardy reach KES 540M. Executive 5-bedroom rentals near Bogani Road and Karen Light Academy typically range from KES 280,000 to KES 550,000 per month.',
+  },
+  {
+    id: 'faq-15',
+    category: 'buying',
+    pages: ['guides', 'locations', 'services'],
+    question: 'Can non-residents or foreign buyers purchase property in Kenya, and does Stamp Duty change?',
+    answer:
+      'Yes. Under Article 65 of the Constitution of Kenya, non-citizens may hold land or homes on a 99-year Leasehold (or Sectional Title tied to a leasehold), while Freehold titles are reserved for Kenyan citizens or wholly Kenyan-owned entities. Transfer Stamp Duty remains 4% in Nairobi and urban municipalities (2% rural) for both Kenyan citizens and non-residents.',
+  },
+  {
+    id: 'faq-16',
+    category: 'diaspora',
+    pages: ['properties', 'guides', 'services'],
+    question: 'How do diaspora buyers complete a property purchase without flying to Nairobi?',
+    answer:
+      'Start with a live unedited WhatsApp or Zoom inspection via +254 785 396 824, appoint an independent Law Society of Kenya advocate to run an Ardhisasa title search, execute an embassy-attested or apostilled Power of Attorney, and fund purchase milestones solely into advocate escrow.',
   },
 ];

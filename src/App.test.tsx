@@ -62,19 +62,23 @@ describe('Phase 1 Core Architecture, Routing & Unified Search Controls', () => {
     fireEvent.click(villasBtn);
     expect(villasBtn).toHaveAttribute('aria-pressed', 'true');
     expect(
-      screen.getByText(/Villas & Townhouses Across Nairobi/i)
+      screen.getByText(/Villas, Townhouses & Estates Across Nairobi/i)
     ).toBeInTheDocument();
+
+    const skipLink = screen.getByRole('link', { name: /Skip to main content/i });
+    expect(skipLink).toHaveAttribute('href', '#main-content');
+    expect(document.getElementById('main-content')).toBeInTheDocument();
   });
 
   test('hydrates #ref= property deep link modal on initial load', async () => {
     render(
-      <MemoryRouter initialEntries={['/#ref=PM-RUN-101']}>
+      <MemoryRouter initialEntries={['/#ref=PM-100']}>
         <App />
       </MemoryRouter>
     );
 
     const dialog = await screen.findByRole('dialog', {
-      name: /Brand-New 4-Bedroom Luxury Villa \+ DSQ in Runda/i,
+      name: /5-Bedroom Family House to Let in Nyari South/i,
     });
     expect(dialog).toBeInTheDocument();
   });

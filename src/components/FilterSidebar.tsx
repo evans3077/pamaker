@@ -392,6 +392,8 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 >
                   <input
                     type="checkbox"
+                    name="locationNode"
+                    value={node}
                     checked={checked}
                     onChange={() => toggleNode(node)}
                     className="accent-[#1B5E3A] rounded shrink-0 cursor-pointer"
@@ -423,6 +425,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </label>
               <input
                 id="filter-min-price"
+                name="minPrice"
                 type="number"
                 min={0}
                 placeholder="Any"
@@ -445,6 +448,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </label>
               <input
                 id="filter-max-price"
+                name="maxPrice"
                 type="number"
                 min={0}
                 placeholder="Any"
@@ -500,6 +504,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
               <input
                 type="checkbox"
+                name="readyTitleOnly"
                 checked={filters.readyTitleOnly}
                 onChange={(e) =>
                   onChange({ ...filters, readyTitleOnly: e.target.checked })
@@ -511,6 +516,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
             <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[#141517] cursor-pointer transition-colors hover:bg-[#F3F8F5] hover:text-[#1B5E3A]">
               <input
                 type="checkbox"
+                name="offPlanOnly"
                 checked={filters.offPlanOnly}
                 onChange={(e) =>
                   onChange({ ...filters, offPlanOnly: e.target.checked })
@@ -540,6 +546,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               >
                 <input
                   type="checkbox"
+                  name={flag.key}
                   checked={filters[flag.key]}
                   onChange={(e) =>
                     onChange({ ...filters, [flag.key]: e.target.checked })
@@ -593,7 +600,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   type="button"
                   aria-label="Close filter drawer"
                   onClick={onCloseMobileDrawer}
-                  className="p-1.5 text-[#54575F] hover:text-[#141517] rounded-md"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#54575F] hover:text-[#141517] rounded-md"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
