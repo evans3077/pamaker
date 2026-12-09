@@ -27,12 +27,14 @@ interface PropertyDossierContentProps {
   property: Property;
   activeTab?: DossierTab;
   onTabChange?: (tab: DossierTab) => void;
+  siteOrigin?: string;
 }
 
 export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
   property,
   activeTab: controlledTab,
   onTabChange,
+  siteOrigin,
 }) => {
   const [internalTab, setInternalTab] = useState<DossierTab>('overview');
   const [depositPct, setDepositPct] = useState<number>(20);
@@ -556,7 +558,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                 <span>Navigate Now (Google Maps)</span>
               </a>
               <a
-                href={buildSharePinWhatsAppUrl(property)}
+                href={buildSharePinWhatsAppUrl(property, siteOrigin)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1B5E3A] bg-white border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"

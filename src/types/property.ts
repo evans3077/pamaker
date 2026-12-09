@@ -1,5 +1,7 @@
 export type CurrencyCode = 'KES' | 'USD';
 
+export type ListingStatus = 'active' | 'sold' | 'rented' | 'booked' | 'draft';
+
 export type ListingPurpose = 'all' | 'sale' | 'rent' | 'short-stay';
 
 export type PropertyCategory =
@@ -54,6 +56,7 @@ export interface Property {
   description: string;
   purpose: Exclude<ListingPurpose, 'all'>;
   category: Exclude<PropertyCategory, 'all'>;
+  listingStatus?: ListingStatus;
   statusLabel?: string;
   verifiedTitle: boolean;
   priceKes: number;
@@ -209,3 +212,64 @@ export interface FaqItem {
   question: string;
   answer: string;
 }
+
+export interface CorridorConfigItem {
+  path: string;
+  enabled: boolean;
+  category: Exclude<PropertyCategory, 'all'>;
+  locationNode: string;
+  seoTitle: string;
+  seoDescription: string;
+  eyebrow: string;
+  heading: string;
+  summary: string;
+  benchmarkNote: string;
+}
+
+export interface HeroControlConfig {
+  slidePropertyIds: string[];
+  eyebrowLabel: string;
+  headline: string;
+  summary: string;
+  collapsedPillLabel: string;
+  autoCollapseMs: number;
+  defaultCollapsed: boolean;
+}
+
+export interface FilterControlConfig {
+  enabledPurposes: Exclude<ListingPurpose, 'all'>[];
+  enabledCategories: Exclude<PropertyCategory, 'all'>[];
+  enabledNodes: string[];
+  showHeroQuickFilter: boolean;
+}
+
+export interface CurrencyControlConfig {
+  defaultCurrency: CurrencyCode;
+  kesPerUsd: number;
+  autoConvertFromKes: boolean;
+}
+
+export interface DeskControlConfig {
+  localPhone: string;
+  localWhatsapp: string;
+  diasporaPhone: string;
+  diasporaWhatsapp: string;
+  responseSlaMinutes: number;
+  siteOrigin: string;
+}
+
+export interface SiteControlConfig {
+  hero: HeroControlConfig;
+  filters: FilterControlConfig;
+  corridors: CorridorConfigItem[];
+  currency: CurrencyControlConfig;
+  desks: DeskControlConfig;
+}
+
+export interface ControlValidationWarning {
+  id: string;
+  severity: 'warning' | 'error';
+  section: 'listings' | 'hero' | 'filters' | 'currency' | 'desks';
+  message: string;
+}
+

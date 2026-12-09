@@ -4,6 +4,7 @@ const KES_PER_USD = SITE_CONFIG.kesPerUsd;
 import {
   CurrencyCode,
   ListingPurpose,
+  ListingStatus,
   PricingBasis,
   Property,
   PropertyCategory,
@@ -16,6 +17,7 @@ export interface ParsedListingDraft {
   description: string;
   purpose: Exclude<ListingPurpose, 'all'>;
   category: Exclude<PropertyCategory, 'all'>;
+  listingStatus: ListingStatus;
   priceKes: number;
   priceUsd: number;
   primaryCurrency: CurrencyCode;
@@ -170,7 +172,8 @@ export function stripCaptionNoise(rawCaption: string): string {
 
 export function extractPriceFromText(
   rawText: string,
-  purposeHint?: Exclude<ListingPurpose, 'all'>
+  purposeHint?: Exclude<ListingPurpose, 'all'>,
+  kesPerUsd = KES_PER_USD
 ): {
   priceKes: number;
   priceUsd: number;
@@ -187,7 +190,7 @@ export function extractPriceFromText(
       const priceUsd = Math.round(val);
       return {
         priceUsd,
-        priceKes: Math.round(priceUsd * KES_PER_USD),
+        priceKes: Math.round(priceUsd * kesPerUsd),
         primaryCurrency: 'USD',
       };
     }
@@ -207,7 +210,7 @@ export function extractPriceFromText(
       const priceKes = Math.round(val);
       return {
         priceKes,
-        priceUsd: Math.round(priceKes / KES_PER_USD),
+        priceUsd: Math.round(priceKes / kesPerUsd),
         primaryCurrency: 'KES',
       };
     }
@@ -353,7 +356,8 @@ function detectAmenitiesFromCaption(text: string): {
  */
 export function parseAndSplitCaption(
   rawCaption: string,
-  baseRefPrefix = 'PM-NEW'
+  baseRefPrefix = 'PM-NEW',
+  kesPerUsd = KES_PER_USD
 ): ParsedListingDraft[] {
   const cleanCaption = rawCaption.trim();
   if (!cleanCaption) return [];
@@ -426,7 +430,7 @@ export function parseAndSplitCaption(
     return uniqueUnitOptions.map((opt, idx) => {
       const suffix = String.fromCharCode(65 + idx);
       const refCode = `${baseRefPrefix}${suffix}`;
-      const price = extractPriceFromText(opt.priceRaw, opt.purpose) ?? {
+      const price = extractPriceFromText(opt.priceRaw, opt.purpose, kesPerUsd) ?? {
         priceKes: 0,
         priceUsd: 0,
         primaryCurrency: 'KES' as CurrencyCode,
@@ -452,6 +456,7 @@ export function parseAndSplitCaption(
         description: `${title} (${location.landmarkSummary}). ${summaryBody}`,
         purpose: opt.purpose,
         category,
+        listingStatus: 'active',
         priceKes: price.priceKes,
         priceUsd: price.priceUsd,
         primaryCurrency: price.primaryCurrency,
@@ -476,8 +481,8 @@ export function parseAndSplitCaption(
     const baseBedsMatch = cleanCaption.match(/(\d+)\s*[- ]?bed(?:room)?/i);
     const beds = baseBedsMatch ? Number(baseBedsMatch[1]) : 2;
     const category = detectCategoryFromText(cleanCaption);
-    const rentPrice = extractPriceFromText(rentLineMatch[1], 'rent');
-    const salePrice = extractPriceFromText(saleLineMatch[1], 'sale');
+    const rentPrice = extractPriceFromText(rentLineMatch[1], 'rent', kesPerUsd);
+    const salePrice = extractPriceFromText(saleLineMatch[1], 'sale', kesPerUsd);
     const summaryBody = stripCaptionNoise(cleanCaption).slice(0, 320);
 
     const offers: ParsedListingDraft[] = [];
@@ -491,6 +496,7 @@ export function parseAndSplitCaption(
         description: `${title} (${location.landmarkSummary}). Also available for sale. ${summaryBody}`,
         purpose: 'rent',
         category,
+        listingStatus: 'active',
         priceKes: rentPrice.priceKes,
         priceUsd: rentPrice.priceUsd,
         primaryCurrency: rentPrice.primaryCurrency,
@@ -516,6 +522,7 @@ export function parseAndSplitCaption(
         description: `${title} (${location.landmarkSummary}). Also available to let. ${summaryBody}`,
         purpose: 'sale',
         category,
+        listingStatus: 'active',
         priceKes: salePrice.priceKes,
         priceUsd: salePrice.priceUsd,
         primaryCurrency: salePrice.primaryCurrency,
@@ -549,9 +556,12 @@ export function parseAndSplitCaption(
   const bathsMatch = cleanCaption.match(/(\d+)\s*[- ]?bath(?:room)?/i);
   const bedrooms = bedsMatch ? Number(bedsMatch[1]) : undefined;
   const bathrooms = bathsMatch ? Number(bathsMatch[1]) : bedrooms;
-  const price = extractPriceFromText(cleanCaption, purpose) ?? {
+  const price = extractPriceFromText(cleanCaption, purpose, kesPerUsd) ?? {
     priceKes: purpose === 'rent' ? 150000 : 25000000,
-    priceUsd: purpose === 'rent' ? 1163 : 193798,
+    priceUsd:
+      purpose === 'rent'
+        ? Math.round(150000 / kesPerUsd)
+        : Math.round(25000000 / kesPerUsd),
     primaryCurrency: 'KES' as CurrencyCode,
   };
   const firstHeadline = cleanCaption
@@ -585,6 +595,7 @@ export function parseAndSplitCaption(
       description: stripCaptionNoise(cleanCaption).slice(0, 380) || title,
       purpose,
       category,
+      listingStatus: 'active',
       priceKes: price.priceKes,
       priceUsd: price.priceUsd,
       primaryCurrency: price.primaryCurrency,
@@ -636,6 +647,7 @@ export function buildPropertyFromDraft(
     description: draft.description,
     purpose: draft.purpose,
     category: draft.category,
+    listingStatus: draft.listingStatus,
     statusLabel: draft.statusLabel,
     verifiedTitle: true,
     priceKes: draft.priceKes,

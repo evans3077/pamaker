@@ -6,8 +6,9 @@ import {
   FAQ_ITEMS,
   GOOGLE_REVIEW_SUMMARY,
 } from '../data/agencyContent';
-import { CurrencyCode, Property } from '../types/property';
+import { CorridorConfigItem, CurrencyCode, Property } from '../types/property';
 import { buildPropertyCanonicalUrl, formatPropertyPrice } from '../utils/propertySearch';
+import { matchCorridorFromConfig } from '../utils/siteControlStorage';
 import { getRouteMeta } from '../utils/urlState';
 
 interface SeoHeadProps {
@@ -17,6 +18,9 @@ interface SeoHeadProps {
   descriptionOverride?: string;
   imageOverride?: string;
   noIndex?: boolean;
+  siteOrigin?: string;
+  phone?: string;
+  corridors?: CorridorConfigItem[];
 }
 
 function upsertMetaTag(
@@ -68,7 +72,8 @@ function resolveAbsoluteUrl(urlOrPath: string, origin: string): string {
 export function buildPropertyJsonLd(
   property: Property,
   origin: string,
-  currency: CurrencyCode = 'KES'
+  currency: CurrencyCode = 'KES',
+  phone: string = AGENCY_PROFILE.localPhone
 ): string {
   const canonicalUrl = buildPropertyCanonicalUrl(property, origin);
   const nativeCurrency: CurrencyCode = property.primaryCurrency ?? currency;
@@ -188,7 +193,7 @@ export function buildPropertyJsonLd(
         name: AGENCY_PROFILE.legalName,
         alternateName: AGENCY_PROFILE.socialHandle,
         url: origin,
-        telephone: AGENCY_PROFILE.localPhone,
+        telephone: phone,
         address: {
           '@type': 'PostalAddress',
           addressLocality: 'Nairobi',
@@ -207,7 +212,10 @@ export function buildPropertyJsonLd(
   return JSON.stringify(graph);
 }
 
-export function buildDirectoryJsonLd(origin: string): string {
+export function buildDirectoryJsonLd(
+  origin: string,
+  phone: string = AGENCY_PROFILE.localPhone
+): string {
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -216,7 +224,7 @@ export function buildDirectoryJsonLd(origin: string): string {
         name: AGENCY_PROFILE.legalName,
         alternateName: AGENCY_PROFILE.socialHandle,
         url: origin,
-        telephone: AGENCY_PROFILE.localPhone,
+        telephone: phone,
         priceRange: 'KES 50,000 - KES 540,000,000',
         address: {
           '@type': 'PostalAddress',
@@ -276,15 +284,29 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   descriptionOverride,
   imageOverride,
   noIndex = false,
+  siteOrigin,
+  phone = AGENCY_PROFILE.localPhone,
+  corridors,
 }) => {
   const location = useLocation();
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    const canonicalOrigin = SITE_CONFIG.siteOrigin.replace(/\/$/, '');
+    const canonicalOrigin = (siteOrigin || SITE_CONFIG.siteOrigin).replace(
+      /\/$/,
+      ''
+    );
 
-    const routeMeta = getRouteMeta(location.pathname);
+    const matchedCorridor = corridors
+      ? matchCorridorFromConfig(location.pathname, corridors)
+      : null;
+    const routeMeta = matchedCorridor
+      ? {
+          title: matchedCorridor.seoTitle,
+          description: matchedCorridor.seoDescription,
+        }
+      : getRouteMeta(location.pathname);
 
     const title = property
       ? `${property.title} · ${property.locationNode} — ${SITE_CONFIG.brandName}`
@@ -355,15 +377,18 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
     }
 
     scriptEl.textContent = property
-      ? buildPropertyJsonLd(property, canonicalOrigin, currency)
-      : buildDirectoryJsonLd(canonicalOrigin);
+      ? buildPropertyJsonLd(property, canonicalOrigin, currency, phone)
+      : buildDirectoryJsonLd(canonicalOrigin, phone);
   }, [
+    corridors,
     currency,
     descriptionOverride,
     imageOverride,
     location.pathname,
     noIndex,
+    phone,
     property,
+    siteOrigin,
     titleOverride,
   ]);
 

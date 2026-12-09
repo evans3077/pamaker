@@ -32,6 +32,10 @@ interface PropertyGridProps {
   onSelectProperty: (property: Property) => void;
   mapBoundsActive: boolean;
   onClearMapBounds: () => void;
+  siteOrigin?: string;
+  localPhone?: string;
+  localWhatsapp?: string;
+  enabledNodes?: string[];
 }
 
 export const PropertyGrid: React.FC<PropertyGridProps> = ({
@@ -51,6 +55,10 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   onSelectProperty,
   mapBoundsActive,
   onClearMapBounds,
+  siteOrigin,
+  localPhone = SITE_CONFIG.localPhone,
+  localWhatsapp = SITE_CONFIG.localWhatsapp,
+  enabledNodes,
 }) => {
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [isFilterUpdating, setIsFilterUpdating] = useState<boolean>(false);
@@ -353,6 +361,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 onToggleShortlist={onToggleShortlist}
                 onHoverChange={onHoverProperty}
                 onSelectProperty={onSelectProperty}
+                siteOrigin={siteOrigin}
               />
             ))}
           </div>
@@ -403,7 +412,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             </h2>
             <p className="text-sm text-[#54575F] leading-relaxed">
               {isMultiVerticalEmptyCategory
-                ? `No active spaces listed in this category today — request off-market commercial/industrial stock or list your property with Pamaker on ${SITE_CONFIG.localPhone}.`
+                ? `No active spaces listed in this category today — request off-market commercial/industrial stock or list your property with Pamaker on ${localPhone}.`
                 : 'Try adjusting your bedroom count, switching Nairobi neighborhoods, or clearing active filters.'}
             </p>
           </div>
@@ -412,7 +421,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <a
                 href={`https://wa.me/${sanitizeWhatsappNumber(
-                  SITE_CONFIG.localWhatsapp
+                  localWhatsapp
                 )}?text=${encodeURIComponent(
                   `Hello Pamaker Homes, I am looking for off-market stock in "${categoryHeadingMap[filters.category]}" or would like to list a property.`
                 )}`}
@@ -421,7 +430,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#D9B45B]" />
-                <span>Request Off-Market Stock · {SITE_CONFIG.localPhone}</span>
+                <span>Request Off-Market Stock · {localPhone}</span>
               </a>
             </div>
           )}
@@ -431,7 +440,12 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               Explore active Nairobi neighborhoods
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {RECOVERY_NODES.map((node) => (
+              {(enabledNodes && enabledNodes.length > 0
+                ? RECOVERY_NODES.filter((node) => enabledNodes.includes(node)).length > 0
+                  ? RECOVERY_NODES.filter((node) => enabledNodes.includes(node))
+                  : enabledNodes.slice(0, 4)
+                : RECOVERY_NODES
+              ).map((node) => (
                 <button
                   key={node}
                   type="button"

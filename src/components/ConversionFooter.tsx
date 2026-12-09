@@ -1,7 +1,7 @@
 import React from 'react';
 import { getCanonicalCurrentUrl } from '../config/siteConfig';
 import { AGENCY_PROFILE } from '../data/agencyContent';
-import { AppPage, PropertyCategory } from '../types/property';
+import { AppPage, DeskControlConfig, PropertyCategory } from '../types/property';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
 import { PamakerLogo } from './PamakerLogo';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -18,7 +18,20 @@ interface ConversionFooterProps {
   onNavigatePage: (page: AppPage) => void;
   onOpenListProperty: () => void;
   currentPageUrl?: string;
+  desks?: DeskControlConfig;
+  enabledNodes?: string[];
 }
+
+const DEFAULT_FOOTER_NODES = [
+  'Karen',
+  'Old Kitisuru',
+  'Nyari South',
+  'Westlands',
+  'Kileleshwa',
+  'Kilimani',
+  'Lavington',
+  'Runda',
+];
 
 export const ConversionFooter: React.FC<ConversionFooterProps> = ({
   onSelectVertical,
@@ -26,10 +39,26 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
   onNavigatePage,
   onOpenListProperty,
   currentPageUrl,
+  desks,
+  enabledNodes,
 }) => {
-  const localWa = sanitizeWhatsappNumber(AGENCY_PROFILE.localWhatsapp);
-  const diasporaWa = sanitizeWhatsappNumber(AGENCY_PROFILE.diasporaWhatsapp);
+  const localPhone = desks?.localPhone ?? AGENCY_PROFILE.localPhone;
+  const diasporaPhone = desks?.diasporaPhone ?? AGENCY_PROFILE.diasporaPhone;
+  const localWa = sanitizeWhatsappNumber(
+    desks?.localWhatsapp ?? AGENCY_PROFILE.localWhatsapp
+  );
+  const diasporaWa = sanitizeWhatsappNumber(
+    desks?.diasporaWhatsapp ?? AGENCY_PROFILE.diasporaWhatsapp
+  );
   const currentUrl = currentPageUrl ?? getCanonicalCurrentUrl();
+  const topNodes =
+    enabledNodes && enabledNodes.length > 0
+      ? DEFAULT_FOOTER_NODES.filter((n) => enabledNodes.includes(n))
+      : DEFAULT_FOOTER_NODES;
+  const renderedNodes =
+    topNodes.length > 0
+      ? topNodes
+      : (enabledNodes ?? DEFAULT_FOOTER_NODES).slice(0, 8);
 
   return (
     <footer
@@ -54,11 +83,11 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Primary Viewing & WhatsApp: ${AGENCY_PROFILE.localPhone}`}
+                aria-label={`Primary Viewing & WhatsApp: ${localPhone}`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] border border-[#C89B3C]/50 rounded-lg transition-colors tabular-nums"
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#D9B45B] shrink-0" />
-                <span>Viewing Desk · {AGENCY_PROFILE.localPhone}</span>
+                <span>Viewing Desk · {localPhone}</span>
               </a>
 
               <a
@@ -67,11 +96,11 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Investment & Diaspora Advisory: ${AGENCY_PROFILE.diasporaPhone}`}
+                aria-label={`Investment & Diaspora Advisory: ${diasporaPhone}`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F3320] bg-[#C89B3C] hover:bg-[#D9B45B] rounded-lg transition-colors tabular-nums"
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#0F3320] shrink-0" />
-                <span>Diaspora &amp; Investment · {AGENCY_PROFILE.diasporaPhone}</span>
+                <span>Diaspora &amp; Investment · {diasporaPhone}</span>
               </a>
             </div>
 
@@ -203,16 +232,7 @@ export const ConversionFooter: React.FC<ConversionFooterProps> = ({
                 Top Nairobi Nodes
               </h3>
               <ul className="space-y-2 text-xs text-[#C9D8CE]">
-                {[
-                  'Karen',
-                  'Old Kitisuru',
-                  'Nyari South',
-                  'Westlands',
-                  'Kileleshwa',
-                  'Kilimani',
-                  'Lavington',
-                  'Runda',
-                ].map((node) => (
+                {renderedNodes.map((node) => (
                   <li key={node}>
                     <button
                       type="button"

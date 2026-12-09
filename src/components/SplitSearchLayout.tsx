@@ -3,6 +3,7 @@ import { List, Map as MapIcon, X } from 'lucide-react';
 import { getCanonicalCurrentUrl } from '../config/siteConfig';
 import {
   CurrencyCode,
+  FilterControlConfig,
   MapBounds,
   Property,
   SearchFilters,
@@ -90,6 +91,11 @@ interface SplitSearchLayoutProps {
   onBoundsChange: (bounds: MapBounds | null) => void;
   currentPageUrl?: string;
   onMobileViewChange?: (view: 'list' | 'map') => void;
+  filterConfig?: FilterControlConfig;
+  kesPerUsd?: number;
+  localWhatsapp?: string;
+  localPhone?: string;
+  siteOrigin?: string;
 }
 
 export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
@@ -114,6 +120,11 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   onBoundsChange,
   currentPageUrl,
   onMobileViewChange,
+  filterConfig,
+  kesPerUsd,
+  localWhatsapp = AGENCY_PROFILE.localWhatsapp,
+  localPhone = AGENCY_PROFILE.localPhone,
+  siteOrigin,
 }) => {
   const [highlightedPropertyId, setHighlightedPropertyId] = useState<
     string | null
@@ -156,7 +167,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
 
   const currentUrl = currentPageUrl ?? getCanonicalCurrentUrl();
   const mobileWhatsappHref = `https://wa.me/${sanitizeWhatsappNumber(
-    AGENCY_PROFILE.localWhatsapp
+    localWhatsapp
   )}?text=${encodeURIComponent(
     `Hello Pamaker Homes & Properties Kenya, I would like assistance finding a property in Nairobi. Page: ${currentUrl}`
   )}`;
@@ -178,6 +189,8 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         onCloseMobileDrawer={onCloseMobileFilter}
         isDesktopVisible={showDesktopSidebar}
         onCollapseDesktop={onCollapseDesktopSidebar}
+        filterConfig={filterConfig}
+        kesPerUsd={kesPerUsd}
       />
 
       {/* Tablet View Switcher Bar (768px - 1023px) */}
@@ -248,6 +261,10 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
             onToggleSearchAsMapMoves(false);
             onBoundsChange(null);
           }}
+          siteOrigin={siteOrigin}
+          localPhone={localPhone}
+          localWhatsapp={localWhatsapp}
+          enabledNodes={filterConfig?.enabledNodes}
         />
       </div>
 

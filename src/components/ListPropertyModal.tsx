@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Loader2, X } from 'lucide-react';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import { KENYAN_NODES } from '../data/properties';
+import { DeskControlConfig } from '../types/property';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
 import {
   dispatchLeadSubmission,
@@ -16,17 +17,23 @@ interface ListPropertyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmitRequest?: (payload: Record<string, unknown>) => Promise<void>;
+  desks?: DeskControlConfig;
+  enabledNodes?: string[];
 }
 
 export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
   isOpen,
   onClose,
   onSubmitRequest,
+  desks,
+  enabledNodes,
 }) => {
+  const availableNodes =
+    enabledNodes && enabledNodes.length > 0 ? enabledNodes : [...KENYAN_NODES];
   const [ownerName, setOwnerName] = useState('');
   const [phone, setPhone] = useState('');
   const [category, setCategory] = useState('Villa / Townhouse');
-  const [locationNode, setLocationNode] = useState<string>(KENYAN_NODES[0]);
+  const [locationNode, setLocationNode] = useState<string>(availableNodes[0]);
   const [purpose, setPurpose] = useState('For Sale');
   const [askingPrice, setAskingPrice] = useState('');
   const [titleStatus, setTitleStatus] = useState('Ready Freehold / Leasehold Title');
@@ -117,7 +124,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
 
   const buildMandateWhatsappHref = (refLabel: string, phoneDisplay: string) =>
     `https://wa.me/${sanitizeWhatsappNumber(
-      AGENCY_PROFILE.localWhatsapp
+      desks?.localWhatsapp ?? AGENCY_PROFILE.localWhatsapp
     )}?text=${encodeURIComponent(
       `Hello Pamaker Homes, listing mandate ${refLabel} for a ${category} (${purpose}) in ${locationNode}. Target: ${askingPrice.trim() || 'TBD'}. ${
         isSaleMandate
@@ -326,7 +333,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   onChange={(e) => setLocationNode(e.target.value)}
                   className="w-full min-h-[44px] px-2.5 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                 >
-                  {KENYAN_NODES.map((n) => (
+                  {availableNodes.map((n) => (
                     <option key={n} value={n}>
                       {n}
                     </option>

@@ -2,10 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, MapPin, ShieldCheck } from 'lucide-react';
 import {
+  CorridorConfigItem,
   CurrencyCode,
   MapBounds,
   Property,
   SearchFilters,
+  SiteControlConfig,
   SortOption,
   ViewMode,
 } from '../types/property';
@@ -54,6 +56,8 @@ interface PropertiesPageProps {
   corridorLanding?: CorridorLandingPreset | null;
   currentPageUrl?: string;
   onMobileViewChange?: (view: 'list' | 'map') => void;
+  siteControlConfig?: SiteControlConfig;
+  activeCorridors?: CorridorConfigItem[];
 }
 
 export const PropertiesPage: React.FC<PropertiesPageProps> = ({
@@ -87,7 +91,12 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   corridorLanding = null,
   currentPageUrl,
   onMobileViewChange,
+  siteControlConfig,
+  activeCorridors,
 }) => {
+  const corridorHubLinks = activeCorridors
+    ? activeCorridors.filter((c) => c.enabled)
+    : CORRIDOR_LANDING_PRESETS;
   return (
     <>
       {corridorLanding ? (
@@ -150,7 +159,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
               <span className="text-[11px] text-[#9BB0A3] mr-1 whitespace-nowrap shrink-0">
                 Corridor Hubs:
               </span>
-              {CORRIDOR_LANDING_PRESETS.map((preset) => {
+              {corridorHubLinks.map((preset) => {
                 const isCurrent = preset.path === corridorLanding.path;
                 return (
                   <Link
@@ -179,6 +188,8 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
           onQuickSearch={onHeroQuickSearch}
           onExploreAll={onExploreAll}
           onSelectFeaturedProperty={onSelectProperty}
+          heroConfig={siteControlConfig?.hero}
+          filterConfig={siteControlConfig?.filters}
         />
       )}
 
@@ -219,6 +230,11 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
           onBoundsChange={onBoundsChange}
           currentPageUrl={currentPageUrl}
           onMobileViewChange={onMobileViewChange}
+          filterConfig={siteControlConfig?.filters}
+          kesPerUsd={siteControlConfig?.currency.kesPerUsd}
+          localWhatsapp={siteControlConfig?.desks.localWhatsapp}
+          localPhone={siteControlConfig?.desks.localPhone}
+          siteOrigin={siteControlConfig?.desks.siteOrigin}
         />
       </div>
 

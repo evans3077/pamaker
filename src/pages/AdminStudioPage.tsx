@@ -1,33 +1,47 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Check,
   Copy,
+  DollarSign,
   Download,
   Edit3,
   ExternalLink,
   ImagePlus,
   KeyRound,
   Layers,
+  LayoutTemplate,
   Lock,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Star,
   Trash2,
+  Undo2,
   Unlock,
   Wand2,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/siteConfig';
 import { KENYAN_NODES } from '../data/properties';
 import {
+  CorridorConfigItem,
   CurrencyCode,
+  CurrencyControlConfig,
+  DeskControlConfig,
+  FilterControlConfig,
+  HeroControlConfig,
   ListingPurpose,
+  ListingStatus,
   Property,
   PropertyCategory,
   PropertyImageItem,
+  SiteControlConfig,
 } from '../types/property';
 import {
   buildPropertyFromDraft,
@@ -37,20 +51,35 @@ import {
 } from '../utils/captionParser';
 import { formatPropertyPrice } from '../utils/propertySearch';
 import {
+  computeListingStatusCounts,
   exportPropertiesAsJson,
   exportPropertiesAsTypeScript,
+  LISTING_STATUS_META,
+  LISTING_STATUSES,
+  resolveListingStatus,
   StudioInventoryState,
 } from '../utils/propertyStorage';
+import {
+  ALL_PROPERTY_CATEGORIES,
+  validateSiteControlConfig,
+} from '../utils/siteControlStorage';
 import { SeoHead } from '../components/SeoHead';
 
 const ADMIN_SESSION_KEY = 'pamaker_admin_unlocked_v1';
 
+type AdminTab = 'listings' | 'hero' | 'filters' | 'currency_desks';
+type InventoryStatusFilter = 'all' | ListingStatus;
+
 interface AdminStudioPageProps {
   liveProperties: Property[];
   studioState: StudioInventoryState;
+  siteControlConfig: SiteControlConfig;
+  hasRollback: boolean;
   currency: CurrencyCode;
   onSaveStudioState: (next: StudioInventoryState) => void;
-  onResetStudioState: () => void;
+  onSaveSiteControlConfig: (next: SiteControlConfig) => void;
+  onRollbackSiteControlConfig: () => void;
+  onResetAllControlPlane: () => void;
   onBackToProperties: () => void;
 }
 
@@ -75,7 +104,13 @@ const CATEGORY_OPTIONS: { value: Exclude<PropertyCategory, 'all'>; label: string
   { value: 'warehouses', label: 'Warehouses & Godowns' },
 ];
 
-const STATUS_OPTIONS = [
+const PURPOSE_OPTIONS: { value: Exclude<ListingPurpose, 'all'>; label: string }[] = [
+  { value: 'sale', label: 'Buy / For Sale' },
+  { value: 'rent', label: 'Rent / To Let' },
+  { value: 'short-stay', label: 'Airbnb & Short-Stay' },
+];
+
+const MARKETING_TAG_OPTIONS = [
   'Verified Listing',
   'Featured',
   'New',
@@ -83,10 +118,14 @@ const STATUS_OPTIONS = [
   'Under Offer',
   'Off-Plan',
   'Furnished',
-  'Sold / Leased',
+  'Serviced',
 ];
 
-function createEmptyDraft(refCode = 'PM-NEW'): ParsedListingDraft {
+function createEmptyDraft(
+  refCode = 'PM-NEW',
+  kesPerUsd = SITE_CONFIG.kesPerUsd
+): ParsedListingDraft {
+  const rate = Number.isFinite(kesPerUsd) && kesPerUsd > 0 ? kesPerUsd : SITE_CONFIG.kesPerUsd;
   return {
     refCode,
     title: '',
@@ -95,7 +134,7 @@ function createEmptyDraft(refCode = 'PM-NEW'): ParsedListingDraft {
     purpose: 'sale',
     category: 'apartments',
     priceKes: 15000000,
-    priceUsd: Math.round(15000000 / SITE_CONFIG.kesPerUsd),
+    priceUsd: Math.round(15000000 / rate),
     primaryCurrency: 'KES',
     pricingBasis: 'total',
     locationNode: 'Westlands',
@@ -117,6 +156,7 @@ function createEmptyDraft(refCode = 'PM-NEW'): ParsedListingDraft {
     lift: true,
     gatedCommunity: true,
     tenure: 'Verified Title',
+    listingStatus: 'active',
     statusLabel: 'New',
     serviceChargeNote: undefined,
     amenities: ['All Bedrooms En-Suite', 'Borehole Water', 'Full Backup Generator'],
@@ -154,6 +194,7 @@ function draftFromProperty(p: Property): ParsedListingDraft {
     lift: Boolean(p.lift),
     gatedCommunity: Boolean(p.gatedCommunity),
     tenure: p.tenure,
+    listingStatus: resolveListingStatus(p),
     statusLabel: p.statusLabel ?? 'Verified Listing',
     serviceChargeNote: p.serviceChargeNote,
     amenities: [...p.amenities],
@@ -163,9 +204,13 @@ function draftFromProperty(p: Property): ParsedListingDraft {
 export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   liveProperties,
   studioState,
+  siteControlConfig,
+  hasRollback,
   currency,
   onSaveStudioState,
-  onResetStudioState,
+  onSaveSiteControlConfig,
+  onRollbackSiteControlConfig,
+  onResetAllControlPlane,
   onBackToProperties,
 }) => {
   const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
@@ -181,6 +226,8 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
 
+  const [activeTab, setActiveTab] = useState<AdminTab>('listings');
+
   // Smart Caption Parser state
   const [rawCaption, setRawCaption] = useState('');
   const [refPrefix, setRefPrefix] = useState('PM-120');
@@ -190,17 +237,93 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   // Listing Editor state
   const [editingPropertyId, setEditingPropertyId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ParsedListingDraft>(() =>
-    createEmptyDraft('PM-120')
+    createEmptyDraft('PM-120', siteControlConfig.currency.kesPerUsd)
   );
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [formFeedback, setFormFeedback] = useState<string>('');
 
   // Inventory table filters
+  const [statusFilter, setStatusFilter] = useState<InventoryStatusFilter>('all');
   const [inventorySearch, setInventorySearch] = useState('');
   const [inventoryCategory, setInventoryCategory] = useState<PropertyCategory>('all');
   const [confirmReset, setConfirmReset] = useState(false);
   const [exportFeedback, setExportFeedback] = useState('');
+
+  // Control plane local section drafts
+  const [heroDraft, setHeroDraft] = useState<HeroControlConfig>(
+    () => siteControlConfig.hero
+  );
+  const [heroQuickFilterDraft, setHeroQuickFilterDraft] = useState<boolean>(
+    () => siteControlConfig.filters.showHeroQuickFilter
+  );
+  const [heroSlideAddId, setHeroSlideAddId] = useState<string>('');
+
+  const [filtersDraft, setFiltersDraft] = useState<FilterControlConfig>(
+    () => siteControlConfig.filters
+  );
+  const [corridorsDraft, setCorridorsDraft] = useState<CorridorConfigItem[]>(
+    () => siteControlConfig.corridors
+  );
+
+  const [currencyDraft, setCurrencyDraft] = useState<CurrencyControlConfig>(
+    () => siteControlConfig.currency
+  );
+  const [desksDraft, setDesksDraft] = useState<DeskControlConfig>(
+    () => siteControlConfig.desks
+  );
+
+  useEffect(() => {
+    setHeroDraft(siteControlConfig.hero);
+    setHeroQuickFilterDraft(siteControlConfig.filters.showHeroQuickFilter);
+    setFiltersDraft(siteControlConfig.filters);
+    setCorridorsDraft(siteControlConfig.corridors);
+    setCurrencyDraft(siteControlConfig.currency);
+    setDesksDraft(siteControlConfig.desks);
+  }, [siteControlConfig]);
+
+  const statusCounts = useMemo(
+    () => computeListingStatusCounts(liveProperties),
+    [liveProperties]
+  );
+
+  const validationWarnings = useMemo(
+    () => validateSiteControlConfig(siteControlConfig, liveProperties),
+    [siteControlConfig, liveProperties]
+  );
+
+  const propertyLookup = useMemo(() => {
+    const map = new Map<string, Property>();
+    for (const prop of liveProperties) {
+      map.set(prop.id, prop);
+      map.set(prop.refCode, prop);
+    }
+    return map;
+  }, [liveProperties]);
+
+  const activeAddableHeroProps = useMemo(
+    () =>
+      liveProperties.filter(
+        (p) =>
+          resolveListingStatus(p) === 'active' &&
+          !heroDraft.slidePropertyIds.includes(p.id) &&
+          !heroDraft.slidePropertyIds.includes(p.refCode)
+      ),
+    [heroDraft.slidePropertyIds, liveProperties]
+  );
+
+  const activeHeroSlidesCount = useMemo(() => {
+    return siteControlConfig.hero.slidePropertyIds.filter((id) => {
+      const prop = propertyLookup.get(id);
+      return prop && resolveListingStatus(prop) === 'active';
+    }).length;
+  }, [propertyLookup, siteControlConfig.hero.slidePropertyIds]);
+
+  const activeRate =
+    Number.isFinite(siteControlConfig.currency.kesPerUsd) &&
+    siteControlConfig.currency.kesPerUsd > 0
+      ? siteControlConfig.currency.kesPerUsd
+      : SITE_CONFIG.kesPerUsd;
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
@@ -227,13 +350,22 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     }
   };
 
+  const showToastFeedback = (msg: string) => {
+    setExportFeedback(msg);
+    setTimeout(() => setExportFeedback(''), 3500);
+  };
+
   const handleParseCaption = () => {
     const trimmed = rawCaption.trim();
     if (!trimmed) {
       setFormFeedback('Paste an Instagram caption before running Smart Parse.');
       return;
     }
-    const drafts = parseAndSplitCaption(trimmed, refPrefix.trim() || 'PM-NEW');
+    const drafts = parseAndSplitCaption(
+      trimmed,
+      refPrefix.trim() || 'PM-NEW',
+      activeRate
+    );
     setParsedSplits(drafts);
     setActiveSplitIdx(0);
     if (drafts.length > 0) {
@@ -263,7 +395,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     setDraft((prev) => ({
       ...prev,
       priceKes: cleanKes,
-      priceUsd: Math.round(cleanKes / SITE_CONFIG.kesPerUsd),
+      priceUsd: Math.round(cleanKes / activeRate),
     }));
   };
 
@@ -272,7 +404,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     setDraft((prev) => ({
       ...prev,
       priceUsd: cleanUsd,
-      priceKes: Math.round(cleanUsd * SITE_CONFIG.kesPerUsd),
+      priceKes: Math.round(cleanUsd * activeRate),
     }));
   };
 
@@ -390,6 +522,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
         lift: draft.lift,
         gatedCommunity: draft.gatedCommunity,
         tenure: draft.tenure,
+        listingStatus: draft.listingStatus,
         statusLabel: draft.statusLabel,
         amenities: resolvedAmenities.length > 0 ? resolvedAmenities : draft.amenities,
       };
@@ -410,9 +543,11 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
           },
         },
       });
-      setFormFeedback(`Updated listing "${draft.title}" (${draft.refCode}).`);
+      setFormFeedback(
+        `Updated "${draft.title}" (${draft.refCode}) · Status: ${LISTING_STATUS_META[draft.listingStatus].shortLabel}.`
+      );
       setEditingPropertyId(null);
-      setDraft(createEmptyDraft(`PM-${120 + studioState.customListings.length + 1}`));
+      setDraft(createEmptyDraft(`PM-${120 + studioState.customListings.length + 1}`, activeRate));
       setGalleryUrls([]);
       return;
     }
@@ -432,9 +567,9 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
       customListings: [built, ...studioState.customListings],
     });
     setFormFeedback(
-      `Published "${built.title}" (${built.refCode}) to live storefront inventory.`
+      `Published "${built.title}" (${built.refCode}) · Status: ${LISTING_STATUS_META[built.listingStatus ?? 'active'].shortLabel}.`
     );
-    setDraft(createEmptyDraft(`PM-${120 + studioState.customListings.length + 2}`));
+    setDraft(createEmptyDraft(`PM-${120 + studioState.customListings.length + 2}`, activeRate));
     setGalleryUrls([]);
   };
 
@@ -457,6 +592,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   };
 
   const handleEditExisting = (prop: Property) => {
+    setActiveTab('listings');
     setEditingPropertyId(prop.id);
     setDraft(draftFromProperty(prop));
     setGalleryUrls(
@@ -468,17 +604,63 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     }
   };
 
-  const handleInlineStatusChange = (propId: string, nextStatus: string) => {
+  const handleLifecycleStatusChange = (propId: string, nextStatus: ListingStatus) => {
     onSaveStudioState({
       ...studioState,
       overrides: {
         ...studioState.overrides,
         [propId]: {
           ...(studioState.overrides[propId] ?? {}),
-          statusLabel: nextStatus,
+          listingStatus: nextStatus,
         },
       },
     });
+    const matched = propertyLookup.get(propId);
+    const meta = LISTING_STATUS_META[nextStatus];
+    showToastFeedback(
+      `${matched?.refCode ?? propId} marked ${meta.shortLabel} (${
+        nextStatus === 'active'
+          ? 'visible on public storefront'
+          : 'automatically removed from public storefront & hero'
+      }).`
+    );
+  };
+
+  const handleMarketingTagChange = (propId: string, nextTag: string) => {
+    onSaveStudioState({
+      ...studioState,
+      overrides: {
+        ...studioState.overrides,
+        [propId]: {
+          ...(studioState.overrides[propId] ?? {}),
+          statusLabel: nextTag,
+        },
+      },
+    });
+  };
+
+  const handleToggleHeroMembership = (prop: Property) => {
+    const isIncluded =
+      siteControlConfig.hero.slidePropertyIds.includes(prop.id) ||
+      siteControlConfig.hero.slidePropertyIds.includes(prop.refCode);
+    const nextIds = isIncluded
+      ? siteControlConfig.hero.slidePropertyIds.filter(
+          (id) => id !== prop.id && id !== prop.refCode
+        )
+      : [...siteControlConfig.hero.slidePropertyIds, prop.id];
+
+    onSaveSiteControlConfig({
+      ...siteControlConfig,
+      hero: {
+        ...siteControlConfig.hero,
+        slidePropertyIds: nextIds,
+      },
+    });
+    showToastFeedback(
+      isIncluded
+        ? `Removed ${prop.refCode} from Hero Showcase slides.`
+        : `Added ${prop.refCode} to Hero Showcase slides.`
+    );
   };
 
   const handleDeleteListing = (propId: string) => {
@@ -496,7 +678,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     }
     if (editingPropertyId === propId) {
       setEditingPropertyId(null);
-      setDraft(createEmptyDraft());
+      setDraft(createEmptyDraft('PM-NEW', activeRate));
       setGalleryUrls([]);
     }
   };
@@ -504,8 +686,8 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   const handleExport = (format: 'ts' | 'json') => {
     const content =
       format === 'ts'
-        ? exportPropertiesAsTypeScript(liveProperties)
-        : exportPropertiesAsJson(liveProperties);
+        ? exportPropertiesAsTypeScript(liveProperties, siteControlConfig)
+        : exportPropertiesAsJson(liveProperties, siteControlConfig);
 
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(content).catch(() => {});
@@ -519,7 +701,8 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = format === 'ts' ? 'properties.ts' : 'pamaker-properties.json';
+        a.download =
+          format === 'ts' ? 'properties.ts' : 'pamaker-control-bundle.json';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -529,17 +712,147 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
       }
     }
 
-    setExportFeedback(
-      `Exported ${liveProperties.length} properties as ${
-        format === 'ts' ? 'properties.ts' : 'pamaker-properties.json'
+    showToastFeedback(
+      `Exported ${liveProperties.length} properties & full site control config as ${
+        format === 'ts' ? 'properties.ts' : 'pamaker-control-bundle.json'
       } & copied to clipboard.`
     );
-    setTimeout(() => setExportFeedback(''), 3500);
+  };
+
+  // Hero Tab handlers
+  const handleMoveHeroSlide = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= heroDraft.slidePropertyIds.length) return;
+    setHeroDraft((prev) => {
+      const next = [...prev.slidePropertyIds];
+      const [item] = next.splice(idx, 1);
+      next.splice(target, 0, item);
+      return { ...prev, slidePropertyIds: next };
+    });
+  };
+
+  const handleRemoveHeroSlide = (idx: number) => {
+    setHeroDraft((prev) => ({
+      ...prev,
+      slidePropertyIds: prev.slidePropertyIds.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleAddHeroSlide = () => {
+    const candidateId = heroSlideAddId || activeAddableHeroProps[0]?.id;
+    if (!candidateId) return;
+    setHeroDraft((prev) => ({
+      ...prev,
+      slidePropertyIds: prev.slidePropertyIds.includes(candidateId)
+        ? prev.slidePropertyIds
+        : [...prev.slidePropertyIds, candidateId],
+    }));
+    setHeroSlideAddId('');
+  };
+
+  const handleSaveHeroSection = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSaveSiteControlConfig({
+      ...siteControlConfig,
+      hero: heroDraft,
+      filters: {
+        ...siteControlConfig.filters,
+        showHeroQuickFilter: heroQuickFilterDraft,
+      },
+    });
+    showToastFeedback('Saved Hero Showcase slides, headline & collapse behavior.');
+  };
+
+  // Filters & Corridors handlers
+  const togglePurposeEnabled = (purpose: Exclude<ListingPurpose, 'all'>) => {
+    setFiltersDraft((prev) => {
+      const exists = prev.enabledPurposes.includes(purpose);
+      return {
+        ...prev,
+        enabledPurposes: exists
+          ? prev.enabledPurposes.filter((p) => p !== purpose)
+          : [...prev.enabledPurposes, purpose],
+      };
+    });
+  };
+
+  const toggleCategoryEnabled = (cat: Exclude<PropertyCategory, 'all'>) => {
+    setFiltersDraft((prev) => {
+      const exists = prev.enabledCategories.includes(cat);
+      return {
+        ...prev,
+        enabledCategories: exists
+          ? prev.enabledCategories.filter((c) => c !== cat)
+          : [...prev.enabledCategories, cat],
+      };
+    });
+  };
+
+  const toggleNodeEnabled = (node: string) => {
+    setFiltersDraft((prev) => {
+      const exists = prev.enabledNodes.includes(node);
+      return {
+        ...prev,
+        enabledNodes: exists
+          ? prev.enabledNodes.filter((n) => n !== node)
+          : [...prev.enabledNodes, node],
+      };
+    });
+  };
+
+  const updateCorridorField = <K extends keyof CorridorConfigItem>(
+    idx: number,
+    key: K,
+    value: CorridorConfigItem[K]
+  ) => {
+    setCorridorsDraft((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, [key]: value } : item))
+    );
+  };
+
+  const handleSaveFiltersAndCorridors = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSaveSiteControlConfig({
+      ...siteControlConfig,
+      filters: filtersDraft,
+      corridors: corridorsDraft,
+    });
+    showToastFeedback('Saved storefront filter options and neighborhood corridor presets.');
+  };
+
+  const handleSaveCurrencyAndDesks = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSaveSiteControlConfig({
+      ...siteControlConfig,
+      currency: {
+        ...currencyDraft,
+        kesPerUsd:
+          Number.isFinite(currencyDraft.kesPerUsd) && currencyDraft.kesPerUsd > 0
+            ? Math.round(currencyDraft.kesPerUsd * 100) / 100
+            : SITE_CONFIG.kesPerUsd,
+      },
+      desks: {
+        ...desksDraft,
+        responseSlaMinutes:
+          Number.isFinite(desksDraft.responseSlaMinutes) &&
+          desksDraft.responseSlaMinutes > 0
+            ? Math.round(desksDraft.responseSlaMinutes)
+            : SITE_CONFIG.responseSlaMinutes,
+        siteOrigin:
+          desksDraft.siteOrigin.trim().replace(/\/+$/, '') ||
+          SITE_CONFIG.siteOrigin,
+      },
+    });
+    showToastFeedback('Saved KES/USD exchange rate, WhatsApp desks, and canonical origin.');
   };
 
   const filteredInventory = useMemo(() => {
     const q = inventorySearch.trim().toLowerCase();
     return liveProperties.filter((p) => {
+      const pStatus = resolveListingStatus(p);
+      if (statusFilter !== 'all' && pStatus !== statusFilter) {
+        return false;
+      }
       if (inventoryCategory !== 'all' && p.category !== inventoryCategory) {
         return false;
       }
@@ -551,7 +864,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
         p.landmarkSummary.toLowerCase().includes(q)
       );
     });
-  }, [inventoryCategory, inventorySearch, liveProperties]);
+  }, [inventoryCategory, inventorySearch, liveProperties, statusFilter]);
 
   if (!isUnlocked) {
     return (
@@ -567,7 +880,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 Pamaker Agent Studio
               </h1>
               <p className="text-xs text-[#54575F]">
-                Internal Listing &amp; Smart Caption Management Portal
+                Production Control Plane &amp; Listing Management
               </p>
             </div>
           </div>
@@ -606,7 +919,10 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </p>
               )}
               <p className="text-[11px] text-[#54575F] mt-2">
-                Default demo PIN: <code className="font-mono text-[#1B5E3A]">{SITE_CONFIG.adminPin}</code>
+                Default demo PIN:{' '}
+                <code className="font-mono text-[#1B5E3A]">
+                  {SITE_CONFIG.adminPin}
+                </code>
               </p>
             </div>
 
@@ -616,7 +932,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
               >
                 <Unlock className="w-4 h-4" aria-hidden="true" />
-                <span>Unlock Listing Studio</span>
+                <span>Unlock Control Plane</span>
               </button>
               <button
                 type="button"
@@ -632,84 +948,213 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     );
   }
 
+  const jumpToWarningSection = (
+    section: 'listings' | 'hero' | 'filters' | 'currency' | 'desks'
+  ) => {
+    if (section === 'listings') setActiveTab('listings');
+    else if (section === 'hero') setActiveTab('hero');
+    else if (section === 'filters') setActiveTab('filters');
+    else setActiveTab('currency_desks');
+  };
+
   return (
     <main id="main-content" className="flex-1 bg-[#FAF9F6] pb-16">
       <SeoHead noIndex />
 
-      {/* Studio Header */}
-      <section className="bg-[#14452B] text-white border-b border-[#C89B3C]/35 py-7">
-        <div className="max-w-[1600px] mx-auto px-4 lg:px-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={onBackToProperties}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D9B45B] hover:underline"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Back to Public Search</span>
-            </button>
-            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-white">
-              Pamaker Homes Listing Studio
-            </h1>
-            <p className="text-xs text-[#C9D8CE] tabular-nums">
-              {liveProperties.length} live listings · {studioState.customListings.length}{' '}
-              studio-added · {Object.keys(studioState.overrides).length} modified
-            </p>
+      {/* Control Plane Summary Header */}
+      <section className="bg-[#14452B] text-white border-b border-[#C89B3C]/35 py-6 sm:py-7">
+        <div className="max-w-[1600px] mx-auto px-4 lg:px-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={onBackToProperties}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D9B45B] hover:underline"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Back to Public Search</span>
+              </button>
+              <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-white">
+                Pamaker Homes Control Plane
+              </h1>
+              <p className="text-xs text-[#C9D8CE] tabular-nums">
+                {statusCounts.active} public active · {statusCounts.total} total inventory ·{' '}
+                {studioState.customListings.length} studio-added ·{' '}
+                {Object.keys(studioState.overrides).length} modified
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleExport('ts')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#141517] bg-[#C89B3C] hover:bg-[#D9B45B] rounded-lg transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Export Control TS</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExport('json')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors"
+              >
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Export JSON</span>
+              </button>
+              <button
+                type="button"
+                disabled={!hasRollback}
+                onClick={() => {
+                  onRollbackSiteControlConfig();
+                  showToastFeedback(
+                    'Rolled back site configuration to previous saved snapshot.'
+                  );
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E7EFEA] bg-white/5 hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed border border-white/15 rounded-lg transition-colors"
+              >
+                <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Rollback Config</span>
+              </button>
+              {!confirmReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E7EFEA] bg-white/5 hover:bg-white/15 border border-white/15 rounded-lg transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Reset Defaults</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetAllControlPlane();
+                    setConfirmReset(false);
+                    setFormFeedback(
+                      'Reset inventory and site controls back to repository defaults.'
+                    );
+                    showToastFeedback(
+                      'Reset inventory and site configuration to defaults.'
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg transition-colors"
+                >
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Confirm Reset All</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleLock}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E7EFEA] hover:text-white rounded-lg"
+              >
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Lock</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleExport('ts')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#141517] bg-[#C89B3C] hover:bg-[#D9B45B] rounded-lg transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Export properties.ts</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleExport('json')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors"
-            >
-              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Export JSON</span>
-            </button>
-            {!confirmReset ? (
-              <button
-                type="button"
-                onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E7EFEA] bg-white/5 hover:bg-white/15 border border-white/15 rounded-lg transition-colors"
-              >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Reset Defaults</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  onResetStudioState();
-                  setConfirmReset(false);
-                  setFormFeedback('Reset live inventory back to synced repository assets.');
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg transition-colors"
-              >
-                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Confirm Reset All</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleLock}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E7EFEA] hover:text-white rounded-lg"
-            >
-              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Lock</span>
-            </button>
+          {/* Live Portfolio Status & Config KPI Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9D8CE]">
+                Active Public
+              </p>
+              <p className="text-lg font-bold text-[#7FD1B9] tabular-nums">
+                {statusCounts.active}
+              </p>
+            </div>
+            <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9D8CE]">
+                Sold
+              </p>
+              <p className="text-lg font-bold text-white tabular-nums">
+                {statusCounts.sold}
+              </p>
+            </div>
+            <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9D8CE]">
+                Rented
+              </p>
+              <p className="text-lg font-bold text-white tabular-nums">
+                {statusCounts.rented}
+              </p>
+            </div>
+            <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9D8CE]">
+                Booked
+              </p>
+              <p className="text-lg font-bold text-white tabular-nums">
+                {statusCounts.booked}
+              </p>
+            </div>
+            <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9D8CE]">
+                Draft
+              </p>
+              <p className="text-lg font-bold text-white tabular-nums">
+                {statusCounts.draft}
+              </p>
+            </div>
+            <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9D8CE]">
+                Hero Slides
+              </p>
+              <p className="text-lg font-bold text-[#D9B45B] tabular-nums">
+                {activeHeroSlidesCount} active
+              </p>
+            </div>
+            <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5 col-span-2 sm:col-span-2 lg:col-span-1">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9D8CE]">
+                FX Rate
+              </p>
+              <p className="text-sm font-bold text-white tabular-nums mt-0.5">
+                1 USD = KES {activeRate}
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 pt-6 space-y-8">
+      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 pt-5 space-y-6">
+        {/* Validation Warnings Banner */}
+        {validationWarnings.length > 0 && (
+          <section
+            aria-label="Configuration validation warnings"
+            className="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2"
+          >
+            <div className="flex items-center gap-2 text-xs font-semibold text-amber-950">
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+              <span>
+                {validationWarnings.length} Control Plane Validation{' '}
+                {validationWarnings.length === 1 ? 'Warning' : 'Warnings'}
+              </span>
+            </div>
+            <ul className="space-y-1.5 text-xs">
+              {validationWarnings.map((w) => (
+                <li
+                  key={w.id}
+                  className="flex flex-wrap items-center justify-between gap-2 text-amber-900"
+                >
+                  <span>
+                    <strong className="uppercase font-mono text-[10px] mr-1.5">
+                      [{w.severity}]
+                    </strong>
+                    {w.message}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => jumpToWarningSection(w.section)}
+                    className="text-[11px] font-semibold text-[#1B5E3A] hover:underline shrink-0"
+                  >
+                    Review in {w.section}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {exportFeedback && (
           <div
             role="status"
@@ -720,811 +1165,1739 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Smart Caption Parser + Multi-Image Gallery Curator */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Smart Instagram Caption Parser */}
-            <section className="bg-white border border-[#E4E2DD] rounded-xl p-5 space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-editorial text-xl font-semibold text-[#141517] flex items-center gap-2">
-                    <Wand2 className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />
-                    <span>Smart Instagram Caption Parser</span>
-                  </h2>
-                  <p className="text-xs text-[#54575F] mt-0.5">
-                    Paste raw <code className="font-mono">listing.txt</code> captions. Multi-unit bedroom tiers and Rent+Sale offers split automatically.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setRawCaption(SAMPLE_MULTI_UNIT_CAPTION)}
-                  className="text-[11px] font-semibold text-[#1B5E3A] hover:underline shrink-0"
-                >
-                  Load Sample
-                </button>
-              </div>
+        {/* Section Tabs */}
+        <div
+          role="tablist"
+          aria-label="Control plane sections"
+          className="flex flex-wrap items-center gap-2 border-b border-[#E4E2DD] pb-3"
+        >
+          {(
+            [
+              {
+                id: 'listings',
+                label: 'Listings & Statuses',
+                icon: <Layers className="w-4 h-4" aria-hidden="true" />,
+              },
+              {
+                id: 'hero',
+                label: 'Hero & Copy',
+                icon: <LayoutTemplate className="w-4 h-4" aria-hidden="true" />,
+              },
+              {
+                id: 'filters',
+                label: 'Filters & Corridors',
+                icon: <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />,
+              },
+              {
+                id: 'currency_desks',
+                label: 'Currency & Desks',
+                icon: <DollarSign className="w-4 h-4" aria-hidden="true" />,
+              },
+            ] as const
+          ).map((tab) => {
+            const isSelected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg border transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#14452B] text-white border-[#14452B]'
+                    : 'bg-white text-[#141517] border-[#E4E2DD] hover:border-[#1B5E3A]/50 hover:bg-[#F3F8F5]'
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
-              <div className="space-y-3">
-                <div>
-                  <label
-                    htmlFor="admin-ref-prefix"
-                    className="block text-[11px] font-medium text-[#54575F] mb-1"
-                  >
-                    Reference Code Prefix
-                  </label>
-                  <input
-                    id="admin-ref-prefix"
-                    name="refPrefix"
-                    type="text"
-                    value={refPrefix}
-                    onChange={(e) => setRefPrefix(e.target.value)}
-                    className="w-full h-9 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="admin-caption-input"
-                    className="block text-[11px] font-medium text-[#54575F] mb-1"
-                  >
-                    Raw Caption (KES / USD / Location / Amenities)
-                  </label>
-                  <textarea
-                    id="admin-caption-input"
-                    name="rawCaption"
-                    rows={6}
-                    value={rawCaption}
-                    onChange={(e) => setRawCaption(e.target.value)}
-                    placeholder="Paste Instagram caption here..."
-                    className="w-full p-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A] leading-relaxed"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleParseCaption}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#C89B3C]" aria-hidden="true" />
-                  <span>Auto-Parse &amp; Fill Form</span>
-                </button>
-              </div>
-
-              {parsedSplits.length > 1 && (
-                <div className="p-3.5 bg-[#F3F8F5] border border-[#1B5E3A]/25 rounded-xl space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#14452B] inline-flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{parsedSplits.length} Split Units Detected</span>
-                    </span>
+        {/* TAB 1: LISTINGS & STATUSES */}
+        {activeTab === 'listings' && (
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Smart Caption Parser + Multi-Image Gallery Curator */}
+              <div className="lg:col-span-5 space-y-6">
+                <section className="bg-white border border-[#E4E2DD] rounded-xl p-5 space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="font-editorial text-xl font-semibold text-[#141517] flex items-center gap-2">
+                        <Wand2 className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />
+                        <span>Smart Instagram Caption Parser</span>
+                      </h2>
+                      <p className="text-xs text-[#54575F] mt-0.5">
+                        Paste raw <code className="font-mono">listing.txt</code> captions. Multi-unit bedroom tiers and Rent+Sale offers split automatically.
+                      </p>
+                    </div>
                     <button
                       type="button"
-                      onClick={handlePublishAllSplits}
-                      className="px-2.5 py-1 text-[11px] font-semibold bg-[#1B5E3A] text-white rounded-md hover:bg-[#14452B]"
+                      onClick={() => setRawCaption(SAMPLE_MULTI_UNIT_CAPTION)}
+                      className="text-[11px] font-semibold text-[#1B5E3A] hover:underline shrink-0"
                     >
-                      Publish All {parsedSplits.length} Splits
+                      Load Sample
                     </button>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {parsedSplits.map((split, idx) => (
-                      <button
-                        key={split.refCode}
-                        type="button"
-                        onClick={() => handleSelectSplitDraft(idx)}
-                        className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors ${
-                          idx === activeSplitIdx
-                            ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
-                            : 'bg-white text-[#141517] border-[#E4E2DD] hover:border-[#1B5E3A]'
-                        }`}
+
+                  <div className="space-y-3">
+                    <div>
+                      <label
+                        htmlFor="admin-ref-prefix"
+                        className="block text-[11px] font-medium text-[#54575F] mb-1"
                       >
-                        {split.refCode} · {split.unitLabel ?? `${split.bedrooms ?? ''} Bed`}
+                        Reference Code Prefix
+                      </label>
+                      <input
+                        id="admin-ref-prefix"
+                        name="refPrefix"
+                        type="text"
+                        value={refPrefix}
+                        onChange={(e) => setRefPrefix(e.target.value)}
+                        className="w-full h-9 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="admin-caption-input"
+                        className="block text-[11px] font-medium text-[#54575F] mb-1"
+                      >
+                        Raw Caption (KES / USD / Location / Amenities)
+                      </label>
+                      <textarea
+                        id="admin-caption-input"
+                        name="rawCaption"
+                        rows={6}
+                        value={rawCaption}
+                        onChange={(e) => setRawCaption(e.target.value)}
+                        placeholder="Paste Instagram caption here..."
+                        className="w-full p-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A] leading-relaxed"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleParseCaption}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#C89B3C]" aria-hidden="true" />
+                      <span>Auto-Parse &amp; Fill Form</span>
+                    </button>
+                  </div>
+
+                  {parsedSplits.length > 1 && (
+                    <div className="p-3.5 bg-[#F3F8F5] border border-[#1B5E3A]/25 rounded-xl space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#14452B] inline-flex items-center gap-1.5">
+                          <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{parsedSplits.length} Split Units Detected</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handlePublishAllSplits}
+                          className="px-2.5 py-1 text-[11px] font-semibold bg-[#1B5E3A] text-white rounded-md hover:bg-[#14452B]"
+                        >
+                          Publish All {parsedSplits.length} Splits
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {parsedSplits.map((split, idx) => (
+                          <button
+                            key={split.refCode}
+                            type="button"
+                            onClick={() => handleSelectSplitDraft(idx)}
+                            className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors ${
+                              idx === activeSplitIdx
+                                ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
+                                : 'bg-white text-[#141517] border-[#E4E2DD] hover:border-[#1B5E3A]'
+                            }`}
+                          >
+                            {split.refCode} ·{' '}
+                            {split.unitLabel ?? `${split.bedrooms ?? ''} Bed`}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+
+                {/* Multi-Image Upload & Cover Curator */}
+                <section className="bg-white border border-[#E4E2DD] rounded-xl p-5 space-y-4">
+                  <div>
+                    <h2 className="font-editorial text-xl font-semibold text-[#141517] flex items-center gap-2">
+                      <ImagePlus className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />
+                      <span>Gallery Uploader &amp; Cover Curator</span>
+                    </h2>
+                    <p className="text-xs text-[#54575F] mt-0.5">
+                      Upload local photos or paste URLs. Index 0 is used as the primary card thumbnail.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-2.5">
+                    <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-[#D5D2CA] hover:border-[#1B5E3A] rounded-xl bg-[#FAF9F6] text-xs font-semibold text-[#1B5E3A] cursor-pointer transition-colors">
+                      <ImagePlus className="w-4 h-4" aria-hidden="true" />
+                      <span>Upload Property Images (.webp, .jpg, .png)</span>
+                      <input
+                        name="galleryFiles"
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleUploadFiles}
+                        className="sr-only"
+                      />
+                    </label>
+
+                    <div className="flex gap-2">
+                      <input
+                        name="imageUrl"
+                        type="url"
+                        value={imageUrlInput}
+                        onChange={(e) => setImageUrlInput(e.target.value)}
+                        placeholder="Or paste image path / URL..."
+                        aria-label="Paste image path or URL"
+                        className="flex-1 h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddImageUrl}
+                        className="px-3 h-9 text-xs font-semibold bg-[#F2F0EB] hover:bg-[#E4E2DD] text-[#141517] rounded-lg transition-colors"
+                      >
+                        Add URL
                       </button>
-                    ))}
+                    </div>
+                  </div>
+
+                  {galleryUrls.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {galleryUrls.map((url, idx) => (
+                        <div
+                          key={`${url.slice(0, 32)}-${idx}`}
+                          className={`border rounded-lg overflow-hidden bg-[#FAF9F6] ${
+                            idx === 0
+                              ? 'border-[#C89B3C] ring-1 ring-[#C89B3C]'
+                              : 'border-[#E4E2DD]'
+                          }`}
+                        >
+                          <div className="relative aspect-[16/10] bg-[#EFECE4]">
+                            <img
+                              src={url}
+                              alt={`Listing upload ${idx + 1}`}
+                              width={320}
+                              height={200}
+                              className="w-full h-full object-cover"
+                            />
+                            {idx === 0 && (
+                              <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[10px] font-semibold bg-[#C89B3C] text-[#141517] rounded">
+                                Primary Cover
+                              </span>
+                            )}
+                          </div>
+                          <div className="p-1.5 flex items-center justify-between gap-1">
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => moveGalleryImage(idx, -1)}
+                                disabled={idx === 0}
+                                aria-label={`Move photo ${idx + 1} left`}
+                                className="p-1 rounded hover:bg-[#E4E2DD] disabled:opacity-35"
+                              >
+                                <ArrowLeft className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveGalleryImage(idx, 1)}
+                                disabled={idx === galleryUrls.length - 1}
+                                aria-label={`Move photo ${idx + 1} right`}
+                                className="p-1 rounded hover:bg-[#E4E2DD] disabled:opacity-35"
+                              >
+                                <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                              {idx !== 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setPrimaryCover(idx)}
+                                  aria-label={`Set photo ${idx + 1} as cover`}
+                                  title="Set as primary cover"
+                                  className="p-1 rounded text-[#1B5E3A] hover:bg-[#E4E2DD]"
+                                >
+                                  <Star className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeGalleryImage(idx)}
+                              aria-label={`Remove photo ${idx + 1}`}
+                              className="p-1 rounded text-red-700 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-3 h-3" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-[#54575F] italic">
+                      No custom photos staged yet. If publishing new without uploads, a fallback placeholder is attached until photos are added.
+                    </p>
+                  )}
+                </section>
+              </div>
+
+              {/* Right Column: Listing Editor Form */}
+              <form
+                method="post"
+                onSubmit={handleSaveListing}
+                className="lg:col-span-7 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E2DD] pb-3">
+                  <div>
+                    <h2 className="font-editorial text-xl font-semibold text-[#141517]">
+                      {editingPropertyId
+                        ? `Editing Listing (${draft.refCode})`
+                        : 'Publish New Property Listing'}
+                    </h2>
+                    <p className="text-xs text-[#54575F]">
+                      Active listings sync immediately across Search, Map, Hero, and SEO JSON-LD; Sold/Rented/Booked/Draft listings stay hidden publicly.
+                    </p>
+                  </div>
+                  {editingPropertyId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingPropertyId(null);
+                        setDraft(createEmptyDraft('PM-NEW', activeRate));
+                        setGalleryUrls([]);
+                      }}
+                      className="text-xs font-semibold text-[#1B5E3A] hover:underline"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                {formFeedback && (
+                  <div
+                    role="status"
+                    className="p-3 bg-[#F3F8F5] border border-[#1B5E3A]/25 rounded-lg text-xs font-medium text-[#14452B]"
+                  >
+                    {formFeedback}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                  <div className="sm:col-span-8">
+                    <label
+                      htmlFor="studio-title"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Property Headline *
+                    </label>
+                    <input
+                      id="studio-title"
+                      name="title"
+                      type="text"
+                      required
+                      value={draft.title}
+                      onChange={(e) => {
+                        const nextTitle = e.target.value;
+                        setDraft((prev) => ({
+                          ...prev,
+                          title: nextTitle,
+                          slug: editingPropertyId
+                            ? prev.slug
+                            : slugifyText(`${nextTitle}-${prev.refCode}`),
+                        }));
+                      }}
+                      placeholder="e.g. 4-Bedroom All En-Suite Villa to Let in Old Kitisuru"
+                      className="w-full h-10 px-3 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-4">
+                    <label
+                      htmlFor="studio-ref"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Reference Code
+                    </label>
+                    <input
+                      id="studio-ref"
+                      name="refCode"
+                      type="text"
+                      value={draft.refCode}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, refCode: e.target.value }))
+                      }
+                      className="w-full h-10 px-3 text-sm font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label
+                      htmlFor="studio-purpose"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Transaction Type
+                    </label>
+                    <select
+                      id="studio-purpose"
+                      name="purpose"
+                      value={draft.purpose}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          purpose: e.target.value as Exclude<ListingPurpose, 'all'>,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    >
+                      <option value="sale">For Sale</option>
+                      <option value="rent">To Let / Rent</option>
+                      <option value="short-stay">Airbnb / Short-Stay</option>
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label
+                      htmlFor="studio-category"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Property Vertical
+                    </label>
+                    <select
+                      id="studio-category"
+                      name="category"
+                      value={draft.category}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          category: e.target.value as Exclude<PropertyCategory, 'all'>,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    >
+                      {CATEGORY_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label
+                      htmlFor="studio-lifecycle-status"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Lifecycle Status
+                    </label>
+                    <select
+                      id="studio-lifecycle-status"
+                      name="listingStatus"
+                      value={draft.listingStatus}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          listingStatus: e.target.value as ListingStatus,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs font-semibold bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    >
+                      {LISTING_STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {LISTING_STATUS_META[status].label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label
+                      htmlFor="studio-status"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Marketing Tag
+                    </label>
+                    <select
+                      id="studio-status"
+                      name="statusLabel"
+                      value={draft.statusLabel}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, statusLabel: e.target.value }))
+                      }
+                      className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    >
+                      {MARKETING_TAG_OPTIONS.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-6">
+                    <label
+                      htmlFor="studio-node"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Neighborhood Node
+                    </label>
+                    <select
+                      id="studio-node"
+                      name="locationNode"
+                      value={
+                        (KENYAN_NODES as readonly string[]).includes(draft.locationNode)
+                          ? draft.locationNode
+                          : 'Westlands'
+                      }
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, locationNode: e.target.value }))
+                      }
+                      className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    >
+                      {KENYAN_NODES.map((node) => (
+                        <option key={node} value={node}>
+                          {node}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-6">
+                    <label
+                      htmlFor="studio-landmark"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Landmark / Road Summary
+                    </label>
+                    <input
+                      id="studio-landmark"
+                      name="landmarkSummary"
+                      type="text"
+                      value={draft.landmarkSummary}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          landmarkSummary: e.target.value,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-4">
+                    <label
+                      htmlFor="studio-currency"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Native Listing Currency
+                    </label>
+                    <select
+                      id="studio-currency"
+                      name="primaryCurrency"
+                      value={draft.primaryCurrency}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          primaryCurrency: e.target.value as CurrencyCode,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    >
+                      <option value="KES">KES (Kenyan Shilling)</option>
+                      <option value="USD">USD (US Dollar Native)</option>
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-4">
+                    <label
+                      htmlFor="studio-price-kes"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Price (KES) · FX 1 USD = {activeRate}
+                    </label>
+                    <input
+                      id="studio-price-kes"
+                      name="priceKes"
+                      type="number"
+                      min={0}
+                      value={draft.priceKes}
+                      onChange={(e) => handlePriceKesChange(Number(e.target.value))}
+                      className="w-full h-10 px-3 text-xs font-mono tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-4">
+                    <label
+                      htmlFor="studio-price-usd"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Price (USD)
+                    </label>
+                    <input
+                      id="studio-price-usd"
+                      name="priceUsd"
+                      type="number"
+                      min={0}
+                      value={draft.priceUsd}
+                      onChange={(e) => handlePriceUsdChange(Number(e.target.value))}
+                      className="w-full h-10 px-3 text-xs font-mono tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label
+                      htmlFor="studio-beds"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Bedrooms
+                    </label>
+                    <input
+                      id="studio-beds"
+                      name="bedrooms"
+                      type="number"
+                      min={0}
+                      value={draft.bedrooms ?? ''}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          bedrooms: e.target.value ? Number(e.target.value) : undefined,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label
+                      htmlFor="studio-baths"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Bathrooms
+                    </label>
+                    <input
+                      id="studio-baths"
+                      name="bathrooms"
+                      type="number"
+                      min={0}
+                      value={draft.bathrooms ?? ''}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          bathrooms: e.target.value ? Number(e.target.value) : undefined,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label
+                      htmlFor="studio-sqft"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Area (Sq. Ft.)
+                    </label>
+                    <input
+                      id="studio-sqft"
+                      name="floorAreaSqft"
+                      type="number"
+                      min={0}
+                      value={draft.floorAreaSqft ?? ''}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          floorAreaSqft: e.target.value
+                            ? Number(e.target.value)
+                            : undefined,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label
+                      htmlFor="studio-acres"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Land (Acres)
+                    </label>
+                    <input
+                      id="studio-acres"
+                      name="landAcres"
+                      type="number"
+                      step="0.05"
+                      min={0}
+                      value={draft.landAcres ?? ''}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          landAcres: e.target.value
+                            ? Number(e.target.value)
+                            : undefined,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-12">
+                    <p className="text-[11px] font-medium text-[#54575F] mb-2">
+                      Kenyan Infrastructure &amp; Estate Features
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                      {(
+                        [
+                          ['allEnsuite', 'All En-Suite'],
+                          ['dsq', 'DSQ Included'],
+                          ['borehole', 'Borehole'],
+                          ['backupGenerator', 'Backup Gen'],
+                          ['swimmingPool', 'Pool'],
+                          ['gym', 'Gym'],
+                          ['lift', 'High-Speed Lift'],
+                          ['gatedCommunity', 'Gated Estate'],
+                          ['furnished', 'Furnished'],
+                          ['offPlan', 'Off-Plan'],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <label
+                          key={key}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            name={key}
+                            checked={Boolean(draft[key])}
+                            onChange={(e) =>
+                              setDraft((prev) => ({
+                                ...prev,
+                                [key]: e.target.checked,
+                              }))
+                            }
+                            className="accent-[#1B5E3A]"
+                          />
+                          <span className="text-[11px] text-[#141517]">{label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-12">
+                    <label
+                      htmlFor="studio-description"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Editorial Description (Clean Copy)
+                    </label>
+                    <textarea
+                      id="studio-description"
+                      name="description"
+                      rows={4}
+                      value={draft.description}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, description: e.target.value }))
+                      }
+                      placeholder="Write concise architectural & investment summary..."
+                      className="w-full p-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A] leading-relaxed"
+                    />
                   </div>
                 </div>
-              )}
-            </section>
 
-            {/* Multi-Image Upload & Cover Curator */}
-            <section className="bg-white border border-[#E4E2DD] rounded-xl p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-[#E4E2DD]">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {editingPropertyId
+                        ? 'Save Listing Changes'
+                        : 'Publish Listing Live'}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Live Inventory Management Table with Status Tabs & Inline Lifecycle Controls */}
+            <section className="bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-editorial text-xl font-semibold text-[#141517]">
+                    Portfolio Inventory &amp; Lifecycle Controls ({filteredInventory.length})
+                  </h2>
+                  <p className="text-xs text-[#54575F]">
+                    Mark listings Sold, Rented, Booked, or Draft to automatically hide them from public grids, maps, corridors &amp; hero, or reactivate anytime.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    name="inventorySearch"
+                    type="search"
+                    value={inventorySearch}
+                    onChange={(e) => setInventorySearch(e.target.value)}
+                    placeholder="Filter ref, location, title..."
+                    aria-label="Filter inventory table"
+                    className="h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  />
+                  <select
+                    name="inventoryCategory"
+                    value={inventoryCategory}
+                    onChange={(e) =>
+                      setInventoryCategory(e.target.value as PropertyCategory)
+                    }
+                    aria-label="Filter inventory by vertical"
+                    className="h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  >
+                    <option value="all">All Verticals</option>
+                    {CATEGORY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Status Filter Tabs */}
+              <div
+                role="group"
+                aria-label="Filter inventory by lifecycle status"
+                className="flex flex-wrap items-center gap-1.5 pt-1"
+              >
+                {(
+                  [
+                    { key: 'all', label: `All (${statusCounts.total})` },
+                    { key: 'active', label: `Active (${statusCounts.active})` },
+                    { key: 'sold', label: `Sold (${statusCounts.sold})` },
+                    { key: 'rented', label: `Rented (${statusCounts.rented})` },
+                    { key: 'booked', label: `Booked (${statusCounts.booked})` },
+                    { key: 'draft', label: `Draft (${statusCounts.draft})` },
+                  ] as const
+                ).map((tab) => {
+                  const pressed = statusFilter === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      aria-pressed={pressed}
+                      onClick={() => setStatusFilter(tab.key)}
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer tabular-nums ${
+                        pressed
+                          ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
+                          : 'bg-[#FAF9F6] text-[#141517] border-[#E4E2DD] hover:border-[#1B5E3A]/45'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E4E2DD] text-[11px] font-mono uppercase text-[#54575F]">
+                      <th className="py-2.5 pr-3">Property</th>
+                      <th className="py-2.5 px-3">Ref</th>
+                      <th className="py-2.5 px-3">Location</th>
+                      <th className="py-2.5 px-3">Price</th>
+                      <th className="py-2.5 px-3">Lifecycle Status</th>
+                      <th className="py-2.5 px-3">Tag</th>
+                      <th className="py-2.5 px-3">Hero</th>
+                      <th className="py-2.5 pl-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F2F0EB]">
+                    {filteredInventory.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={8}
+                          className="py-8 text-center text-xs text-[#54575F]"
+                        >
+                          No listings match the selected status tab and search filters.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredInventory.map((prop) => {
+                        const status = resolveListingStatus(prop);
+                        const statusMeta = LISTING_STATUS_META[status];
+                        const inHero =
+                          siteControlConfig.hero.slidePropertyIds.includes(prop.id) ||
+                          siteControlConfig.hero.slidePropertyIds.includes(
+                            prop.refCode
+                          );
+                        return (
+                          <tr key={prop.id} className="hover:bg-[#FAF9F6]">
+                            <td className="py-2.5 pr-3">
+                              <div className="flex items-center gap-2.5 min-w-[210px]">
+                                <img
+                                  src={prop.imageUrl}
+                                  alt=""
+                                  width={48}
+                                  height={36}
+                                  className="w-12 h-9 object-cover rounded bg-[#EFECE4] shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <span className="font-semibold text-[#141517] line-clamp-1 block">
+                                    {prop.title}
+                                  </span>
+                                  <span className="text-[10px] uppercase tracking-wide text-[#54575F]">
+                                    {prop.category} · {prop.purpose}
+                                  </span>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3 font-mono text-[#1B5E3A] whitespace-nowrap">
+                              {prop.refCode}
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              {prop.locationNode}
+                            </td>
+                            <td className="py-2.5 px-3 font-semibold tabular-nums whitespace-nowrap">
+                              {formatPropertyPrice(prop, currency)}
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={`px-2 py-0.5 text-[10px] font-semibold rounded border ${statusMeta.badgeClass}`}
+                                >
+                                  {statusMeta.shortLabel}
+                                </span>
+                                <select
+                                  name={`lifecycle-${prop.refCode}`}
+                                  value={status}
+                                  onChange={(e) =>
+                                    handleLifecycleStatusChange(
+                                      prop.id,
+                                      e.target.value as ListingStatus
+                                    )
+                                  }
+                                  aria-label={`Lifecycle status for ${prop.refCode}`}
+                                  className="h-7 px-1.5 text-[11px] bg-white border border-[#E4E2DD] rounded cursor-pointer"
+                                >
+                                  {LISTING_STATUSES.map((st) => (
+                                    <option key={st} value={st}>
+                                      {LISTING_STATUS_META[st].shortLabel}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <select
+                                name={`status-${prop.refCode}`}
+                                value={prop.statusLabel ?? 'Verified Listing'}
+                                onChange={(e) =>
+                                  handleMarketingTagChange(prop.id, e.target.value)
+                                }
+                                aria-label={`Marketing tag for ${prop.refCode}`}
+                                className="h-7 px-2 text-[11px] bg-white border border-[#E4E2DD] rounded"
+                              >
+                                {MARKETING_TAG_OPTIONS.map((s) => (
+                                  <option key={s} value={s}>
+                                    {s}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              <button
+                                type="button"
+                                disabled={status !== 'active' && !inHero}
+                                onClick={() => handleToggleHeroMembership(prop)}
+                                aria-label={
+                                  inHero
+                                    ? `Remove ${prop.refCode} from hero slides`
+                                    : `Add ${prop.refCode} to hero slides`
+                                }
+                                className={`px-2 py-1 text-[11px] font-semibold rounded border transition-colors ${
+                                  inHero
+                                    ? 'bg-[#C89B3C] text-[#141517] border-[#C89B3C]'
+                                    : 'bg-white text-[#54575F] border-[#E4E2DD] hover:border-[#1B5E3A] hover:text-[#1B5E3A] disabled:opacity-40'
+                                }`}
+                              >
+                                {inHero ? 'In Hero' : '+ Hero'}
+                              </button>
+                            </td>
+                            <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1.5">
+                                <Link
+                                  to={`/property/${prop.slug}`}
+                                  aria-label={`View ${prop.refCode}`}
+                                  className="p-1.5 text-[#54575F] hover:text-[#1B5E3A] rounded hover:bg-[#F2F0EB]"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditExisting(prop)}
+                                  aria-label={`Edit ${prop.refCode}`}
+                                  className="p-1.5 text-[#1B5E3A] rounded hover:bg-[#F2F0EB]"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteListing(prop.id)}
+                                  aria-label={`Delete ${prop.refCode}`}
+                                  className="p-1.5 text-red-700 rounded hover:bg-red-50"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* TAB 2: HERO & COPY */}
+        {activeTab === 'hero' && (
+          <form
+            method="post"
+            onSubmit={handleSaveHeroSection}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          >
+            {/* Left: Ordered Hero Showcase Slides */}
+            <section className="lg:col-span-6 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-4">
               <div>
-                <h2 className="font-editorial text-xl font-semibold text-[#141517] flex items-center gap-2">
-                  <ImagePlus className="w-4 h-4 text-[#1B5E3A]" aria-hidden="true" />
-                  <span>Gallery Uploader &amp; Cover Curator</span>
+                <h2 className="font-editorial text-xl font-semibold text-[#141517]">
+                  Hero Showcase Listings ({heroDraft.slidePropertyIds.length})
                 </h2>
                 <p className="text-xs text-[#54575F] mt-0.5">
-                  Upload local photos or paste URLs. Index 0 is used as the primary card thumbnail.
+                  Select and order active properties featured in the public hero spotlight. Non-active properties are filtered out automatically.
                 </p>
               </div>
 
-              <div className="flex flex-col gap-2.5">
-                <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-[#D5D2CA] hover:border-[#1B5E3A] rounded-xl bg-[#FAF9F6] text-xs font-semibold text-[#1B5E3A] cursor-pointer transition-colors">
-                  <ImagePlus className="w-4 h-4" aria-hidden="true" />
-                  <span>Upload Property Images (.webp, .jpg, .png)</span>
-                  <input
-                    name="galleryFiles"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleUploadFiles}
-                    className="sr-only"
-                  />
-                </label>
+              <div className="space-y-2.5">
+                {heroDraft.slidePropertyIds.length === 0 ? (
+                  <p className="text-xs text-[#54575F] p-4 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
+                    No explicit slides selected — public hero will display the top active properties.
+                  </p>
+                ) : (
+                  heroDraft.slidePropertyIds.map((idOrRef, idx) => {
+                    const matched = propertyLookup.get(idOrRef);
+                    const matchedStatus = matched
+                      ? resolveListingStatus(matched)
+                      : 'draft';
+                    const isInactive = !matched || matchedStatus !== 'active';
 
-                <div className="flex gap-2">
-                  <input
-                    name="imageUrl"
-                    type="url"
-                    value={imageUrlInput}
-                    onChange={(e) => setImageUrlInput(e.target.value)}
-                    placeholder="Or paste image path / URL..."
-                    aria-label="Paste image path or URL"
-                    className="flex-1 h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddImageUrl}
-                    className="px-3 h-9 text-xs font-semibold bg-[#F2F0EB] hover:bg-[#E4E2DD] text-[#141517] rounded-lg transition-colors"
+                    return (
+                      <div
+                        key={`${idOrRef}-${idx}`}
+                        className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border ${
+                          isInactive
+                            ? 'bg-amber-50 border-amber-300'
+                            : 'bg-[#FAF9F6] border-[#E4E2DD]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xs font-mono text-[#54575F] w-5 text-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          {matched && (
+                            <img
+                              src={matched.imageUrl}
+                              alt=""
+                              width={48}
+                              height={36}
+                              className="w-12 h-9 object-cover rounded shrink-0 bg-[#EFECE4]"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[#141517] truncate">
+                              {matched
+                                ? `${matched.refCode} · ${matched.title}`
+                                : `Missing ID: ${idOrRef}`}
+                            </p>
+                            <p className="text-[11px] text-[#54575F]">
+                              {matched
+                                ? `${matched.locationNode} · ${
+                                    isInactive
+                                      ? `Hidden publicly (${LISTING_STATUS_META[matchedStatus].shortLabel})`
+                                      : 'Active in Hero'
+                                  }`
+                                : 'Listing not found in inventory'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => handleMoveHeroSlide(idx, -1)}
+                            aria-label={`Move hero slide ${idx + 1} up`}
+                            className="p-1.5 rounded border border-[#E4E2DD] bg-white hover:bg-[#F2F0EB] disabled:opacity-40"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === heroDraft.slidePropertyIds.length - 1}
+                            onClick={() => handleMoveHeroSlide(idx, 1)}
+                            aria-label={`Move hero slide ${idx + 1} down`}
+                            className="p-1.5 rounded border border-[#E4E2DD] bg-white hover:bg-[#F2F0EB] disabled:opacity-40"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveHeroSlide(idx)}
+                            aria-label={`Remove hero slide ${idx + 1}`}
+                            className="p-1.5 rounded border border-red-200 bg-white text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="pt-2 border-t border-[#E4E2DD] flex flex-wrap gap-2">
+                <select
+                  aria-label="Select active listing to add to hero"
+                  value={heroSlideAddId || activeAddableHeroProps[0]?.id || ''}
+                  onChange={(e) => setHeroSlideAddId(e.target.value)}
+                  className="flex-1 min-w-[200px] h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                >
+                  {activeAddableHeroProps.length === 0 ? (
+                    <option value="">All active listings already added</option>
+                  ) : (
+                    activeAddableHeroProps.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.refCode} · {p.locationNode} — {p.title}
+                      </option>
+                    ))
+                  )}
+                </select>
+                <button
+                  type="button"
+                  disabled={activeAddableHeroProps.length === 0}
+                  onClick={handleAddHeroSlide}
+                  className="inline-flex items-center gap-1.5 px-3.5 h-9 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] disabled:opacity-40 rounded-lg"
+                >
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Add Slide</span>
+                </button>
+              </div>
+            </section>
+
+            {/* Right: Hero Editorial Copy & Collapse Settings */}
+            <section className="lg:col-span-6 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-4">
+              <div>
+                <h2 className="font-editorial text-xl font-semibold text-[#141517]">
+                  Hero Editorial Copy &amp; Dock Behavior
+                </h2>
+                <p className="text-xs text-[#54575F] mt-0.5">
+                  Customize the headline, corridor summary, mobile auto-collapse timing, and hero quick-filter dock.
+                </p>
+              </div>
+
+              <div className="space-y-3.5">
+                <div>
+                  <label
+                    htmlFor="hero-eyebrow-input"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
                   >
-                    Add URL
-                  </button>
+                    Eyebrow Brand Label
+                  </label>
+                  <input
+                    id="hero-eyebrow-input"
+                    type="text"
+                    value={heroDraft.eyebrowLabel}
+                    onChange={(e) =>
+                      setHeroDraft((prev) => ({
+                        ...prev,
+                        eyebrowLabel: e.target.value,
+                      }))
+                    }
+                    className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="hero-headline-input"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Hero Headline
+                  </label>
+                  <input
+                    id="hero-headline-input"
+                    type="text"
+                    value={heroDraft.headline}
+                    onChange={(e) =>
+                      setHeroDraft((prev) => ({ ...prev, headline: e.target.value }))
+                    }
+                    className="w-full h-10 px-3 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="hero-summary-input"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Neighborhood Corridor Summary
+                  </label>
+                  <textarea
+                    id="hero-summary-input"
+                    rows={3}
+                    value={heroDraft.summary}
+                    onChange={(e) =>
+                      setHeroDraft((prev) => ({ ...prev, summary: e.target.value }))
+                    }
+                    className="w-full p-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg leading-relaxed"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="hero-collapsed-pill-input"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Mobile Collapsed Pill Label
+                    </label>
+                    <input
+                      id="hero-collapsed-pill-input"
+                      type="text"
+                      value={heroDraft.collapsedPillLabel}
+                      onChange={(e) =>
+                        setHeroDraft((prev) => ({
+                          ...prev,
+                          collapsedPillLabel: e.target.value,
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="hero-autocollapse-input"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Auto-Collapse Delay (ms, 0 = manual only)
+                    </label>
+                    <input
+                      id="hero-autocollapse-input"
+                      type="number"
+                      min={0}
+                      step={500}
+                      value={heroDraft.autoCollapseMs}
+                      onChange={(e) =>
+                        setHeroDraft((prev) => ({
+                          ...prev,
+                          autoCollapseMs: Math.max(0, Number(e.target.value) || 0),
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <label className="flex items-center gap-2 p-2.5 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={heroDraft.defaultCollapsed}
+                      onChange={(e) =>
+                        setHeroDraft((prev) => ({
+                          ...prev,
+                          defaultCollapsed: e.target.checked,
+                        }))
+                      }
+                      className="accent-[#1B5E3A]"
+                    />
+                    <span>Start editorial copy collapsed</span>
+                  </label>
+
+                  <label className="flex items-center gap-2 p-2.5 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={heroQuickFilterDraft}
+                      onChange={(e) => setHeroQuickFilterDraft(e.target.checked)}
+                      className="accent-[#1B5E3A]"
+                    />
+                    <span>Show Hero Quick-Filter Dock</span>
+                  </label>
                 </div>
               </div>
 
-              {galleryUrls.length > 0 ? (
-                <div className="grid grid-cols-2 gap-2.5">
-                  {galleryUrls.map((url, idx) => (
-                    <div
-                      key={`${url.slice(0, 32)}-${idx}`}
-                      className={`border rounded-lg overflow-hidden bg-[#FAF9F6] ${
-                        idx === 0 ? 'border-[#C89B3C] ring-1 ring-[#C89B3C]' : 'border-[#E4E2DD]'
-                      }`}
-                    >
-                      <div className="relative aspect-[16/10] bg-[#EFECE4]">
-                        <img
-                          src={url}
-                          alt={`Listing upload ${idx + 1}`}
-                          width={320}
-                          height={200}
-                          className="w-full h-full object-cover"
+              <div className="pt-3 border-t border-[#E4E2DD] flex justify-end">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                >
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  <span>Apply Hero Settings</span>
+                </button>
+              </div>
+            </section>
+          </form>
+        )}
+
+        {/* TAB 3: FILTERS & CORRIDORS */}
+        {activeTab === 'filters' && (
+          <form
+            method="post"
+            onSubmit={handleSaveFiltersAndCorridors}
+            className="space-y-6"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Filter Options Controls */}
+              <section className="lg:col-span-5 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-5">
+                <div>
+                  <h2 className="font-editorial text-xl font-semibold text-[#141517]">
+                    Storefront Filter Options
+                  </h2>
+                  <p className="text-xs text-[#54575F] mt-0.5">
+                    Control which transaction intents, property categories, and Nairobi hubs appear in public search filters.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-[#141517]">
+                    Enabled Transaction Intents
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {PURPOSE_OPTIONS.map((p) => (
+                      <label
+                        key={p.value}
+                        className="flex items-center gap-2 px-3 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={filtersDraft.enabledPurposes.includes(p.value)}
+                          onChange={() => togglePurposeEnabled(p.value)}
+                          className="accent-[#1B5E3A]"
                         />
-                        {idx === 0 && (
-                          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[10px] font-semibold bg-[#C89B3C] text-[#141517] rounded">
-                            Primary Cover
+                        <span>{p.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-[#141517]">
+                    Enabled Property Categories
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {CATEGORY_OPTIONS.map((c) => (
+                      <label
+                        key={c.value}
+                        className="flex items-center gap-2 px-3 py-2 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={filtersDraft.enabledCategories.includes(c.value)}
+                          onChange={() => toggleCategoryEnabled(c.value)}
+                          className="accent-[#1B5E3A]"
+                        />
+                        <span>{c.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#141517]">
+                      Enabled Nairobi Neighborhood Nodes ({filtersDraft.enabledNodes.length}/{KENYAN_NODES.length})
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFiltersDraft((prev) => ({
+                          ...prev,
+                          enabledNodes: [...KENYAN_NODES],
+                          enabledCategories: [...ALL_PROPERTY_CATEGORIES],
+                          enabledPurposes: ['sale', 'rent', 'short-stay'],
+                        }))
+                      }
+                      className="text-[11px] font-semibold text-[#1B5E3A] hover:underline"
+                    >
+                      Enable All
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {KENYAN_NODES.map((node) => (
+                      <label
+                        key={node}
+                        className="flex items-center gap-2 px-2.5 py-1.5 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-md cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={filtersDraft.enabledNodes.includes(node)}
+                          onChange={() => toggleNodeEnabled(node)}
+                          className="accent-[#1B5E3A]"
+                        />
+                        <span className="truncate">{node}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Corridor Landing Presets */}
+              <section className="lg:col-span-7 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-editorial text-xl font-semibold text-[#141517]">
+                      Neighborhood Corridor Presets ({corridorsDraft.filter((c) => c.enabled).length} enabled)
+                    </h2>
+                    <p className="text-xs text-[#54575F] mt-0.5">
+                      Toggle corridor routes or refine headings, benchmark notes, and SEO titles for dedicated neighborhood landing pages.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3.5">
+                  {corridorsDraft.map((corridor, idx) => (
+                    <div
+                      key={corridor.path}
+                      className="p-4 bg-[#FAF9F6] border border-[#E4E2DD] rounded-xl space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-semibold text-[#1B5E3A]">
+                            {corridor.path}
                           </span>
-                        )}
-                      </div>
-                      <div className="p-1.5 flex items-center justify-between gap-1">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => moveGalleryImage(idx, -1)}
-                            disabled={idx === 0}
-                            aria-label={`Move photo ${idx + 1} left`}
-                            className="p-1 rounded hover:bg-[#E4E2DD] disabled:opacity-35"
-                          >
-                            <ArrowLeft className="w-3 h-3" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveGalleryImage(idx, 1)}
-                            disabled={idx === galleryUrls.length - 1}
-                            aria-label={`Move photo ${idx + 1} right`}
-                            className="p-1 rounded hover:bg-[#E4E2DD] disabled:opacity-35"
-                          >
-                            <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                          </button>
-                          {idx !== 0 && (
-                            <button
-                              type="button"
-                              onClick={() => setPrimaryCover(idx)}
-                              aria-label={`Set photo ${idx + 1} as cover`}
-                              title="Set as primary cover"
-                              className="p-1 rounded text-[#1B5E3A] hover:bg-[#E4E2DD]"
-                            >
-                              <Star className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          )}
+                          <span className="text-xs text-[#54575F]">
+                            ({corridor.locationNode} · {corridor.category})
+                          </span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => removeGalleryImage(idx)}
-                          aria-label={`Remove photo ${idx + 1}`}
-                          className="p-1 rounded text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="w-3 h-3" aria-hidden="true" />
-                        </button>
+                        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141517] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={corridor.enabled}
+                            onChange={(e) =>
+                              updateCorridorField(idx, 'enabled', e.target.checked)
+                            }
+                            className="accent-[#1B5E3A]"
+                          />
+                          <span>{corridor.enabled ? 'Enabled' : 'Disabled'}</span>
+                        </label>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] font-medium text-[#54575F] mb-0.5">
+                            Corridor Heading
+                          </label>
+                          <input
+                            type="text"
+                            value={corridor.heading}
+                            onChange={(e) =>
+                              updateCorridorField(idx, 'heading', e.target.value)
+                            }
+                            aria-label={`Heading for ${corridor.path}`}
+                            className="w-full h-9 px-2.5 text-xs bg-white border border-[#E4E2DD] rounded-lg"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-medium text-[#54575F] mb-0.5">
+                            Benchmark Note
+                          </label>
+                          <input
+                            type="text"
+                            value={corridor.benchmarkNote}
+                            onChange={(e) =>
+                              updateCorridorField(idx, 'benchmarkNote', e.target.value)
+                            }
+                            aria-label={`Benchmark note for ${corridor.path}`}
+                            className="w-full h-9 px-2.5 text-xs bg-white border border-[#E4E2DD] rounded-lg"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block text-[10px] font-medium text-[#54575F] mb-0.5">
+                            SEO Page Title
+                          </label>
+                          <input
+                            type="text"
+                            value={corridor.seoTitle}
+                            onChange={(e) =>
+                              updateCorridorField(idx, 'seoTitle', e.target.value)
+                            }
+                            aria-label={`SEO title for ${corridor.path}`}
+                            className="w-full h-9 px-2.5 text-xs bg-white border border-[#E4E2DD] rounded-lg"
+                          />
+                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
-              ) : (
-                <p className="text-[11px] text-[#54575F] italic">
-                  No custom photos staged yet. If publishing new without uploads, a fallback placeholder is attached until photos are added.
-                </p>
-              )}
-            </section>
-          </div>
 
-          {/* Right Column: Listing Editor Form */}
+                <div className="pt-3 border-t border-[#E4E2DD] flex justify-end">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                  >
+                    <Check className="w-4 h-4" aria-hidden="true" />
+                    <span>Apply Filters &amp; Corridors</span>
+                  </button>
+                </div>
+              </section>
+            </div>
+          </form>
+        )}
+
+        {/* TAB 4: CURRENCY & DESKS */}
+        {activeTab === 'currency_desks' && (
           <form
             method="post"
-            onSubmit={handleSaveListing}
-            className="lg:col-span-7 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-5"
+            onSubmit={handleSaveCurrencyAndDesks}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E2DD] pb-3">
+            {/* Currency & Exchange Rate */}
+            <section className="lg:col-span-6 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-4">
               <div>
                 <h2 className="font-editorial text-xl font-semibold text-[#141517]">
-                  {editingPropertyId
-                    ? `Editing Listing (${draft.refCode})`
-                    : 'Publish New Property Listing'}
+                  KES / USD Exchange Rate &amp; Storefront Currency
                 </h2>
-                <p className="text-xs text-[#54575F]">
-                  Saved directly to browser persistence and immediately live across Search, Map, and SEO JSON-LD.
+                <p className="text-xs text-[#54575F] mt-0.5">
+                  Adjusting the active KES per 1 USD exchange rate dynamically updates converted prices across property cards, filters, dossiers, and calculators.
                 </p>
               </div>
-              {editingPropertyId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingPropertyId(null);
-                    setDraft(createEmptyDraft('PM-NEW'));
-                    setGalleryUrls([]);
-                  }}
-                  className="text-xs font-semibold text-[#1B5E3A] hover:underline"
-                >
-                  Cancel Edit
-                </button>
-              )}
-            </div>
 
-            {formFeedback && (
-              <div
-                role="status"
-                className="p-3 bg-[#F3F8F5] border border-[#1B5E3A]/25 rounded-lg text-xs font-medium text-[#14452B]"
-              >
-                {formFeedback}
-              </div>
-            )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label
+                    htmlFor="control-default-currency"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Default Storefront Currency
+                  </label>
+                  <select
+                    id="control-default-currency"
+                    value={currencyDraft.defaultCurrency}
+                    onChange={(e) =>
+                      setCurrencyDraft((prev) => ({
+                        ...prev,
+                        defaultCurrency: e.target.value as CurrencyCode,
+                      }))
+                    }
+                    className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  >
+                    <option value="KES">KES (Kenyan Shilling)</option>
+                    <option value="USD">USD (US Dollar)</option>
+                  </select>
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
-              <div className="sm:col-span-8">
-                <label
-                  htmlFor="studio-title"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Property Headline *
-                </label>
-                <input
-                  id="studio-title"
-                  name="title"
-                  type="text"
-                  required
-                  value={draft.title}
-                  onChange={(e) => {
-                    const nextTitle = e.target.value;
-                    setDraft((prev) => ({
-                      ...prev,
-                      title: nextTitle,
-                      slug: editingPropertyId
-                        ? prev.slug
-                        : slugifyText(`${nextTitle}-${prev.refCode}`),
-                    }));
-                  }}
-                  placeholder="e.g. 4-Bedroom All En-Suite Villa to Let in Old Kitisuru"
-                  className="w-full h-10 px-3 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                />
-              </div>
-
-              <div className="sm:col-span-4">
-                <label
-                  htmlFor="studio-ref"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Reference Code
-                </label>
-                <input
-                  id="studio-ref"
-                  name="refCode"
-                  type="text"
-                  value={draft.refCode}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, refCode: e.target.value }))
-                  }
-                  className="w-full h-10 px-3 text-sm font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                />
-              </div>
-
-              <div className="sm:col-span-4">
-                <label
-                  htmlFor="studio-purpose"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Transaction Type
-                </label>
-                <select
-                  id="studio-purpose"
-                  name="purpose"
-                  value={draft.purpose}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      purpose: e.target.value as Exclude<ListingPurpose, 'all'>,
-                    }))
-                  }
-                  className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                >
-                  <option value="sale">For Sale</option>
-                  <option value="rent">To Let / Rent</option>
-                  <option value="short-stay">Airbnb / Short-Stay</option>
-                </select>
-              </div>
-
-              <div className="sm:col-span-4">
-                <label
-                  htmlFor="studio-category"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Property Vertical
-                </label>
-                <select
-                  id="studio-category"
-                  name="category"
-                  value={draft.category}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      category: e.target.value as Exclude<PropertyCategory, 'all'>,
-                    }))
-                  }
-                  className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                >
-                  {CATEGORY_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="sm:col-span-4">
-                <label
-                  htmlFor="studio-status"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Availability Status
-                </label>
-                <select
-                  id="studio-status"
-                  name="statusLabel"
-                  value={draft.statusLabel}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, statusLabel: e.target.value }))
-                  }
-                  className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                >
-                  {STATUS_OPTIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="sm:col-span-6">
-                <label
-                  htmlFor="studio-node"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Neighborhood Node
-                </label>
-                <select
-                  id="studio-node"
-                  name="locationNode"
-                  value={
-                    (KENYAN_NODES as readonly string[]).includes(draft.locationNode)
-                      ? draft.locationNode
-                      : 'Westlands'
-                  }
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, locationNode: e.target.value }))
-                  }
-                  className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                >
-                  {KENYAN_NODES.map((node) => (
-                    <option key={node} value={node}>
-                      {node}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="sm:col-span-6">
-                <label
-                  htmlFor="studio-landmark"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Landmark / Road Summary
-                </label>
-                <input
-                  id="studio-landmark"
-                  name="landmarkSummary"
-                  type="text"
-                  value={draft.landmarkSummary}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      landmarkSummary: e.target.value,
-                    }))
-                  }
-                  className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                />
-              </div>
-
-              <div className="sm:col-span-4">
-                <label
-                  htmlFor="studio-currency"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Native Listing Currency
-                </label>
-                <select
-                  id="studio-currency"
-                  name="primaryCurrency"
-                  value={draft.primaryCurrency}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      primaryCurrency: e.target.value as CurrencyCode,
-                    }))
-                  }
-                  className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                >
-                  <option value="KES">KES (Kenyan Shilling)</option>
-                  <option value="USD">USD (US Dollar Native)</option>
-                </select>
-              </div>
-
-              <div className="sm:col-span-4">
-                <label
-                  htmlFor="studio-price-kes"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Price (KES)
-                </label>
-                <input
-                  id="studio-price-kes"
-                  name="priceKes"
-                  type="number"
-                  min={0}
-                  value={draft.priceKes}
-                  onChange={(e) => handlePriceKesChange(Number(e.target.value))}
-                  className="w-full h-10 px-3 text-xs font-mono tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                />
-              </div>
-
-              <div className="sm:col-span-4">
-                <label
-                  htmlFor="studio-price-usd"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Price (USD)
-                </label>
-                <input
-                  id="studio-price-usd"
-                  name="priceUsd"
-                  type="number"
-                  min={0}
-                  value={draft.priceUsd}
-                  onChange={(e) => handlePriceUsdChange(Number(e.target.value))}
-                  className="w-full h-10 px-3 text-xs font-mono tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                />
-              </div>
-
-              <div className="sm:col-span-3">
-                <label
-                  htmlFor="studio-beds"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Bedrooms
-                </label>
-                <input
-                  id="studio-beds"
-                  name="bedrooms"
-                  type="number"
-                  min={0}
-                  value={draft.bedrooms ?? ''}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      bedrooms: e.target.value ? Number(e.target.value) : undefined,
-                    }))
-                  }
-                  className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
-                />
-              </div>
-
-              <div className="sm:col-span-3">
-                <label
-                  htmlFor="studio-baths"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Bathrooms
-                </label>
-                <input
-                  id="studio-baths"
-                  name="bathrooms"
-                  type="number"
-                  min={0}
-                  value={draft.bathrooms ?? ''}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      bathrooms: e.target.value ? Number(e.target.value) : undefined,
-                    }))
-                  }
-                  className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
-                />
-              </div>
-
-              <div className="sm:col-span-3">
-                <label
-                  htmlFor="studio-sqft"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Area (Sq. Ft.)
-                </label>
-                <input
-                  id="studio-sqft"
-                  name="floorAreaSqft"
-                  type="number"
-                  min={0}
-                  value={draft.floorAreaSqft ?? ''}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      floorAreaSqft: e.target.value
-                        ? Number(e.target.value)
-                        : undefined,
-                    }))
-                  }
-                  className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
-                />
-              </div>
-
-              <div className="sm:col-span-3">
-                <label
-                  htmlFor="studio-acres"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Land (Acres)
-                </label>
-                <input
-                  id="studio-acres"
-                  name="landAcres"
-                  type="number"
-                  step="0.05"
-                  min={0}
-                  value={draft.landAcres ?? ''}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      landAcres: e.target.value ? Number(e.target.value) : undefined,
-                    }))
-                  }
-                  className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
-                />
-              </div>
-
-              <div className="sm:col-span-12">
-                <p className="text-[11px] font-medium text-[#54575F] mb-2">
-                  Kenyan Infrastructure &amp; Estate Features
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-                  {(
-                    [
-                      ['allEnsuite', 'All En-Suite'],
-                      ['dsq', 'DSQ Included'],
-                      ['borehole', 'Borehole'],
-                      ['backupGenerator', 'Backup Gen'],
-                      ['swimmingPool', 'Pool'],
-                      ['gym', 'Gym'],
-                      ['lift', 'High-Speed Lift'],
-                      ['gatedCommunity', 'Gated Estate'],
-                      ['furnished', 'Furnished'],
-                      ['offPlan', 'Off-Plan'],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <label
-                      key={key}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg cursor-pointer"
-                    >
-                      <input
-                        type="checkbox"
-                        name={key}
-                        checked={Boolean(draft[key])}
-                        onChange={(e) =>
-                          setDraft((prev) => ({
-                            ...prev,
-                            [key]: e.target.checked,
-                          }))
-                        }
-                        className="accent-[#1B5E3A]"
-                      />
-                      <span className="text-[11px] text-[#141517]">{label}</span>
-                    </label>
-                  ))}
+                <div>
+                  <label
+                    htmlFor="control-kes-per-usd"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Active KES per 1 USD Rate
+                  </label>
+                  <input
+                    id="control-kes-per-usd"
+                    type="number"
+                    min={1}
+                    step="0.5"
+                    value={currencyDraft.kesPerUsd}
+                    onChange={(e) =>
+                      setCurrencyDraft((prev) => ({
+                        ...prev,
+                        kesPerUsd: Number(e.target.value) || 0,
+                      }))
+                    }
+                    className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
                 </div>
               </div>
 
-              <div className="sm:col-span-12">
-                <label
-                  htmlFor="studio-description"
-                  className="block text-[11px] font-medium text-[#54575F] mb-1"
-                >
-                  Editorial Description (Clean Copy)
-                </label>
-                <textarea
-                  id="studio-description"
-                  name="description"
-                  rows={4}
-                  value={draft.description}
+              <label className="flex items-center gap-2 p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={currencyDraft.autoConvertFromKes}
                   onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, description: e.target.value }))
+                    setCurrencyDraft((prev) => ({
+                      ...prev,
+                      autoConvertFromKes: e.target.checked,
+                    }))
                   }
-                  placeholder="Write concise architectural & investment summary..."
-                  className="w-full p-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A] leading-relaxed"
+                  className="accent-[#1B5E3A]"
                 />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-[#E4E2DD]">
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
-              >
-                <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>
-                  {editingPropertyId ? 'Save Listing Changes' : 'Publish Listing Live'}
+                  Dynamically recalculate USD/KES equivalents across all public listings when FX rate changes
                 </span>
-              </button>
-            </div>
+              </label>
+
+              <div className="p-3.5 bg-[#F3F8F5] border border-[#1B5E3A]/20 rounded-xl text-xs space-y-1 tabular-nums">
+                <p className="font-semibold text-[#14452B]">Live FX Preview</p>
+                <p className="text-[#54575F]">
+                  KES 15,000,000 → USD{' '}
+                  {currencyDraft.kesPerUsd > 0
+                    ? Math.round(15000000 / currencyDraft.kesPerUsd).toLocaleString()
+                    : '—'}
+                  {' · '}
+                  USD 5,500 → KES{' '}
+                  {currencyDraft.kesPerUsd > 0
+                    ? Math.round(5500 * currencyDraft.kesPerUsd).toLocaleString()
+                    : '—'}
+                </p>
+              </div>
+            </section>
+
+            {/* WhatsApp Desks & Production Origin */}
+            <section className="lg:col-span-6 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-4">
+              <div>
+                <h2 className="font-editorial text-xl font-semibold text-[#141517]">
+                  WhatsApp Desks &amp; Canonical Domain
+                </h2>
+                <p className="text-xs text-[#54575F] mt-0.5">
+                  Update viewing/diaspora WhatsApp numbers, response SLA, and the production origin used across share links and JSON-LD schema.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label
+                    htmlFor="desk-local-phone"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Primary Viewing Phone Display
+                  </label>
+                  <input
+                    id="desk-local-phone"
+                    type="text"
+                    value={desksDraft.localPhone}
+                    onChange={(e) =>
+                      setDesksDraft((prev) => ({ ...prev, localPhone: e.target.value }))
+                    }
+                    className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="desk-local-wa"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Primary Viewing WhatsApp (2547...)
+                  </label>
+                  <input
+                    id="desk-local-wa"
+                    type="text"
+                    value={desksDraft.localWhatsapp}
+                    onChange={(e) =>
+                      setDesksDraft((prev) => ({
+                        ...prev,
+                        localWhatsapp: e.target.value,
+                      }))
+                    }
+                    className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="desk-diaspora-phone"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Diaspora Advisory Phone Display
+                  </label>
+                  <input
+                    id="desk-diaspora-phone"
+                    type="text"
+                    value={desksDraft.diasporaPhone}
+                    onChange={(e) =>
+                      setDesksDraft((prev) => ({
+                        ...prev,
+                        diasporaPhone: e.target.value,
+                      }))
+                    }
+                    className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="desk-diaspora-wa"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Diaspora Advisory WhatsApp (2547...)
+                  </label>
+                  <input
+                    id="desk-diaspora-wa"
+                    type="text"
+                    value={desksDraft.diasporaWhatsapp}
+                    onChange={(e) =>
+                      setDesksDraft((prev) => ({
+                        ...prev,
+                        diasporaWhatsapp: e.target.value,
+                      }))
+                    }
+                    className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="desk-sla-minutes"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Response SLA (minutes)
+                  </label>
+                  <input
+                    id="desk-sla-minutes"
+                    type="number"
+                    min={1}
+                    value={desksDraft.responseSlaMinutes}
+                    onChange={(e) =>
+                      setDesksDraft((prev) => ({
+                        ...prev,
+                        responseSlaMinutes: Number(e.target.value) || 1,
+                      }))
+                    }
+                    className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="desk-site-origin"
+                    className="block text-[11px] font-medium text-[#54575F] mb-1"
+                  >
+                    Production Share Domain
+                  </label>
+                  <input
+                    id="desk-site-origin"
+                    type="url"
+                    value={desksDraft.siteOrigin}
+                    onChange={(e) =>
+                      setDesksDraft((prev) => ({ ...prev, siteOrigin: e.target.value }))
+                    }
+                    className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#E4E2DD] flex justify-end">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                >
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  <span>Apply Currency &amp; Desks</span>
+                </button>
+              </div>
+            </section>
           </form>
-        </div>
-
-        {/* Live Inventory Management Table */}
-        <section className="bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-editorial text-xl font-semibold text-[#141517]">
-                Live Portfolio Inventory ({filteredInventory.length})
-              </h2>
-              <p className="text-xs text-[#54575F]">
-                Manage status tags, edit pricing or photography, or inspect live SEO pages.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                name="inventorySearch"
-                type="search"
-                value={inventorySearch}
-                onChange={(e) => setInventorySearch(e.target.value)}
-                placeholder="Filter ref, location, title..."
-                aria-label="Filter inventory table"
-                className="h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-              />
-              <select
-                name="inventoryCategory"
-                value={inventoryCategory}
-                onChange={(e) =>
-                  setInventoryCategory(e.target.value as PropertyCategory)
-                }
-                aria-label="Filter inventory by vertical"
-                className="h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
-              >
-                <option value="all">All Verticals</option>
-                {CATEGORY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#E4E2DD] text-[11px] font-mono uppercase text-[#54575F]">
-                  <th className="py-2.5 pr-3">Property</th>
-                  <th className="py-2.5 px-3">Ref</th>
-                  <th className="py-2.5 px-3">Location</th>
-                  <th className="py-2.5 px-3">Vertical</th>
-                  <th className="py-2.5 px-3">Price</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 pl-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F2F0EB]">
-                {filteredInventory.map((prop) => (
-                  <tr key={prop.id} className="hover:bg-[#FAF9F6]">
-                    <td className="py-2.5 pr-3">
-                      <div className="flex items-center gap-2.5 min-w-[220px]">
-                        <img
-                          src={prop.imageUrl}
-                          alt=""
-                          width={48}
-                          height={36}
-                          className="w-12 h-9 object-cover rounded bg-[#EFECE4] shrink-0"
-                        />
-                        <span className="font-semibold text-[#141517] line-clamp-1">
-                          {prop.title}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 font-mono text-[#1B5E3A] whitespace-nowrap">
-                      {prop.refCode}
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      {prop.locationNode}
-                    </td>
-                    <td className="py-2.5 px-3 capitalize whitespace-nowrap">
-                      {prop.category}
-                    </td>
-                    <td className="py-2.5 px-3 font-semibold tabular-nums whitespace-nowrap">
-                      {formatPropertyPrice(prop, currency)}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <select
-                        name={`status-${prop.refCode}`}
-                        value={prop.statusLabel ?? 'Verified Listing'}
-                        onChange={(e) =>
-                          handleInlineStatusChange(prop.id, e.target.value)
-                        }
-                        aria-label={`Availability status for ${prop.refCode}`}
-                        className="h-7 px-2 text-[11px] bg-white border border-[#E4E2DD] rounded"
-                      >
-                        {STATUS_OPTIONS.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="py-2.5 pl-3 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Link
-                          to={`/property/${prop.slug}`}
-                          aria-label={`View ${prop.refCode}`}
-                          className="p-1.5 text-[#54575F] hover:text-[#1B5E3A] rounded hover:bg-[#F2F0EB]"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => handleEditExisting(prop)}
-                          aria-label={`Edit ${prop.refCode}`}
-                          className="p-1.5 text-[#1B5E3A] rounded hover:bg-[#F2F0EB]"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteListing(prop.id)}
-                          aria-label={`Delete ${prop.refCode}`}
-                          className="p-1.5 text-red-700 rounded hover:bg-red-50"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        )}
       </div>
     </main>
   );

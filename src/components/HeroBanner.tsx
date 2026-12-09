@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -11,13 +11,25 @@ import {
   ShieldCheck,
   Sliders,
 } from 'lucide-react';
-import { CurrencyCode, Property, SearchFilters } from '../types/property';
+import {
+  CurrencyCode,
+  FilterControlConfig,
+  HeroControlConfig,
+  Property,
+  PropertyCategory,
+  SearchFilters,
+} from '../types/property';
 import { KENYAN_NODES, PROPERTIES } from '../data/properties';
 import {
   deriveHeroIntentFromFilters,
   formatPropertyPrice,
   HeroQuickIntent,
 } from '../utils/propertySearch';
+import { isPubliclyVisibleListing } from '../utils/propertyStorage';
+import {
+  createDefaultSiteControlConfig,
+  DEFAULT_HERO_SLIDE_IDS,
+} from '../utils/siteControlStorage';
 import { preloadImageUrls } from '../utils/imagePreload';
 import { OptimizedImage } from './OptimizedImage';
 
@@ -28,6 +40,8 @@ interface HeroBannerProps {
   resultCount: number;
   currency: CurrencyCode;
   allProperties?: Property[];
+  heroConfig?: HeroControlConfig;
+  filterConfig?: FilterControlConfig;
   onQuickSearch: (params: {
     intent: HeroQuickIntent;
     locationNode: string;
@@ -53,80 +67,20 @@ const INTENT_TABS: { value: HeroQuickIntent; label: string }[] = [
 
 interface HeroSlide {
   id: string;
-  label: string;
-  sublabel: string;
   imageUrl: string;
-  videoUrl?: string;
   alt: string;
-  propertyRef: string;
+  property: Property;
 }
 
-const getSlideImg = (refCode: string, fallback: string) =>
-  PROPERTIES.find((p) => p.refCode === refCode)?.imageUrl ?? fallback;
-
-const HERO_SLIDES: HeroSlide[] = [
-  {
-    id: 'kitisuru-villa',
-    label: '01. Old Kitisuru',
-    sublabel: '4-Bed Diplomatic Villas · Compound of 2 · USD 5,500/mo',
-    imageUrl: getSlideImg(
-      'PM-115',
-      '/src/assets/images/hero_savanna_estates_1795885425300.jpg'
-    ),
-    alt: 'Contemporary flat-roof 4-bedroom diplomatic villa in Old Kitisuru, Nairobi',
-    propertyRef: 'PM-115',
-  },
-  {
-    id: 'hardy-karen',
-    label: '02. Hardy, Karen',
-    sublabel: '4.5-Acre Freehold Estate · 3 Houses + Pool · KES 540M',
-    imageUrl: getSlideImg(
-      'PM-102',
-      '/src/assets/images/prop_karen_villa_1795884991581.jpg'
-    ),
-    alt: '4.5-acre red-soil freehold estate on Milima Road in Hardy, Karen',
-    propertyRef: 'PM-102',
-  },
-  {
-    id: 'westlands-rhapta',
-    label: '03. Rhapta Rd, Westlands',
-    sublabel: 'Luxury 3-Bed 142 SQM · Rooftop Infinity Pool · KES 19.02M',
-    imageUrl: getSlideImg(
-      'PM-111',
-      '/src/assets/images/prop_upperhill_tower_1795886446595.jpg'
-    ),
-    alt: 'Luxury 3-bedroom residence along Rhapta Road in Westlands, Nairobi',
-    propertyRef: 'PM-111',
-  },
-  {
-    id: 'kileleshwa-penthouse',
-    label: '04. Kileleshwa',
-    sublabel: '5-Bed Sky Penthouse + DSQ · 454 SQM · KES 57M',
-    imageUrl: getSlideImg(
-      'PM-109C',
-      '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg'
-    ),
-    alt: '5-bedroom 454 SQM sky penthouse residence in leafy Kileleshwa, Nairobi',
-    propertyRef: 'PM-109C',
-  },
-  {
-    id: 'lavington-townhouse',
-    label: '05. Lavington',
-    sublabel: 'Newly Finished 4-Bed + DSQ Townhouse · KES 600K/mo',
-    imageUrl: getSlideImg(
-      'PM-114',
-      '/src/assets/images/prop_runda_townhouse_1795886446738.jpg'
-    ),
-    alt: 'Newly finished 4-bedroom townhouse with DSQ in gated Lavington community, Nairobi',
-    propertyRef: 'PM-114',
-  },
-];
+const DEFAULT_HERO_COPY = createDefaultSiteControlConfig().hero;
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   filters,
   resultCount,
   currency,
   allProperties = PROPERTIES,
+  heroConfig = DEFAULT_HERO_COPY,
+  filterConfig,
   onQuickSearch,
   onExploreAll,
   onSelectFeaturedProperty,
@@ -149,11 +103,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [isWordsTappedOpen, setIsWordsTappedOpen] = useState(false);
   const [wordsHoverSuppressed, setWordsHoverSuppressed] = useState(false);
 
-  // Mobile (< 768px) bottom editorial strip state: brief 4s intro on load, then hover / focus / tap only
+  // Mobile (< 768px) bottom editorial strip state: brief intro on load, then hover / focus / tap only
   const mobileStripRef = useRef<HTMLDivElement>(null);
   const stripAutoTimerRef = useRef<number | null>(null);
   const stripLeaveTimerRef = useRef<number | null>(null);
-  const [isStripIntroOpen, setIsStripIntroOpen] = useState(true);
+  const introDurationMs = heroConfig.defaultCollapsed
+    ? 0
+    : Math.max(0, heroConfig.autoCollapseMs ?? 4000);
+  const [isStripIntroOpen, setIsStripIntroOpen] = useState(
+    () => introDurationMs > 0
+  );
   const [isStripHovered, setIsStripHovered] = useState(false);
   const [isStripFocusWithin, setIsStripFocusWithin] = useState(false);
   const [isStripTappedOpen, setIsStripTappedOpen] = useState(false);
@@ -177,6 +136,50 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const isOverlayExpanded =
     (isHovered && !hoverSuppressed) || isFocusWithin || isTappedOpen;
 
+  const activePublicPool = useMemo(
+    () => allProperties.filter((p) => isPubliclyVisibleListing(p)),
+    [allProperties]
+  );
+
+  const heroSlides = useMemo<HeroSlide[]>(() => {
+    const requestedIds =
+      heroConfig.slidePropertyIds.length > 0
+        ? heroConfig.slidePropertyIds
+        : DEFAULT_HERO_SLIDE_IDS;
+
+    const matchedProps: Property[] = [];
+    for (const idOrRef of requestedIds) {
+      const found = activePublicPool.find(
+        (p) => p.id === idOrRef || p.refCode === idOrRef
+      );
+      if (found && !matchedProps.some((m) => m.id === found.id)) {
+        matchedProps.push(found);
+      }
+    }
+
+    const finalProps =
+      matchedProps.length > 0 ? matchedProps : activePublicPool.slice(0, 5);
+
+    return finalProps.map((prop) => ({
+      id: prop.id,
+      imageUrl: prop.imageUrl,
+      alt:
+        prop.refCode === 'PM-115'
+          ? 'Contemporary flat-roof 4-bedroom diplomatic villa in Old Kitisuru, Nairobi'
+          : prop.images[0]?.caption || prop.title,
+      property: prop,
+    }));
+  }, [activePublicPool, heroConfig.slidePropertyIds]);
+
+  const safeSlideIndex =
+    heroSlides.length > 0 ? activeSlideIndex % heroSlides.length : 0;
+
+  useEffect(() => {
+    if (activeSlideIndex >= heroSlides.length && heroSlides.length > 0) {
+      setActiveSlideIndex(0);
+    }
+  }, [activeSlideIndex, heroSlides.length]);
+
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -187,12 +190,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!isPlaying || prefersReducedMotion) return;
+    if (!isPlaying || prefersReducedMotion || heroSlides.length <= 1) return;
     const timer = window.setInterval(() => {
-      setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+      setActiveSlideIndex((prev) => (prev + 1) % heroSlides.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [isPlaying, prefersReducedMotion]);
+  }, [heroSlides.length, isPlaying, prefersReducedMotion]);
 
   const collapseWords = (e?: React.SyntheticEvent) => {
     e?.stopPropagation();
@@ -209,10 +212,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   };
 
   useEffect(() => {
+    if (introDurationMs <= 0) {
+      setIsStripIntroOpen(false);
+      return;
+    }
     stripAutoTimerRef.current = window.setTimeout(() => {
       setIsStripIntroOpen(false);
       stripAutoTimerRef.current = null;
-    }, 4000);
+    }, introDurationMs);
     return () => {
       if (stripAutoTimerRef.current !== null) {
         window.clearTimeout(stripAutoTimerRef.current);
@@ -221,7 +228,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         window.clearTimeout(stripLeaveTimerRef.current);
       }
     };
-  }, []);
+  }, [introDurationMs]);
 
   useEffect(() => {
     if (!isStripTappedOpen && !isStripHovered) return;
@@ -284,11 +291,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     };
   }, [isTappedOpen, isFocusWithin]);
 
-  const activeSlide = HERO_SLIDES[activeSlideIndex];
+  const activeSlide = heroSlides[safeSlideIndex];
   const featuredProperty =
-    allProperties.find((p) => p.refCode === activeSlide.propertyRef) ??
-    allProperties[0] ??
-    PROPERTIES[0];
+    activeSlide?.property ?? activePublicPool[0] ?? PROPERTIES[0];
   const secondaryImage =
     featuredProperty.images[1] ?? featuredProperty.images[0];
   const tertiaryImage =
@@ -296,12 +301,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   // Immediately warm all 3 split-screen panels for current, adjacent, and remaining hero slides
   useEffect(() => {
+    if (heroSlides.length === 0) return;
     const getSlideUrls = (slideIdx: number): (string | undefined)[] => {
-      const slide = HERO_SLIDES[slideIdx];
+      const slide = heroSlides[slideIdx];
       if (!slide) return [];
-      const prop =
-        allProperties.find((p) => p.refCode === slide.propertyRef) ??
-        PROPERTIES.find((p) => p.refCode === slide.propertyRef);
+      const prop = slide.property;
       return [
         slide.imageUrl,
         prop?.images[1]?.url ?? prop?.images[0]?.url,
@@ -309,26 +313,50 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       ];
     };
 
-    const nextIdx = (activeSlideIndex + 1) % HERO_SLIDES.length;
-    const prevIdx =
-      (activeSlideIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+    const nextIdx = (safeSlideIndex + 1) % heroSlides.length;
+    const prevIdx = (safeSlideIndex - 1 + heroSlides.length) % heroSlides.length;
 
     preloadImageUrls([
-      ...getSlideUrls(activeSlideIndex),
+      ...getSlideUrls(safeSlideIndex),
       ...getSlideUrls(nextIdx),
       ...getSlideUrls(prevIdx),
     ]);
 
     const warmAllTimer = window.setTimeout(() => {
-      for (let i = 0; i < HERO_SLIDES.length; i++) {
-        if (i !== activeSlideIndex && i !== nextIdx && i !== prevIdx) {
+      for (let i = 0; i < heroSlides.length; i++) {
+        if (i !== safeSlideIndex && i !== nextIdx && i !== prevIdx) {
           preloadImageUrls(getSlideUrls(i));
         }
       }
     }, 300);
 
     return () => window.clearTimeout(warmAllTimer);
-  }, [activeSlideIndex, allProperties]);
+  }, [heroSlides, safeSlideIndex]);
+
+  const visibleIntentTabs = useMemo(() => {
+    if (!filterConfig) return INTENT_TABS;
+    return INTENT_TABS.filter((tab) => {
+      if (tab.value === 'all') return true;
+      if (
+        tab.value === 'sale' ||
+        tab.value === 'rent' ||
+        tab.value === 'short-stay'
+      ) {
+        return filterConfig.enabledPurposes.includes(tab.value);
+      }
+      return filterConfig.enabledCategories.includes(
+        tab.value as Exclude<PropertyCategory, 'all'>
+      );
+    });
+  }, [filterConfig]);
+
+  const visibleNodes = useMemo(
+    () =>
+      filterConfig?.enabledNodes && filterConfig.enabledNodes.length > 0
+        ? KENYAN_NODES.filter((n) => filterConfig.enabledNodes.includes(n))
+        : [...KENYAN_NODES],
+    [filterConfig]
+  );
 
   const intent = deriveHeroIntentFromFilters(filters);
   const selectedNode =
@@ -375,14 +403,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           const start = heroTouchStartRef.current;
           const touch = e.changedTouches?.[0];
           heroTouchStartRef.current = null;
-          if (!start || !touch || HERO_SLIDES.length <= 1) return;
+          if (!start || !touch || heroSlides.length <= 1) return;
           const dx = touch.clientX - start.x;
           const dy = touch.clientY - start.y;
           if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
             setActiveSlideIndex((prev) =>
               dx < 0
-                ? (prev + 1) % HERO_SLIDES.length
-                : (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
+                ? (prev + 1) % heroSlides.length
+                : (prev - 1 + heroSlides.length) % heroSlides.length
             );
             setIsPlaying(false);
           }
@@ -391,21 +419,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       >
         {/* Edge-to-Edge Architectural Gallery Layer: 1 frame on mobile, 2-frame diptych on sm, 3-frame triptych on lg+ */}
         <div
-          key={activeSlide.id}
+          key={activeSlide?.id ?? featuredProperty.id}
           className="absolute inset-0 transition-opacity duration-300 overflow-hidden"
         >
-          {activeSlide.videoUrl && !prefersReducedMotion ? (
-            <video
-              src={activeSlide.videoUrl}
-              poster={activeSlide.imageUrl}
-              autoPlay
-              muted
-              loop
-              playsInline
-              aria-label={activeSlide.alt}
-              className="w-full h-full object-cover object-center"
-            />
-          ) : !failedImages[activeSlide.id] ? (
+          {activeSlide && !failedImages[activeSlide.id] ? (
             <div className="w-full h-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[2px] bg-[#141517]">
               <div className="relative w-full h-full overflow-hidden">
                 <OptimizedImage
@@ -477,13 +494,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         />
 
         {/* Desktop/Tablet Side Arrows (hidden on mobile < 768px to keep edges completely unobstructed) */}
-        {HERO_SLIDES.length > 1 && (
+        {heroSlides.length > 1 && (
           <>
             <button
               type="button"
               onClick={() => {
                 setActiveSlideIndex(
-                  (prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
+                  (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
                 );
                 setIsPlaying(false);
               }}
@@ -495,7 +512,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => {
-                setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+                setActiveSlideIndex((prev) => (prev + 1) % heroSlides.length);
                 setIsPlaying(false);
               }}
               aria-label="Next showcase property"
@@ -509,7 +526,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         {/* Top Corners Only: Smoothly Collapsible Descriptive Drawer (Left, z-20) + Clean Location & Listing Spotlight (Right, z-30) */}
         <div className="relative z-30 max-w-[1600px] mx-auto w-full px-3 sm:px-6 lg:px-10 pt-3 sm:pt-5 flex items-start justify-between gap-2 sm:gap-3 pointer-events-none">
           <h1 className="sr-only">
-            Curated Homes, Estates, Land &amp; Spaces Across Kenya.
+            {heroConfig.headline}
           </h1>
 
           {/* Desktop Top-Left: Collapsible Hero Words (hidden on mobile < 768px; mobile renders sleek bottom-anchored strip instead) */}
@@ -560,7 +577,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 className="w-3.5 h-3.5 text-[#C89B3C] shrink-0"
                 aria-hidden="true"
               />
-              <span>Pamaker Homes</span>
+              <span>{heroConfig.eyebrowLabel || 'Pamaker Homes'}</span>
               <span className="hidden sm:inline text-white/65">
                 · {isWordsExpanded ? 'Overview' : 'Hover for overview'}
               </span>
@@ -605,11 +622,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   </div>
 
                   <p className="font-editorial text-base sm:text-3xl font-semibold text-white tracking-tight leading-[1.15]">
-                    Curated Homes, Estates, Land &amp; Spaces Across Kenya.
+                    {heroConfig.headline}
                   </p>
 
                   <p className="text-[11px] sm:text-sm text-[#E7E3D8] leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
-                    Guiding homeowners, tenants, and investors across Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa, Kilimani &amp; Lavington.
+                    {heroConfig.summary}
                   </p>
 
                   <div className="pt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-xs text-[#E7E3D8]">
@@ -738,7 +755,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <span className="truncate">
                   {isMobileEditorialExpanded
                     ? '19.5K+ Community · 4.9 ★ Reviews'
-                    : 'Pamaker Homes · Nairobi Corridors'}
+                    : heroConfig.collapsedPillLabel || 'Pamaker Homes · Nairobi Corridors'}
                 </span>
               </p>
               <button
@@ -788,10 +805,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             >
               <div className="overflow-hidden space-y-1">
                 <p className="font-editorial text-sm font-semibold text-white leading-tight">
-                  Curated Homes, Estates, Land &amp; Spaces Across Kenya.
+                  {heroConfig.headline}
                 </p>
                 <p className="text-[11px] text-[#E7E3D8] leading-snug">
-                  Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa, Kilimani &amp; Lavington
+                  {heroConfig.summary.replace(
+                    /^Guiding homeowners, tenants, and investors across\s+/i,
+                    ''
+                  )}
                 </p>
                 <div className="flex items-center justify-between gap-2 text-[10px] pt-0.5">
                   <span className="font-medium text-white/85">
@@ -812,10 +832,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
 
           {/* Minimalist Slide Progress Bars cleanly above the straddling filter bridge */}
-          {HERO_SLIDES.length > 1 && (
+          {heroSlides.length > 1 && (
             <div className="flex items-center justify-center gap-1.5 pointer-events-auto">
-              {HERO_SLIDES.map((slide, idx) => {
-                const isCurrent = idx === activeSlideIndex;
+              {heroSlides.map((slide, idx) => {
+                const isCurrent = idx === safeSlideIndex;
                 return (
                   <button
                     key={slide.id}
@@ -824,7 +844,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       setActiveSlideIndex(idx);
                       setIsPlaying(false);
                     }}
-                    aria-label={`Show showcase property ${idx + 1} of ${HERO_SLIDES.length}`}
+                    aria-label={`Show showcase property ${idx + 1} of ${heroSlides.length}`}
                     aria-pressed={isCurrent}
                     className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
                       isCurrent
@@ -840,6 +860,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       {/* Straddling Filter Bridge: Upper half sits in front of hero images, lower half blends into main content */}
+      {filterConfig?.showHeroQuickFilter !== false && (
       <div
         data-hero-filter-slot="between-hero-and-content"
         className="relative z-20 -mt-8 sm:-mt-14 pb-3 sm:pb-5 max-w-[1180px] mx-auto px-3 sm:px-6"
@@ -924,7 +945,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 aria-label="Quick search property vertical"
                 className="flex sm:flex-wrap items-center gap-1 overflow-x-auto flex-1 pb-0.5 sm:pb-0"
               >
-                {INTENT_TABS.map((tab) => {
+                {visibleIntentTabs.map((tab) => {
                   const active = intent === tab.value;
                   return (
                     <button
@@ -995,7 +1016,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   className={`w-full h-11 sm:h-10 pl-7 sm:pl-9 pr-2 sm:pr-3 text-xs sm:text-sm border rounded-xl transition-colors focus:outline-none ${glassSelectClass}`}
                 >
                   <option value="">All Nairobi Neighborhoods</option>
-                  {KENYAN_NODES.map((node) => (
+                  {visibleNodes.map((node) => (
                     <option key={node} value={node}>
                       {node}
                     </option>
@@ -1041,6 +1062,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
         </form>
       </div>
+      )}
     </section>
   );
 };

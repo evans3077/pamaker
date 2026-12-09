@@ -12,7 +12,12 @@ import {
   X,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/siteConfig';
-import { AppPage, CurrencyCode, ViewMode } from '../types/property';
+import {
+  AppPage,
+  CurrencyCode,
+  DeskControlConfig,
+  ViewMode,
+} from '../types/property';
 import { KENYAN_NODES, LANDMARK_ANCHORS } from '../data/properties';
 import { APP_PAGES } from '../utils/navigation';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
@@ -23,16 +28,20 @@ interface TopNavHeaderProps {
   activePage: AppPage;
   onOpenBooking: () => void;
   onOpenListProperty: () => void;
+  desks?: DeskControlConfig;
 }
 
 export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   activePage,
   onOpenBooking,
   onOpenListProperty,
+  desks,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const localPhone = desks?.localPhone ?? SITE_CONFIG.localPhone;
+  const localWhatsapp = desks?.localWhatsapp ?? SITE_CONFIG.localWhatsapp;
   const primaryWaHref = `https://wa.me/${sanitizeWhatsappNumber(
-    SITE_CONFIG.localWhatsapp
+    localWhatsapp
   )}?text=${encodeURIComponent(
     'Hello Pamaker Homes & Properties Kenya, I would like to inquire about Nairobi property opportunities.'
   )}`;
@@ -142,7 +151,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm font-semibold text-[#1B5E3A] hover:bg-[#F2F0EB] rounded-lg"
           >
             <WhatsAppIcon className="w-4 h-4 text-[#1B5E3A]" />
-            <span>WhatsApp · {SITE_CONFIG.localPhone}</span>
+            <span>WhatsApp · {localPhone}</span>
           </a>
           <button
             type="button"

@@ -9,6 +9,7 @@ import { getCanonicalCurrentUrl } from '../config/siteConfig';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import {
   AppPage,
+  DeskControlConfig,
   Property,
   PropertyCategory,
   SearchFilters,
@@ -34,6 +35,7 @@ interface ContextualConversionBandProps {
   filters?: SearchFilters;
   currentPageUrl?: string;
   onSubmitRequest?: (payload: Record<string, unknown>) => Promise<void>;
+  desks?: DeskControlConfig;
 }
 
 interface ContextPreset {
@@ -233,6 +235,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
   filters,
   currentPageUrl,
   onSubmitRequest,
+  desks,
 }) => {
   const preset = useMemo(
     () => getContextPreset(pageContext, activeProperty, filters),
@@ -316,10 +319,12 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
   };
 
   const targetWhatsapp = sanitizeWhatsappNumber(
-    activeProperty?.agentWhatsapp ?? AGENCY_PROFILE.localWhatsapp
+    activeProperty?.agentWhatsapp ??
+      desks?.localWhatsapp ??
+      AGENCY_PROFILE.localWhatsapp
   );
   const contextPageUrl = activeProperty
-    ? buildPropertyCanonicalUrl(activeProperty)
+    ? buildPropertyCanonicalUrl(activeProperty, desks?.siteOrigin)
     : currentPageUrl ?? getCanonicalCurrentUrl();
 
   const buildBandWhatsappHref = (refLabel: string, phoneDisplay: string) =>

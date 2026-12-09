@@ -2,6 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import { ChevronDown, PanelLeftClose, RotateCcw, X } from 'lucide-react';
 import {
   CurrencyCode,
+  FilterControlConfig,
   ListingPurpose,
   PropertyCategory,
   SearchFilters,
@@ -19,6 +20,8 @@ interface FilterSidebarProps {
   onCloseMobileDrawer: () => void;
   isDesktopVisible: boolean;
   onCollapseDesktop?: () => void;
+  filterConfig?: FilterControlConfig;
+  kesPerUsd?: number;
 }
 
 type FilterSectionKey =
@@ -142,8 +145,36 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   onCloseMobileDrawer,
   isDesktopVisible,
   onCollapseDesktop,
+  filterConfig,
+  kesPerUsd = KES_PER_USD,
 }) => {
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
+  const effectiveRate =
+    Number.isFinite(kesPerUsd) && kesPerUsd > 0 ? kesPerUsd : KES_PER_USD;
+
+  const visiblePurposes = filterConfig
+    ? PURPOSES.filter(
+        (p) =>
+          p.value === 'all' ||
+          filterConfig.enabledPurposes.includes(
+            p.value as Exclude<ListingPurpose, 'all'>
+          )
+      )
+    : PURPOSES;
+
+  const visibleCategories = filterConfig
+    ? CATEGORIES.filter(
+        (c) =>
+          c.value === 'all' ||
+          filterConfig.enabledCategories.includes(
+            c.value as Exclude<PropertyCategory, 'all'>
+          )
+      )
+    : CATEGORIES;
+
+  const visibleNodes = filterConfig
+    ? KENYAN_NODES.filter((node) => filterConfig.enabledNodes.includes(node))
+    : KENYAN_NODES;
 
   const [openSections, setOpenSections] = useState<
     Record<FilterSectionKey, boolean>
@@ -190,7 +221,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     if (kesVal === null) return '';
     return currency === 'KES'
       ? String(kesVal)
-      : String(Math.round(kesVal / KES_PER_USD));
+      : String(Math.round(kesVal / effectiveRate));
   };
 
   const fromDisplayMoney = (raw: string): number | null => {
@@ -198,7 +229,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     if (!trimmed) return null;
     const parsed = Number(trimmed);
     if (Number.isNaN(parsed) || parsed < 0) return null;
-    return currency === 'KES' ? parsed : Math.round(parsed * KES_PER_USD);
+    return currency === 'KES' ? parsed : Math.round(parsed * effectiveRate);
   };
 
   const intentCount = filters.purpose !== 'all' ? 1 : 0;
@@ -302,7 +333,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <fieldset>
           <legend className="sr-only">Listing Intent</legend>
           <div className="grid grid-cols-2 gap-1.5">
-            {PURPOSES.map((p) => {
+            {visiblePurposes.map((p) => {
               const active = filters.purpose === p.value;
               return (
                 <button
@@ -334,7 +365,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <fieldset>
           <legend className="sr-only">Property Category</legend>
           <div className="space-y-1.5">
-            {CATEGORIES.map((c) => {
+            {visibleCategories.map((c) => {
               const active = filters.category === c.value;
               return (
                 <label
@@ -376,7 +407,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <fieldset>
           <legend className="sr-only">Nairobi Neighborhoods</legend>
           <div className="grid grid-cols-2 gap-1.5">
-            {KENYAN_NODES.map((node) => {
+            {visibleNodes.map((node) => {
               const checked = filters.locationNodes.includes(node);
               const spanTwo = node.length > 16;
               return (

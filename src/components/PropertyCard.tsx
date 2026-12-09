@@ -30,6 +30,7 @@ interface PropertyCardProps {
   onToggleShortlist: (id: string) => void;
   onHoverChange: (id: string | null) => void;
   onSelectProperty: (property: Property) => void;
+  siteOrigin?: string;
 }
 
 export const PropertyCard: React.FC<PropertyCardProps> = ({
@@ -39,6 +40,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   isHighlighted,
   onToggleShortlist,
   onHoverChange,
+  siteOrigin,
 }) => {
   const location = useLocation();
   const mediaRef = useRef<HTMLDivElement>(null);
@@ -78,7 +80,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   const specs = formatSpecSummary(property);
   const priceDisplay = formatPropertyPrice(property, currency);
   const nativeRateNote = formatNativeCurrencyBadge(property, currency);
-  const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
+  const whatsappUrl = buildWhatsAppInquiryUrl(property, currency, siteOrigin);
   const detailPath = `/property/${property.slug}`;
   const returnSearch = `${location.pathname}${location.search}`;
   const titleEligible = isTitleEligibleListing(property);

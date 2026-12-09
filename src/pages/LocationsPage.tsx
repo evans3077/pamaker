@@ -12,7 +12,12 @@ import {
   Trees,
   Warehouse,
 } from 'lucide-react';
-import { CurrencyCode, Property, PropertyCategory } from '../types/property';
+import {
+  CorridorConfigItem,
+  CurrencyCode,
+  Property,
+  PropertyCategory,
+} from '../types/property';
 import { LOCATION_HUBS } from '../data/locations';
 import {
   computeNodeInventoryStats,
@@ -32,6 +37,7 @@ interface LocationsPageProps {
   onSelectLocationNode: (nodeName: string) => void;
   onSelectVertical: (category: Exclude<PropertyCategory, 'all'>) => void;
   onBackToProperties: () => void;
+  corridors?: CorridorConfigItem[];
 }
 
 const SECTOR_TABS: { value: LocationSectorFilter; label: string }[] = [
@@ -48,6 +54,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
   onSelectLocationNode,
   onSelectVertical,
   onBackToProperties,
+  corridors,
 }) => {
   const [sectorFilter, setSectorFilter] =
     useState<LocationSectorFilter>('all');
@@ -188,9 +195,14 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
             {filteredHubs.map((hub) => {
               const stats = computeNodeInventoryStats(properties, hub.name);
               const isActiveFilter = activeNodes.includes(hub.name);
-              const landingRoute = CORRIDOR_LANDING_PRESETS.find(
-                (preset) => preset.locationNode === hub.name
-              );
+              const landingRoute = corridors
+                ? corridors.find(
+                    (preset) =>
+                      preset.enabled && preset.locationNode === hub.name
+                  )
+                : CORRIDOR_LANDING_PRESETS.find(
+                    (preset) => preset.locationNode === hub.name
+                  );
               return (
                 <article
                   key={hub.id}

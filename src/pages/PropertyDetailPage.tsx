@@ -17,7 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/siteConfig';
-import { CurrencyCode, Property } from '../types/property';
+import { CurrencyCode, DeskControlConfig, Property } from '../types/property';
 import {
   buildGoogleMapsDirectionsUrl,
   buildPropertyCanonicalUrl,
@@ -27,6 +27,11 @@ import {
   formatSpecSummary,
   isTitleEligibleListing,
 } from '../utils/propertySearch';
+import {
+  isPubliclyVisibleListing,
+  LISTING_STATUS_META,
+  resolveListingStatus,
+} from '../utils/propertyStorage';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 import { preloadImageUrls } from '../utils/imagePreload';
 import { PropertyDossierContent } from '../components/PropertyDossierContent';
@@ -44,6 +49,7 @@ interface PropertyDetailPageProps {
   onToggleShortlist: (id: string) => void;
   onBookViewing: (property: Property) => void;
   onSelectProperty: (property: Property) => void;
+  desks?: DeskControlConfig;
 }
 
 interface LocationState {
@@ -57,6 +63,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
   onToggleShortlist,
   onBookViewing,
   onSelectProperty,
+  desks,
 }) => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
@@ -123,12 +130,19 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     setIsLightboxOpen(true);
   };
 
+  const listingStatus = property ? resolveListingStatus(property) : 'active';
+  const siteOrigin = desks?.siteOrigin;
+  const localPhone = desks?.localPhone ?? SITE_CONFIG.localPhone;
+  const diasporaPhone = desks?.diasporaPhone ?? SITE_CONFIG.diasporaPhone;
+
   if (!property) {
     return (
       <main id="main-content" tabIndex={-1} className="flex-1 bg-[#FAF9F6] py-16 px-4 focus:outline-none">
         <SeoHead
           titleOverride="Property Not Found — Pamaker Homes & Properties Kenya"
           descriptionOverride="This Nairobi residence may have been leased or sold. Explore active verified homes across Nairobi and surrounding residential neighborhoods."
+          siteOrigin={siteOrigin}
+          phone={localPhone}
           noIndex
         />
         <div className="max-w-xl mx-auto bg-white border border-[#E4E2DD] rounded-xl p-8 text-center space-y-4">
@@ -155,10 +169,49 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     );
   }
 
+  if (listingStatus !== 'active') {
+    const statusMeta = LISTING_STATUS_META[listingStatus];
+    return (
+      <main id="main-content" tabIndex={-1} className="flex-1 bg-[#FAF9F6] py-16 px-4 focus:outline-none">
+        <SeoHead
+          titleOverride={`${property.title} (${statusMeta.shortLabel}) — Pamaker Homes & Properties Kenya`}
+          descriptionOverride="This property listing is currently off-market. Explore active verified Nairobi homes and residences."
+          siteOrigin={siteOrigin}
+          phone={localPhone}
+          noIndex
+        />
+        <div className="max-w-xl mx-auto bg-white border border-[#E4E2DD] rounded-xl p-8 text-center space-y-4">
+          <span
+            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${statusMeta.badgeClass}`}
+          >
+            Status: {statusMeta.shortLabel}
+          </span>
+          <h1 className="font-editorial text-3xl font-semibold text-[#141517]">
+            This Residence Is Marked {statusMeta.shortLabel}
+          </h1>
+          <p className="text-sm text-[#54575F]">
+            {property.refCode} · {property.title} in {property.locationNode} is
+            no longer active on the public market. Browse comparable available
+            residences across Nairobi below.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Explore Active Residences</span>
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   const isShortlisted = shortlistIds.includes(property.id);
   const specs = formatSpecSummary(property);
   const priceDisplay = formatPropertyPrice(property, currency);
-  const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
+  const whatsappUrl = buildWhatsAppInquiryUrl(property, currency, siteOrigin);
   const directionsUrl = buildGoogleMapsDirectionsUrl(property);
   const currentHero = galleryImages[activeImageIndex] ?? galleryImages[0];
   const imgFailed = Boolean(failedUrls[currentHero.url]);
@@ -167,13 +220,14 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     .filter(
       (p) =>
         p.id !== property.id &&
+        isPubliclyVisibleListing(p) &&
         (p.category === property.category ||
           p.locationNode === property.locationNode)
     )
     .slice(0, 3);
 
   const handleCopyShareLink = () => {
-    const shareUrl = buildPropertyCanonicalUrl(property);
+    const shareUrl = buildPropertyCanonicalUrl(property, siteOrigin);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
     }
@@ -199,7 +253,12 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1 bg-[#FAF9F6] pb-24 lg:pb-12 focus:outline-none">
-      <SeoHead property={property} currency={currency} />
+      <SeoHead
+        property={property}
+        currency={currency}
+        siteOrigin={siteOrigin}
+        phone={localPhone}
+      />
       {/* Print-Only Client Dossier Letterhead */}
       <div className="hidden print:flex items-center justify-between border-b-2 border-[#1B5E3A] pb-3 mb-4 px-4">
         <div>
@@ -207,7 +266,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
             {SITE_CONFIG.legalName} · Client Property Dossier
           </p>
           <p className="text-xs text-[#54575F]">
-            {SITE_CONFIG.socialHandle} · {SITE_CONFIG.officeAddress} · {SITE_CONFIG.localPhone}
+            {SITE_CONFIG.socialHandle} · {SITE_CONFIG.officeAddress} · {localPhone}
           </p>
         </div>
         <div className="text-right text-xs font-mono tabular-nums">
@@ -609,13 +668,13 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                     <dd className="font-semibold text-[#141517] mt-0.5">
                       {property.siblingUnits && property.siblingUnits.length > 0
                         ? `${property.siblingUnits.length + 1} tiers available in complex`
-                        : `${SITE_CONFIG.localPhone} / ${SITE_CONFIG.diasporaPhone}`}
+                        : `${localPhone} / ${diasporaPhone}`}
                     </dd>
                   </div>
                 </dl>
               </section>
 
-              <PropertyDossierContent property={property} />
+              <PropertyDossierContent property={property} siteOrigin={siteOrigin} />
             </div>
           </div>
 
@@ -735,6 +794,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                   onToggleShortlist={onToggleShortlist}
                   onHoverChange={() => {}}
                   onSelectProperty={onSelectProperty}
+                  siteOrigin={siteOrigin}
                 />
               ))}
             </div>

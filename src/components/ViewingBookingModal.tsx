@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { AGENCY_PROFILE } from '../data/agencyContent';
-import { CurrencyCode, Property } from '../types/property';
+import { CurrencyCode, DeskControlConfig, Property } from '../types/property';
 import {
   buildBookingWhatsAppUrl,
   buildGoogleMapsDirectionsUrl,
@@ -32,6 +32,7 @@ interface ViewingBookingModalProps {
   property: Property | null;
   currency: CurrencyCode;
   onSubmitRequest?: (payload: Record<string, unknown>) => Promise<void>;
+  desks?: DeskControlConfig;
 }
 
 export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
@@ -40,6 +41,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
   property,
   currency,
   onSubmitRequest,
+  desks,
 }) => {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -134,26 +136,29 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
     onClose();
   };
 
+  const deskWhatsapp = desks?.localWhatsapp ?? AGENCY_PROFILE.localWhatsapp;
   const whatsappBookingHref = submittedRef
     ? buildBookingWhatsAppUrl({
         property,
         currency,
-        deskWhatsapp: AGENCY_PROFILE.localWhatsapp,
+        deskWhatsapp,
         bookingRef: submittedRef,
         fullName: fullName.trim(),
         preferredDate,
         tourMode,
+        siteOrigin: desks?.siteOrigin,
       })
     : '#';
 
   const fallbackWhatsappHref = buildBookingWhatsAppUrl({
     property,
     currency,
-    deskWhatsapp: AGENCY_PROFILE.localWhatsapp,
+    deskWhatsapp,
     bookingRef: 'DIRECT-WA',
     fullName: `${fullName.trim() || 'Client'} (${phone.trim() || 'Phone'})`,
     preferredDate: preferredDate || minDate,
     tourMode,
+    siteOrigin: desks?.siteOrigin,
   });
 
   return (

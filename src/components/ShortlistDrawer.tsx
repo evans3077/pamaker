@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { buildPublicPageUrl } from '../config/siteConfig';
 import { AGENCY_PROFILE } from '../data/agencyContent';
-import { CurrencyCode, Property } from '../types/property';
+import { CurrencyCode, DeskControlConfig, Property } from '../types/property';
 import {
   buildBatchShortlistWhatsAppUrl,
   formatPropertyPrice,
@@ -36,6 +36,7 @@ interface ShortlistDrawerProps {
   onClearAll: () => void;
   onSelectProperty: (property: Property) => void;
   onSubmitRequest?: (payload: Record<string, unknown>) => Promise<void>;
+  desks?: DeskControlConfig;
 }
 
 export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
@@ -46,6 +47,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
   onRemove,
   onClearAll,
   onSubmitRequest,
+  desks,
 }) => {
   const [copiedShare, setCopiedShare] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -86,12 +88,13 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
   const batchWhatsappUrl = buildBatchShortlistWhatsAppUrl(
     properties,
     currency,
-    AGENCY_PROFILE.localWhatsapp
+    desks?.localWhatsapp ?? AGENCY_PROFILE.localWhatsapp,
+    desks?.siteOrigin
   );
 
   const handleCopyShareUrl = () => {
     const ids = properties.map((p) => p.id).join(',');
-    const shareUrl = buildPublicPageUrl('/', `saved=${ids}`);
+    const shareUrl = buildPublicPageUrl('/', `saved=${ids}`, desks?.siteOrigin);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
     }

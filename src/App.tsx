@@ -8,7 +8,7 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { buildPublicPageUrl, SITE_CONFIG } from './config/siteConfig';
+import { buildPublicPageUrl } from './config/siteConfig';
 import { PROPERTIES } from './data/properties';
 import {
   AppPage,
@@ -17,6 +17,7 @@ import {
   Property,
   PropertyCategory,
   SearchFilters,
+  SiteControlConfig,
   SortOption,
   ViewMode,
 } from './types/property';
@@ -28,15 +29,23 @@ import {
   sortProperties,
 } from './utils/propertySearch';
 import {
+  applyCurrencyRateToProperties,
   clearStudioInventoryState,
+  filterPublicActiveListings,
   loadStudioInventoryState,
   mergeLiveInventory,
   saveStudioInventoryState,
   StudioInventoryState,
 } from './utils/propertyStorage';
 import {
-  CORRIDOR_LANDING_PRESETS,
-  matchCorridorLandingRoute,
+  loadPreviousSiteControlConfig,
+  loadSiteControlConfig,
+  matchCorridorFromConfig,
+  resetSiteControlConfig,
+  rollbackSiteControlConfig,
+  saveSiteControlConfig,
+} from './utils/siteControlStorage';
+import {
   pageToPath,
   parseAppPage,
 } from './utils/navigation';
@@ -116,15 +125,35 @@ export default function App() {
   const [studioState, setStudioState] = useState<StudioInventoryState>(() =>
     loadStudioInventoryState()
   );
+  const [siteControlConfig, setSiteControlConfig] = useState<SiteControlConfig>(
+    () => loadSiteControlConfig()
+  );
+  const [hasRollback, setHasRollback] = useState<boolean>(() =>
+    Boolean(loadPreviousSiteControlConfig())
+  );
 
-  const liveProperties = useMemo(
+  const rawLiveProperties = useMemo(
     () => mergeLiveInventory(PROPERTIES, studioState),
     [studioState]
   );
 
+  const rateAdjustedProperties = useMemo(
+    () =>
+      applyCurrencyRateToProperties(
+        rawLiveProperties,
+        siteControlConfig.currency
+      ),
+    [rawLiveProperties, siteControlConfig.currency]
+  );
+
+  const publicProperties = useMemo(
+    () => filterPublicActiveListings(rateAdjustedProperties),
+    [rateAdjustedProperties]
+  );
+
   const validPropertyIds = useMemo(
-    () => new Set(liveProperties.map((p) => p.id)),
-    [liveProperties]
+    () => new Set(publicProperties.map((p) => p.id)),
+    [publicProperties]
   );
 
   const handleSaveStudioState = useCallback((next: StudioInventoryState) => {
@@ -146,22 +175,24 @@ export default function App() {
   const activeDetailProperty = useMemo(() => {
     if (!isPropertyDetailRoute) return null;
     const slug = location.pathname.replace(/^\/property\//, '').split('/')[0];
-    return liveProperties.find((p) => p.slug === slug) ?? null;
-  }, [isPropertyDetailRoute, liveProperties, location.pathname]);
+    return publicProperties.find((p) => p.slug === slug) ?? null;
+  }, [isPropertyDetailRoute, location.pathname, publicProperties]);
+
   const activePage: AppPage = useMemo(
     () => parseAppPage(location.pathname),
     [location.pathname]
   );
 
   const corridorPreset = useMemo(
-    () => matchCorridorLandingRoute(location.pathname),
-    [location.pathname]
+    () =>
+      matchCorridorFromConfig(location.pathname, siteControlConfig.corridors),
+    [location.pathname, siteControlConfig.corridors]
   );
 
   // Hydrate initial workspace state from URL query string + corridor preset + persisted currency fallback
   const initialWorkspace = useMemo(() => {
     const persistedCurrency =
-      loadPersistedCurrency() ?? SITE_CONFIG.defaultCurrency;
+      loadPersistedCurrency() ?? siteControlConfig.currency.defaultCurrency;
     const parsed = stateFromSearchParams(searchParams, persistedCurrency);
     if (
       corridorPreset &&
@@ -191,6 +222,37 @@ export default function App() {
   const [viewMode, setViewMode] = useState<ViewMode>(initialWorkspace.viewMode);
   const [showDesktopSidebar, setShowDesktopSidebar] = useState(true);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+
+  const handleSaveSiteControlConfig = useCallback(
+    (next: SiteControlConfig) => {
+      saveSiteControlConfig(next, siteControlConfig);
+      setSiteControlConfig(next);
+      setHasRollback(true);
+      if (
+        next.currency.defaultCurrency !==
+        siteControlConfig.currency.defaultCurrency
+      ) {
+        setCurrency(next.currency.defaultCurrency);
+      }
+    },
+    [siteControlConfig]
+  );
+
+  const handleRollbackSiteControlConfig = useCallback(() => {
+    const prev = rollbackSiteControlConfig();
+    if (!prev) return;
+    setSiteControlConfig(prev);
+    setHasRollback(false);
+    setCurrency(prev.currency.defaultCurrency);
+  }, []);
+
+  const handleResetAllControlPlane = useCallback(() => {
+    handleResetStudioState();
+    const fresh = resetSiteControlConfig();
+    setSiteControlConfig(fresh);
+    setHasRollback(false);
+    setCurrency(fresh.currency.defaultCurrency);
+  }, [handleResetStudioState]);
 
   const [shortlistIds, setShortlistIds] = useState<string[]>(() =>
     Array.from(
@@ -234,8 +296,13 @@ export default function App() {
   }, []);
 
   const canonicalCurrentUrl = useMemo(
-    () => buildPublicPageUrl(location.pathname, location.search),
-    [location.pathname, location.search]
+    () =>
+      buildPublicPageUrl(
+        location.pathname,
+        location.search,
+        siteControlConfig.desks.siteOrigin
+      ),
+    [location.pathname, location.search, siteControlConfig.desks.siteOrigin]
   );
 
   // Sync workspace state to URL search params on property search routes
@@ -282,14 +349,14 @@ export default function App() {
 
     const refCode = parseHashPropertyRef(location.hash);
     if (refCode) {
-      const matched = liveProperties.find(
+      const matched = publicProperties.find(
         (p) => p.refCode.toUpperCase() === refCode
       );
       if (matched) {
         setSelectedProperty(matched);
       }
     }
-  }, [liveProperties, location.hash, navigate]);
+  }, [location.hash, navigate, publicProperties]);
 
   const prevCorridorPathRef = useRef<string | null>(
     corridorPreset?.path ?? null
@@ -321,16 +388,16 @@ export default function App() {
 
   const filteredAndSorted = useMemo(() => {
     const filtered = filterProperties(
-      liveProperties,
+      publicProperties,
       filters,
       searchAsMapMoves ? mapBounds : null
     );
     return sortProperties(filtered, sort);
-  }, [liveProperties, filters, sort, searchAsMapMoves, mapBounds]);
+  }, [publicProperties, filters, sort, searchAsMapMoves, mapBounds]);
 
   const shortlistedProperties = useMemo(
-    () => liveProperties.filter((p) => shortlistIds.includes(p.id)),
-    [liveProperties, shortlistIds]
+    () => publicProperties.filter((p) => shortlistIds.includes(p.id)),
+    [publicProperties, shortlistIds]
   );
 
   const activeFilterCount = useMemo(() => {
@@ -440,7 +507,7 @@ export default function App() {
       : [...shortlistIds, id];
     setShortlistIds(nextIds);
 
-    const matched = liveProperties.find((p) => p.id === id);
+    const matched = publicProperties.find((p) => p.id === id);
     if (shortlistToastTimerRef.current !== null) {
       window.clearTimeout(shortlistToastTimerRef.current);
     }
@@ -463,7 +530,7 @@ export default function App() {
   const propertiesPageElement = (
     <PropertiesPage
       properties={filteredAndSorted}
-      allProperties={liveProperties}
+      allProperties={publicProperties}
       filters={filters}
       onUpdateFilters={setFilters}
       onResetFilters={handleResetFilters}
@@ -474,7 +541,7 @@ export default function App() {
       viewMode={viewMode}
       onViewModeChange={setViewMode}
       shortlistIds={shortlistIds}
-      shortlistCount={shortlistIds.length}
+      shortlistCount={shortlistedProperties.length}
       onToggleShortlist={handleToggleShortlist}
       onOpenShortlist={() => setIsShortlistOpen(true)}
       showDesktopSidebar={showDesktopSidebar}
@@ -492,6 +559,8 @@ export default function App() {
       corridorLanding={corridorPreset}
       currentPageUrl={canonicalCurrentUrl}
       onMobileViewChange={handleMobileViewChange}
+      siteControlConfig={siteControlConfig}
+      activeCorridors={siteControlConfig.corridors}
     />
   );
 
@@ -504,7 +573,12 @@ export default function App() {
         Skip to main content
       </a>
       {!isPropertyDetailRoute && activePage !== 'admin' && (
-        <SeoHead currency={currency} />
+        <SeoHead
+          currency={currency}
+          siteOrigin={siteControlConfig.desks.siteOrigin}
+          phone={siteControlConfig.desks.localPhone}
+          corridors={siteControlConfig.corridors}
+        />
       )}
       <TopNavHeader
         activePage={activePage}
@@ -513,6 +587,7 @@ export default function App() {
           setIsBookingOpen(true);
         }}
         onOpenListProperty={() => setIsListPropertyOpen(true)}
+        desks={siteControlConfig.desks}
       />
 
       <div className="flex-1 flex flex-col">
@@ -527,18 +602,20 @@ export default function App() {
           <Routes>
             <Route path="/" element={propertiesPageElement} />
             <Route path="/properties" element={propertiesPageElement} />
-            {CORRIDOR_LANDING_PRESETS.map((preset) => (
-              <Route
-                key={preset.path}
-                path={preset.path}
-                element={propertiesPageElement}
-              />
-            ))}
+            {siteControlConfig.corridors
+              .filter((c) => c.enabled)
+              .map((preset) => (
+                <Route
+                  key={preset.path}
+                  path={preset.path}
+                  element={propertiesPageElement}
+                />
+              ))}
             <Route
               path="/property/:slug"
               element={
                 <PropertyDetailPage
-                  properties={liveProperties}
+                  properties={rateAdjustedProperties}
                   currency={currency}
                   shortlistIds={shortlistIds}
                   onToggleShortlist={handleToggleShortlist}
@@ -547,6 +624,7 @@ export default function App() {
                     setIsBookingOpen(true);
                   }}
                   onSelectProperty={setSelectedProperty}
+                  desks={siteControlConfig.desks}
                 />
               }
             />
@@ -554,12 +632,13 @@ export default function App() {
               path="/locations"
               element={
                 <LocationsPage
-                  properties={liveProperties}
+                  properties={publicProperties}
                   activeNodes={filters.locationNodes}
                   currency={currency}
                   onSelectLocationNode={handleSelectLocationNode}
                   onSelectVertical={handleSelectVertical}
                   onBackToProperties={() => navigateToPage('properties')}
+                  corridors={siteControlConfig.corridors}
                 />
               }
             />
@@ -597,11 +676,15 @@ export default function App() {
               path="/admin"
               element={
                 <AdminStudioPage
-                  liveProperties={liveProperties}
+                  liveProperties={rateAdjustedProperties}
                   studioState={studioState}
+                  siteControlConfig={siteControlConfig}
+                  hasRollback={hasRollback}
                   currency={currency}
                   onSaveStudioState={handleSaveStudioState}
-                  onResetStudioState={handleResetStudioState}
+                  onSaveSiteControlConfig={handleSaveSiteControlConfig}
+                  onRollbackSiteControlConfig={handleRollbackSiteControlConfig}
+                  onResetAllControlPlane={handleResetAllControlPlane}
                   onBackToProperties={() => navigateToPage('properties')}
                 />
               }
@@ -616,6 +699,7 @@ export default function App() {
         activeProperty={activeDetailProperty}
         filters={filters}
         currentPageUrl={canonicalCurrentUrl}
+        desks={siteControlConfig.desks}
       />
 
       <ConversionFooter
@@ -624,6 +708,8 @@ export default function App() {
         onNavigatePage={(page) => navigateToPage(page)}
         onOpenListProperty={() => setIsListPropertyOpen(true)}
         currentPageUrl={canonicalCurrentUrl}
+        desks={siteControlConfig.desks}
+        enabledNodes={siteControlConfig.filters.enabledNodes}
       />
 
       <FloatingWhatsAppButton
@@ -638,6 +724,7 @@ export default function App() {
           isShortlistOpen
         }
         hasBottomBar={activePage === 'properties' && !isPropertyDetailRoute}
+        desks={siteControlConfig.desks}
       />
 
       {shortlistToast && (
@@ -699,6 +786,7 @@ export default function App() {
             onRemove={handleToggleShortlist}
             onClearAll={() => setShortlistIds([])}
             onSelectProperty={setSelectedProperty}
+            desks={siteControlConfig.desks}
           />
         )}
 
@@ -711,6 +799,7 @@ export default function App() {
               setBookingProperty(prop);
               setIsBookingOpen(true);
             }}
+            siteOrigin={siteControlConfig.desks.siteOrigin}
           />
         )}
 
@@ -720,6 +809,7 @@ export default function App() {
             onClose={() => setIsBookingOpen(false)}
             property={bookingProperty}
             currency={currency}
+            desks={siteControlConfig.desks}
           />
         )}
 
@@ -727,6 +817,8 @@ export default function App() {
           <ListPropertyModal
             isOpen={isListPropertyOpen}
             onClose={() => setIsListPropertyOpen(false)}
+            desks={siteControlConfig.desks}
+            enabledNodes={siteControlConfig.filters.enabledNodes}
           />
         )}
       </Suspense>

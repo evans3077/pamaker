@@ -32,6 +32,7 @@ interface PropertyDetailModalProps {
   currency: CurrencyCode;
   onClose: () => void;
   onBookViewing: (property: Property) => void;
+  siteOrigin?: string;
 }
 
 export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
@@ -39,6 +40,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
   currency,
   onClose,
   onBookViewing,
+  siteOrigin,
 }) => {
   const location = useLocation();
   const [activeTab, setActiveTab] = useState<DossierTab>('overview');
@@ -96,7 +98,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
   const currentHero = galleryImages[activeImageIndex] ?? galleryImages[0];
 
   const handleCopyLink = () => {
-    const shareUrl = buildPropertyCanonicalUrl(property);
+    const shareUrl = buildPropertyCanonicalUrl(property, siteOrigin);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
     }
@@ -326,6 +328,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
             property={property}
             activeTab={activeTab}
             onTabChange={setActiveTab}
+            siteOrigin={siteOrigin}
           />
         </div>
 
@@ -347,7 +350,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
 
           <div className="flex items-center gap-2">
             <a
-              href={buildWhatsAppInquiryUrl(property, currency)}
+              href={buildWhatsAppInquiryUrl(property, currency, siteOrigin)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg"
