@@ -121,47 +121,75 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     const wordsWrapper = revealBtn.closest('[data-words-state]')!;
     expect(wordsWrapper).toHaveAttribute('data-words-state', 'collapsed');
 
-    // Active spotlight at top-right shows BOTH single location AND the listing name
+    // Active spotlight at top-right shows BOTH single non-truncated location AND the listing name, layered above drawer
     const firstSpotlight = screen.getByRole('button', {
       name: /View featured property in Old Kitisuru/i,
     });
     expect(firstSpotlight).toBeInTheDocument();
+    expect(firstSpotlight.className).toContain('z-30');
+    expect(firstSpotlight.className).toContain('min-w-0');
+    expect(firstSpotlight.className).toContain('flex-1');
+    expect(wordsWrapper.className).toContain('z-20');
     expect(within(firstSpotlight).getByText('Old Kitisuru')).toBeInTheDocument();
+    expect(
+      within(firstSpotlight).getByText('Old Kitisuru').className
+    ).not.toContain('truncate');
     expect(
       within(firstSpotlight).getByText(/Old Kitisuru/i, { selector: 'p' })
     ).toBeInTheDocument();
     expect(screen.queryByText(/02\. Hardy, Karen/i)).toBeNull();
     expect(screen.queryByText(/03\. Rhapta Rd, Westlands/i)).toBeNull();
 
-    // Main hero image fills hero stage edge-to-edge without blank borders
+    // Main hero image fills 1:1 edge-to-edge mobile hero stage without blank borders
     const heroImg = screen.getByAltText(
       /Contemporary flat-roof 4-bedroom diplomatic villa in Old Kitisuru/i
     );
     expect(heroImg.className).toContain('w-full');
     expect(heroImg.className).toContain('h-full');
     expect(heroImg.className).toContain('object-cover');
+    const heroStage = heroImg.closest('.aspect-square');
+    expect(heroStage).toBeTruthy();
 
-    // Filter bridge sits partly inside hero and partly inside main content via negative top margin
+    // Circular arrows are hidden on mobile (< 768px) to keep architecture edges clean
+    const nextArrow = screen.getByRole('button', { name: /Next showcase property/i });
+    expect(nextArrow.className).toContain('hidden');
+    expect(nextArrow.className).toContain('md:flex');
+
+    // Filter bridge sits partly inside hero and partly inside main content without peeking green top strip
     const filterBridge = document.querySelector(
       '[data-hero-filter-slot="between-hero-and-content"]'
     )!;
     expect(filterBridge).toBeTruthy();
-    expect(filterBridge.className).toContain('-mt-10');
+    expect(filterBridge.className).toContain('-mt-8');
     expect(filterBridge.className).toContain('sm:-mt-14');
     expect(filterBridge.contains(heroImg)).toBe(false);
+    expect(filterBridge.innerHTML).not.toContain('from-[#1B5E3A] via-[#C89B3C]');
 
-    // Hovering words container reveals hero copy; mouseLeave collapses it again
+    // Smoothly collapsible overview drawer starts hidden and reveals on hover, then collapses on mouseLeave and outside tap
+    const wordsPanel = document.getElementById('hero-words-panel')!;
+    expect(wordsPanel).toHaveAttribute('aria-hidden', 'true');
+    expect(wordsPanel.className).toContain('grid-rows-[0fr]');
+
     fireEvent.mouseEnter(wordsWrapper);
     expect(wordsWrapper).toHaveAttribute('data-words-state', 'expanded');
+    expect(wordsPanel).toHaveAttribute('aria-hidden', 'false');
+    expect(wordsPanel.className).toContain('grid-rows-[1fr]');
     expect(
       screen.getByText(/Guiding homeowners, tenants, and investors across Karen/i)
     ).toBeInTheDocument();
 
     fireEvent.mouseLeave(wordsWrapper);
     expect(wordsWrapper).toHaveAttribute('data-words-state', 'collapsed');
+    expect(wordsPanel).toHaveAttribute('aria-hidden', 'true');
+
+    // Tap to expand overview drawer, then tapping outside collapses it smoothly
+    fireEvent.click(revealBtn);
+    expect(wordsWrapper).toHaveAttribute('data-words-state', 'expanded');
+    fireEvent.pointerDown(document.body);
+    expect(wordsWrapper).toHaveAttribute('data-words-state', 'collapsed');
 
     // Edge arrow advances active slide and swaps top-right location + full listing name
-    fireEvent.click(screen.getByRole('button', { name: /Next showcase property/i }));
+    fireEvent.click(nextArrow);
     const hardyBtn = screen.getByRole('button', {
       name: /View featured property in Karen/i,
     });
