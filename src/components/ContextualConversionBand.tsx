@@ -342,12 +342,12 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
     <section
       id="conversion-band"
       aria-label="Advisor callback and inquiry form"
-      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-12 lg:py-14 no-print"
+      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-8 sm:py-12 lg:py-14 no-print"
     >
-      <div className="max-w-[1200px] mx-auto px-4 lg:px-6">
-        <div className="bg-white border border-[#E4E2DD] rounded-2xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6">
+        <div className="bg-white border border-[#E4E2DD] rounded-2xl p-4 sm:p-7 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* Left Context Column */}
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             <p className="text-xs font-semibold text-[#1B5E3A] inline-flex items-center gap-1.5">
               <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{preset.eyebrow}</span>
@@ -372,9 +372,9 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
             </ul>
           </div>
 
-          {/* Right Form Column */}
-          <div className="lg:col-span-6">
-            <div className="p-5 sm:p-6 bg-[#FAF9F6] border border-[#E4E2DD] rounded-xl">
+          {/* Right Form Column (single clean surface without double-nested box padding) */}
+          <div className="lg:col-span-7 pt-5 border-t border-[#E4E2DD] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+            <div className="w-full">
               {submittedRef ? (
                 <div className="py-4 text-center space-y-3">
                   <CheckCircle2
@@ -439,7 +439,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         aria-describedby={error && errorField === 'name' ? errorId : undefined}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Grace Mwangi"
-                        className="w-full min-h-[44px] px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs bg-[#FAF9F6] focus:bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                       />
                     </div>
                     <div>
@@ -460,7 +460,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+254 7... / 07... / WhatsApp"
-                        className="w-full min-h-[44px] px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs bg-[#FAF9F6] focus:bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                       />
                     </div>
                   </div>
@@ -478,7 +478,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       required
                       value={interest}
                       onChange={(e) => setInterest(e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15 cursor-pointer"
+                      className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs bg-[#FAF9F6] focus:bg-white border border-[#E4E2DD] rounded-lg text-[#141517] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15 cursor-pointer"
                     >
                       {preset.options.map((opt) => (
                         <option key={opt} value={opt}>
@@ -502,7 +502,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder={preset.messagePlaceholder}
-                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
+                      className="w-full px-3 py-2 text-sm sm:text-xs bg-[#FAF9F6] focus:bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                     />
                   </div>
 
