@@ -131,6 +131,7 @@ export default function App() {
   const [hasRollback, setHasRollback] = useState<boolean>(() =>
     Boolean(loadPreviousSiteControlConfig())
   );
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(false);
 
   const rawLiveProperties = useMemo(
     () => mergeLiveInventory(PROPERTIES, studioState),
@@ -158,7 +159,7 @@ export default function App() {
 
   const handleSaveStudioState = useCallback((next: StudioInventoryState) => {
     setStudioState(next);
-    saveStudioInventoryState(next);
+    return saveStudioInventoryState(next);
   }, []);
 
   const handleResetStudioState = useCallback(() => {
@@ -225,7 +226,7 @@ export default function App() {
 
   const handleSaveSiteControlConfig = useCallback(
     (next: SiteControlConfig) => {
-      saveSiteControlConfig(next, siteControlConfig);
+      const saved = saveSiteControlConfig(next, siteControlConfig);
       setSiteControlConfig(next);
       setHasRollback(true);
       if (
@@ -234,6 +235,7 @@ export default function App() {
       ) {
         setCurrency(next.currency.defaultCurrency);
       }
+      return saved;
     },
     [siteControlConfig]
   );
@@ -676,6 +678,8 @@ export default function App() {
               path="/admin"
               element={
                 <AdminStudioPage
+                  isUnlocked={isAdminUnlocked}
+                  onUnlockChange={setIsAdminUnlocked}
                   liveProperties={rateAdjustedProperties}
                   studioState={studioState}
                   siteControlConfig={siteControlConfig}

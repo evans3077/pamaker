@@ -338,6 +338,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                 name="fullName"
                 type="text"
                 required
+                maxLength={100}
                 autoComplete="name"
                 value={fullName}
                 aria-invalid={Boolean(error && errorField === 'fullName')}
@@ -361,6 +362,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                   name="phone"
                   type="tel"
                   required
+                  maxLength={24}
                   autoComplete="tel"
                   value={phone}
                   aria-invalid={Boolean(error && errorField === 'phone')}
@@ -404,6 +406,7 @@ export const ViewingBookingModal: React.FC<ViewingBookingModalProps> = ({
                 name="email"
                 type="email"
                 required
+                maxLength={160}
                 autoComplete="email"
                 value={email}
                 aria-invalid={Boolean(error && errorField === 'email')}

@@ -28,10 +28,23 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = () => {};
 });
 
-async function unlockAdminStudio() {
-  const pinInput = await screen.findByLabelText(/Enter Studio Access PIN/i);
-  fireEvent.change(pinInput, { target: { value: '2026' } });
-  fireEvent.click(screen.getByRole('button', { name: /Unlock Control Plane/i }));
+async function unlockAdminStudio(passcode = 'Pamaker2026!') {
+  const input = await screen.findByLabelText(
+    /Create Studio Passcode|Enter Studio Passcode/i
+  );
+  const confirmInput = screen.queryByLabelText(/Confirm Studio Passcode/i);
+  if (confirmInput) {
+    fireEvent.change(input, { target: { value: passcode } });
+    fireEvent.change(confirmInput, { target: { value: passcode } });
+    fireEvent.click(
+      screen.getByRole('button', { name: /Set Passcode & Open Studio/i })
+    );
+  } else {
+    fireEvent.change(input, { target: { value: passcode } });
+    fireEvent.click(
+      screen.getByRole('button', { name: /Unlock Control Plane/i })
+    );
+  }
   return screen.findByRole('heading', {
     level: 1,
     name: /Pamaker Homes Control Plane/i,
@@ -125,7 +138,13 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
       </MemoryRouter>
     );
 
-    await unlockAdminStudio();
+    await unlockAdminStudio('Pamaker2026!');
+
+    // Confirm plaintext passcode is never stored in localStorage or sessionStorage
+    expect(window.sessionStorage.length).toBe(0);
+    expect(
+      window.localStorage.getItem('pamaker_studio_pin_hash_v1')
+    ).not.toContain('Pamaker2026!');
 
     expect(
       screen.getByText(/22 public active · 22 total inventory/i)
@@ -156,7 +175,7 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
     expect(screen.getByText('PM-102')).toBeInTheDocument();
     expect(screen.queryByText('PM-100')).toBeNull();
 
-    // Navigate back to public search and confirm excluded count + absence from results
+    // Navigating back to public search and returning within same SPA keeps session unlocked in memory
     fireEvent.click(screen.getByRole('button', { name: /Back to Public Search/i }));
     expect(
       await screen.findByText(/of 20 verified listings/i)
@@ -182,16 +201,20 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
     ).toBeInTheDocument();
     detailApp.unmount();
 
-    // Reactivate PM-102 in /admin and verify public count increases to 21
+    // Fresh app mount does NOT auto-unlock via sessionStorage; prompts for passcode
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <App />
       </MemoryRouter>
     );
-    await screen.findByRole('heading', {
-      level: 1,
-      name: /Pamaker Homes Control Plane/i,
-    });
+    expect(
+      screen.queryByRole('heading', {
+        level: 1,
+        name: /Pamaker Homes Control Plane/i,
+      })
+    ).toBeNull();
+    await unlockAdminStudio('Pamaker2026!');
+
     fireEvent.change(screen.getByLabelText(/Lifecycle status for PM-102/i), {
       target: { value: 'active' },
     });
@@ -206,7 +229,7 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
         <App />
       </MemoryRouter>
     );
-    await unlockAdminStudio();
+    await unlockAdminStudio('Pamaker2026!');
 
     // Tab 2: Hero & Copy
     fireEvent.click(screen.getByRole('tab', { name: /Hero & Copy/i }));
@@ -276,7 +299,7 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
     ).toBeInTheDocument();
   });
 
-  test('Currency & Desks tab recalculates FX rates, updates WhatsApp/origin, and supports bundle export, rollback & reset', async () => {
+  test('Currency & Desks tab recalculates FX rates, updates WhatsApp/origin, and supports bundle export, rollback, passcode rotation & reset', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -288,7 +311,7 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
         <App />
       </MemoryRouter>
     );
-    await unlockAdminStudio();
+    await unlockAdminStudio('Pamaker2026!');
 
     fireEvent.click(screen.getByRole('tab', { name: /Currency & Desks/i }));
     fireEvent.change(screen.getByLabelText(/Active KES per 1 USD Rate/i), {
@@ -306,6 +329,21 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
 
     expect(screen.getByText(/1 USD = KES 150/i)).toBeInTheDocument();
     expect(screen.getByText(/USD 100,000/i)).toBeInTheDocument();
+
+    // Rotate passcode inside Currency & Desks tab
+    fireEvent.change(screen.getByLabelText(/^Current Passcode$/i), {
+      target: { value: 'Pamaker2026!' },
+    });
+    fireEvent.change(screen.getByLabelText(/^New Passcode/i), {
+      target: { value: 'Pamaker2027#' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Confirm New Passcode$/i), {
+      target: { value: 'Pamaker2027#' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Update Passcode/i }));
+    expect(
+      await screen.findByText(/Studio passcode rotated and stored securely/i)
+    ).toBeInTheDocument();
 
     // Export JSON bundle
     fireEvent.click(screen.getByRole('button', { name: /Export JSON/i }));
@@ -337,16 +375,13 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
     ).toBe(true);
     firstCurrencyApp.unmount();
 
-    // Return to /admin and verify Rollback Config restores 1 USD = KES 129
+    // Return to /admin with rotated passcode and verify Rollback Config restores 1 USD = KES 129
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <App />
       </MemoryRouter>
     );
-    await screen.findByRole('heading', {
-      level: 1,
-      name: /Pamaker Homes Control Plane/i,
-    });
+    await unlockAdminStudio('Pamaker2027#');
     fireEvent.click(screen.getByRole('button', { name: /Rollback Config/i }));
     expect(screen.getByText(/1 USD = KES 129/i)).toBeInTheDocument();
 
@@ -357,4 +392,44 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
       screen.getByText(/Reset inventory and site configuration to defaults/i)
     ).toBeInTheDocument();
   });
+
+  test('admin UI blocks unsafe image URLs, SVG uploads, and non-HTTPS production origins', async () => {
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <App />
+      </MemoryRouter>
+    );
+    await unlockAdminStudio('Pamaker2026!');
+
+    // Unsafe javascript: image URL is blocked cleanly
+    const imageUrlInput = screen.getByLabelText(/Paste image path or URL/i);
+    fireEvent.change(imageUrlInput, {
+      target: { value: 'javascript:alert(1)' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Add URL/i }));
+    expect(
+      await screen.findByText(/Only HTTPS image URLs, local \/\.\.\. asset paths/i)
+    ).toBeInTheDocument();
+
+    // SVG upload is rejected cleanly
+    const fileInput = screen.getByLabelText(/Upload Property Images/i);
+    const svgFile = new File(['<svg onload="alert(1)"/>'], 'evil.svg', {
+      type: 'image/svg+xml',
+    });
+    fireEvent.change(fileInput, { target: { files: [svgFile] } });
+    expect(await screen.findByText(/unsupported file type/i)).toBeInTheDocument();
+
+    // Non-HTTPS production origin is rejected cleanly
+    fireEvent.click(screen.getByRole('tab', { name: /Currency & Desks/i }));
+    fireEvent.change(screen.getByLabelText(/Production Share Domain/i), {
+      target: { value: 'http://insecure.example.com' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: /Apply Currency & Desks/i })
+    );
+    expect(
+      await screen.findByText(/Production share domain must be a valid https:\/\/ origin/i)
+    ).toBeInTheDocument();
+  });
 });
+

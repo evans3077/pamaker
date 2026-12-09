@@ -9,6 +9,10 @@ import {
   Property,
   PropertyCategory,
 } from '../types/property';
+import {
+  DEFAULT_SAFE_IMAGE_URL,
+  isSafeMediaUrl,
+} from './urlSecurity';
 
 export interface ParsedListingDraft {
   refCode: string;
@@ -626,15 +630,16 @@ export function buildPropertyFromDraft(
   draft: ParsedListingDraft,
   imageUrls: string[]
 ): Property {
+  const validUrls = imageUrls.map((u) => u.trim()).filter((u) => isSafeMediaUrl(u));
   const safeImages =
-    imageUrls.length > 0
-      ? imageUrls.map((url, idx) => ({
+    validUrls.length > 0
+      ? validUrls.map((url, idx) => ({
           url,
           caption: `${draft.title} — photo ${idx + 1}`,
         }))
       : [
           {
-            url: '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg',
+            url: DEFAULT_SAFE_IMAGE_URL,
             caption: draft.title,
           },
         ];

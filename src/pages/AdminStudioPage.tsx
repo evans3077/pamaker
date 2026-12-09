@@ -63,21 +63,36 @@ import {
   ALL_PROPERTY_CATEGORIES,
   validateSiteControlConfig,
 } from '../utils/siteControlStorage';
+import {
+  claimStudioPasscode,
+  getStudioAuthState,
+  rotateStudioPasscode,
+  StudioAuthMode,
+  verifyStudioPasscode,
+} from '../utils/adminAuth';
+import {
+  ALLOWED_UPLOAD_MIME_TYPES,
+  isSafeMediaUrl,
+  isSafeSiteOrigin,
+  MAX_GALLERY_IMAGES,
+  MAX_UPLOAD_FILE_BYTES,
+  sanitizeMediaUrl,
+} from '../utils/urlSecurity';
 import { SeoHead } from '../components/SeoHead';
-
-const ADMIN_SESSION_KEY = 'pamaker_admin_unlocked_v1';
 
 type AdminTab = 'listings' | 'hero' | 'filters' | 'currency_desks';
 type InventoryStatusFilter = 'all' | ListingStatus;
 
 interface AdminStudioPageProps {
+  isUnlocked: boolean;
+  onUnlockChange: (next: boolean) => void;
   liveProperties: Property[];
   studioState: StudioInventoryState;
   siteControlConfig: SiteControlConfig;
   hasRollback: boolean;
   currency: CurrencyCode;
-  onSaveStudioState: (next: StudioInventoryState) => void;
-  onSaveSiteControlConfig: (next: SiteControlConfig) => void;
+  onSaveStudioState: (next: StudioInventoryState) => boolean | void;
+  onSaveSiteControlConfig: (next: SiteControlConfig) => boolean | void;
   onRollbackSiteControlConfig: () => void;
   onResetAllControlPlane: () => void;
   onBackToProperties: () => void;
@@ -202,6 +217,8 @@ function draftFromProperty(p: Property): ParsedListingDraft {
 }
 
 export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
+  isUnlocked,
+  onUnlockChange,
   liveProperties,
   studioState,
   siteControlConfig,
@@ -213,18 +230,22 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   onResetAllControlPlane,
   onBackToProperties,
 }) => {
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
-    try {
-      return (
-        typeof window !== 'undefined' &&
-        window.sessionStorage?.getItem(ADMIN_SESSION_KEY) === '1'
-      );
-    } catch {
-      return false;
-    }
-  });
+  const [authMode, setAuthMode] = useState<StudioAuthMode>(
+    () => getStudioAuthState().mode
+  );
   const [pinInput, setPinInput] = useState('');
+  const [confirmPinInput, setConfirmPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+
+  // Passcode rotation & desk validation state
+  const [currentRotatePin, setCurrentRotatePin] = useState('');
+  const [nextRotatePin, setNextRotatePin] = useState('');
+  const [confirmRotatePin, setConfirmRotatePin] = useState('');
+  const [rotateStatus, setRotateStatus] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+  const [desksError, setDesksError] = useState('');
 
   const [activeTab, setActiveTab] = useState<AdminTab>('listings');
 
@@ -241,6 +262,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   );
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [imageUrlInput, setImageUrlInput] = useState('');
+  const [mediaError, setMediaError] = useState('');
   const [formFeedback, setFormFeedback] = useState<string>('');
 
   // Inventory table filters
@@ -325,34 +347,87 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
       ? siteControlConfig.currency.kesPerUsd
       : SITE_CONFIG.kesPerUsd;
 
+  const handleSetupPasscode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = claimStudioPasscode(pinInput, confirmPinInput);
+    if (res.ok) {
+      setPinError('');
+      setPinInput('');
+      setConfirmPinInput('');
+      setAuthMode(getStudioAuthState().mode);
+      onUnlockChange(true);
+    } else {
+      setPinError(res.error ?? 'Unable to initialize Studio passcode.');
+    }
+  };
+
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === SITE_CONFIG.adminPin) {
+    const res = verifyStudioPasscode(pinInput);
+    if (res.ok) {
       setPinError('');
-      setIsUnlocked(true);
-      try {
-        window.sessionStorage?.setItem(ADMIN_SESSION_KEY, '1');
-      } catch {
-        // Ignore storage errors
-      }
+      setPinInput('');
+      onUnlockChange(true);
     } else {
-      setPinError('Incorrect Studio PIN. Check with Pamaker Advisory desk.');
+      setPinError(res.error ?? 'Incorrect Studio passcode.');
     }
   };
 
   const handleLock = () => {
-    setIsUnlocked(false);
+    onUnlockChange(false);
     setPinInput('');
-    try {
-      window.sessionStorage?.removeItem(ADMIN_SESSION_KEY);
-    } catch {
-      // Ignore
+    setConfirmPinInput('');
+    setPinError('');
+    setAuthMode(getStudioAuthState().mode);
+  };
+
+  const handleRotatePasscode = () => {
+    const res = rotateStudioPasscode(
+      currentRotatePin,
+      nextRotatePin,
+      confirmRotatePin
+    );
+    if (res.ok) {
+      setCurrentRotatePin('');
+      setNextRotatePin('');
+      setConfirmRotatePin('');
+      setRotateStatus({
+        type: 'ok',
+        text: 'Studio passcode rotated and stored securely as a new salted SHA-256 hash.',
+      });
+    } else {
+      setRotateStatus({
+        type: 'err',
+        text: res.error ?? 'Unable to rotate passcode.',
+      });
     }
   };
 
   const showToastFeedback = (msg: string) => {
     setExportFeedback(msg);
     setTimeout(() => setExportFeedback(''), 3500);
+  };
+
+  const persistStudioState = (next: StudioInventoryState): boolean => {
+    const ok = onSaveStudioState(next);
+    if (ok === false) {
+      showToastFeedback(
+        'Browser storage quota reached — export your bundle to avoid losing changes.'
+      );
+      return false;
+    }
+    return true;
+  };
+
+  const persistSiteControlConfig = (next: SiteControlConfig): boolean => {
+    const ok = onSaveSiteControlConfig(next);
+    if (ok === false) {
+      showToastFeedback(
+        'Browser storage quota reached — export your configuration bundle.'
+      );
+      return false;
+    }
+    return true;
   };
 
   const handleParseCaption = () => {
@@ -411,12 +486,47 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   const handleUploadFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
+    setMediaError('');
 
-    files.forEach((file) => {
+    const remainingSlots = Math.max(0, MAX_GALLERY_IMAGES - galleryUrls.length);
+    if (remainingSlots === 0) {
+      setMediaError(`Maximum of ${MAX_GALLERY_IMAGES} photos reached per listing.`);
+      e.target.value = '';
+      return;
+    }
+
+    const rejected: string[] = [];
+    const accepted = files.slice(0, remainingSlots).filter((file) => {
+      if (!ALLOWED_UPLOAD_MIME_TYPES.has(file.type)) {
+        rejected.push(`${file.name} (unsupported file type — raster JPG/PNG/WebP/AVIF/GIF only)`);
+        return false;
+      }
+      if (file.size > MAX_UPLOAD_FILE_BYTES) {
+        rejected.push(`${file.name} (exceeds 3 MB size limit)`);
+        return false;
+      }
+      return true;
+    });
+
+    if (files.length > remainingSlots) {
+      rejected.push(`${files.length - remainingSlots} extra file(s) skipped (max ${MAX_GALLERY_IMAGES} images)`);
+    }
+
+    if (rejected.length > 0) {
+      setMediaError(`Rejected: ${rejected.join('; ')}`);
+    }
+
+    accepted.forEach((file) => {
       const reader = new FileReader();
       reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setGalleryUrls((prev) => [...prev, reader.result as string]);
+        if (typeof reader.result === 'string' && isSafeMediaUrl(reader.result)) {
+          setGalleryUrls((prev) =>
+            prev.length < MAX_GALLERY_IMAGES
+              ? [...prev, reader.result as string]
+              : prev
+          );
+        } else {
+          setMediaError(`File "${file.name}" failed image safety validation.`);
         }
       };
       reader.readAsDataURL(file);
@@ -427,6 +537,17 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   const handleAddImageUrl = () => {
     const trimmed = imageUrlInput.trim();
     if (!trimmed) return;
+    if (!isSafeMediaUrl(trimmed)) {
+      setMediaError(
+        'Only HTTPS image URLs, local /... asset paths, or safe raster images are allowed.'
+      );
+      return;
+    }
+    if (galleryUrls.length >= MAX_GALLERY_IMAGES) {
+      setMediaError(`Maximum of ${MAX_GALLERY_IMAGES} photos allowed per listing.`);
+      return;
+    }
+    setMediaError('');
     setGalleryUrls((prev) => [...prev, trimmed]);
     setImageUrlInput('');
   };
@@ -533,7 +654,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
         patch.photoCount = safeImages.length;
       }
 
-      onSaveStudioState({
+      persistStudioState({
         ...studioState,
         overrides: {
           ...studioState.overrides,
@@ -549,6 +670,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
       setEditingPropertyId(null);
       setDraft(createEmptyDraft(`PM-${120 + studioState.customListings.length + 1}`, activeRate));
       setGalleryUrls([]);
+      setMediaError('');
       return;
     }
 
@@ -562,7 +684,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
       galleryUrls
     );
 
-    onSaveStudioState({
+    persistStudioState({
       ...studioState,
       customListings: [built, ...studioState.customListings],
     });
@@ -571,6 +693,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     );
     setDraft(createEmptyDraft(`PM-${120 + studioState.customListings.length + 2}`, activeRate));
     setGalleryUrls([]);
+    setMediaError('');
   };
 
   const handlePublishAllSplits = () => {
@@ -578,7 +701,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     const newProperties = parsedSplits.map((split) =>
       buildPropertyFromDraft(split, galleryUrls)
     );
-    onSaveStudioState({
+    persistStudioState({
       ...studioState,
       customListings: [...newProperties, ...studioState.customListings],
     });
@@ -596,8 +719,11 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
     setEditingPropertyId(prop.id);
     setDraft(draftFromProperty(prop));
     setGalleryUrls(
-      prop.images.length > 0 ? prop.images.map((i) => i.url) : [prop.imageUrl]
+      prop.images.length > 0
+        ? prop.images.map((i) => sanitizeMediaUrl(i.url))
+        : [sanitizeMediaUrl(prop.imageUrl)]
     );
+    setMediaError('');
     setFormFeedback(`Editing ${prop.refCode} — ${prop.title}`);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -605,7 +731,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   };
 
   const handleLifecycleStatusChange = (propId: string, nextStatus: ListingStatus) => {
-    onSaveStudioState({
+    persistStudioState({
       ...studioState,
       overrides: {
         ...studioState.overrides,
@@ -627,7 +753,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   };
 
   const handleMarketingTagChange = (propId: string, nextTag: string) => {
-    onSaveStudioState({
+    persistStudioState({
       ...studioState,
       overrides: {
         ...studioState.overrides,
@@ -649,7 +775,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
         )
       : [...siteControlConfig.hero.slidePropertyIds, prop.id];
 
-    onSaveSiteControlConfig({
+    persistSiteControlConfig({
       ...siteControlConfig,
       hero: {
         ...siteControlConfig.hero,
@@ -666,12 +792,12 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   const handleDeleteListing = (propId: string) => {
     const isCustom = studioState.customListings.some((c) => c.id === propId);
     if (isCustom) {
-      onSaveStudioState({
+      persistStudioState({
         ...studioState,
         customListings: studioState.customListings.filter((c) => c.id !== propId),
       });
     } else {
-      onSaveStudioState({
+      persistStudioState({
         ...studioState,
         deletedIds: Array.from(new Set([...studioState.deletedIds, propId])),
       });
@@ -752,7 +878,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
 
   const handleSaveHeroSection = (e: React.FormEvent) => {
     e.preventDefault();
-    onSaveSiteControlConfig({
+    persistSiteControlConfig({
       ...siteControlConfig,
       hero: heroDraft,
       filters: {
@@ -812,7 +938,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
 
   const handleSaveFiltersAndCorridors = (e: React.FormEvent) => {
     e.preventDefault();
-    onSaveSiteControlConfig({
+    persistSiteControlConfig({
       ...siteControlConfig,
       filters: filtersDraft,
       corridors: corridorsDraft,
@@ -822,25 +948,37 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
 
   const handleSaveCurrencyAndDesks = (e: React.FormEvent) => {
     e.preventDefault();
-    onSaveSiteControlConfig({
+    const candidateOrigin =
+      desksDraft.siteOrigin.trim().replace(/\/+$/, '') || SITE_CONFIG.siteOrigin;
+    if (!isSafeSiteOrigin(candidateOrigin)) {
+      setDesksError(
+        'Production share domain must be a valid https:// origin (for example https://pamakerhomes.co.ke).'
+      );
+      return;
+    }
+    if (
+      !Number.isFinite(currencyDraft.kesPerUsd) ||
+      currencyDraft.kesPerUsd < 50 ||
+      currencyDraft.kesPerUsd > 500
+    ) {
+      setDesksError('Active KES per 1 USD rate must be between 50 and 500.');
+      return;
+    }
+    setDesksError('');
+    persistSiteControlConfig({
       ...siteControlConfig,
       currency: {
         ...currencyDraft,
-        kesPerUsd:
-          Number.isFinite(currencyDraft.kesPerUsd) && currencyDraft.kesPerUsd > 0
-            ? Math.round(currencyDraft.kesPerUsd * 100) / 100
-            : SITE_CONFIG.kesPerUsd,
+        kesPerUsd: Math.round(currencyDraft.kesPerUsd * 100) / 100,
       },
       desks: {
         ...desksDraft,
         responseSlaMinutes:
           Number.isFinite(desksDraft.responseSlaMinutes) &&
           desksDraft.responseSlaMinutes > 0
-            ? Math.round(desksDraft.responseSlaMinutes)
+            ? Math.min(1440, Math.round(desksDraft.responseSlaMinutes))
             : SITE_CONFIG.responseSlaMinutes,
-        siteOrigin:
-          desksDraft.siteOrigin.trim().replace(/\/+$/, '') ||
-          SITE_CONFIG.siteOrigin,
+        siteOrigin: candidateOrigin,
       },
     });
     showToastFeedback('Saved KES/USD exchange rate, WhatsApp desks, and canonical origin.');
@@ -867,6 +1005,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   }, [inventoryCategory, inventorySearch, liveProperties, statusFilter]);
 
   if (!isUnlocked) {
+    const isSetup = authMode === 'setup';
     return (
       <main id="main-content" className="flex-1 bg-[#FAF9F6] py-16 px-4">
         <SeoHead noIndex />
@@ -885,64 +1024,152 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
             </div>
           </div>
 
-          <form method="post" onSubmit={handleUnlock} className="space-y-4">
-            <div>
-              <label
-                htmlFor="admin-studio-pin"
-                className="block text-xs font-semibold text-[#141517] mb-1.5"
-              >
-                Enter Studio Access PIN
-              </label>
-              <div className="relative">
-                <KeyRound
-                  className="w-4 h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2"
-                  aria-hidden="true"
-                />
-                <input
-                  id="admin-studio-pin"
-                  name="studioPin"
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  value={pinInput}
-                  onChange={(e) => {
-                    setPinInput(e.target.value);
-                    setPinError('');
-                  }}
-                  placeholder="4-digit agency PIN"
-                  className="w-full h-10 pl-9 pr-3 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
-                />
-              </div>
-              {pinError && (
-                <p role="alert" className="text-xs text-red-700 mt-1.5">
-                  {pinError}
-                </p>
-              )}
-              <p className="text-[11px] text-[#54575F] mt-2">
-                Default demo PIN:{' '}
-                <code className="font-mono text-[#1B5E3A]">
-                  {SITE_CONFIG.adminPin}
-                </code>
+          {isSetup ? (
+            <form method="post" onSubmit={handleSetupPasscode} className="space-y-4">
+              <p className="text-xs text-[#43464D] bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg p-3 leading-relaxed">
+                No hardcoded access codes are shipped in this workspace. Choose a
+                Studio passcode (at least 4 characters) to initialize this
+                control plane — only its salted SHA-256 hash is stored locally.
               </p>
-            </div>
+              <div>
+                <label
+                  htmlFor="admin-studio-pin"
+                  className="block text-xs font-semibold text-[#141517] mb-1.5"
+                >
+                  Create Studio Passcode
+                </label>
+                <div className="relative">
+                  <KeyRound
+                    className="w-4 h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="admin-studio-pin"
+                    name="studioPin"
+                    type="password"
+                    required
+                    minLength={4}
+                    maxLength={32}
+                    autoComplete="new-password"
+                    value={pinInput}
+                    onChange={(e) => {
+                      setPinInput(e.target.value);
+                      setPinError('');
+                    }}
+                    placeholder="Choose Studio passcode (min 4 chars)"
+                    className="w-full h-10 pl-9 pr-3 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="admin-studio-pin-confirm"
+                  className="block text-xs font-semibold text-[#141517] mb-1.5"
+                >
+                  Confirm Studio Passcode
+                </label>
+                <div className="relative">
+                  <KeyRound
+                    className="w-4 h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="admin-studio-pin-confirm"
+                    name="confirmStudioPin"
+                    type="password"
+                    required
+                    minLength={4}
+                    maxLength={32}
+                    autoComplete="new-password"
+                    value={confirmPinInput}
+                    onChange={(e) => {
+                      setConfirmPinInput(e.target.value);
+                      setPinError('');
+                    }}
+                    placeholder="Re-enter Studio passcode"
+                    className="w-full h-10 pl-9 pr-3 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  />
+                </div>
+                {pinError && (
+                  <p role="alert" className="text-xs text-red-700 mt-1.5">
+                    {pinError}
+                  </p>
+                )}
+              </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="submit"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
-              >
-                <Unlock className="w-4 h-4" aria-hidden="true" />
-                <span>Unlock Control Plane</span>
-              </button>
-              <button
-                type="button"
-                onClick={onBackToProperties}
-                className="px-4 py-2.5 text-sm font-medium text-[#141517] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg transition-colors"
-              >
-                Back
-              </button>
-            </div>
-          </form>
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                >
+                  <Unlock className="w-4 h-4" aria-hidden="true" />
+                  <span>Set Passcode &amp; Open Studio</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onBackToProperties}
+                  className="px-4 py-2.5 text-sm font-medium text-[#141517] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg transition-colors"
+                >
+                  Back
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form method="post" onSubmit={handleUnlock} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-studio-pin"
+                  className="block text-xs font-semibold text-[#141517] mb-1.5"
+                >
+                  Enter Studio Passcode
+                </label>
+                <div className="relative">
+                  <KeyRound
+                    className="w-4 h-4 text-[#54575F] absolute left-3 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="admin-studio-pin"
+                    name="studioPin"
+                    type="password"
+                    required
+                    minLength={4}
+                    maxLength={32}
+                    autoComplete="current-password"
+                    value={pinInput}
+                    onChange={(e) => {
+                      setPinInput(e.target.value);
+                      setPinError('');
+                    }}
+                    placeholder="Enter Studio passcode"
+                    className="w-full h-10 pl-9 pr-3 text-sm bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                  />
+                </div>
+                {pinError && (
+                  <p role="alert" className="text-xs text-red-700 mt-1.5">
+                    {pinError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                >
+                  <Unlock className="w-4 h-4" aria-hidden="true" />
+                  <span>Unlock Control Plane</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onBackToProperties}
+                  className="px-4 py-2.5 text-sm font-medium text-[#141517] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg transition-colors"
+                >
+                  Back
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </main>
     );
@@ -1343,7 +1570,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                       <input
                         name="galleryFiles"
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                         multiple
                         onChange={handleUploadFiles}
                         className="sr-only"
@@ -1355,8 +1582,11 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                         name="imageUrl"
                         type="url"
                         value={imageUrlInput}
-                        onChange={(e) => setImageUrlInput(e.target.value)}
-                        placeholder="Or paste image path / URL..."
+                        onChange={(e) => {
+                          setImageUrlInput(e.target.value);
+                          setMediaError('');
+                        }}
+                        placeholder="Or paste HTTPS image URL or /asset/path..."
                         aria-label="Paste image path or URL"
                         className="flex-1 h-9 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
                       />
@@ -1368,6 +1598,11 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                         Add URL
                       </button>
                     </div>
+                    {mediaError && (
+                      <p role="alert" className="text-[11px] text-red-700 font-medium">
+                        {mediaError}
+                      </p>
+                    )}
                   </div>
 
                   {galleryUrls.length > 0 ? (
@@ -1383,7 +1618,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                         >
                           <div className="relative aspect-[16/10] bg-[#EFECE4]">
                             <img
-                              src={url}
+                              src={sanitizeMediaUrl(url)}
                               alt={`Listing upload ${idx + 1}`}
                               width={320}
                               height={200}
@@ -2038,7 +2273,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                             <td className="py-2.5 pr-3">
                               <div className="flex items-center gap-2.5 min-w-[210px]">
                                 <img
-                                  src={prop.imageUrl}
+                                  src={sanitizeMediaUrl(prop.imageUrl)}
                                   alt=""
                                   width={48}
                                   height={36}
@@ -2210,7 +2445,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                           </span>
                           {matched && (
                             <img
-                              src={matched.imageUrl}
+                              src={sanitizeMediaUrl(matched.imageUrl)}
                               alt=""
                               width={48}
                               height={36}
@@ -2713,12 +2948,13 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                     min={1}
                     step="0.5"
                     value={currencyDraft.kesPerUsd}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      setDesksError('');
                       setCurrencyDraft((prev) => ({
                         ...prev,
                         kesPerUsd: Number(e.target.value) || 0,
-                      }))
-                    }
+                      }));
+                    }}
                     className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
                   />
                 </div>
@@ -2878,13 +3114,23 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                     id="desk-site-origin"
                     type="url"
                     value={desksDraft.siteOrigin}
-                    onChange={(e) =>
-                      setDesksDraft((prev) => ({ ...prev, siteOrigin: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setDesksError('');
+                      setDesksDraft((prev) => ({ ...prev, siteOrigin: e.target.value }));
+                    }}
                     className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
                   />
                 </div>
               </div>
+
+              {desksError && (
+                <p
+                  role="alert"
+                  className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+                >
+                  {desksError}
+                </p>
+              )}
 
               <div className="pt-3 border-t border-[#E4E2DD] flex justify-end">
                 <button
@@ -2896,6 +3142,112 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                 </button>
               </div>
             </section>
+
+            {authMode !== 'env' && (
+              <section className="lg:col-span-12 bg-white border border-[#E4E2DD] rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="font-editorial text-xl font-semibold text-[#141517]">
+                      Rotate Studio Passcode
+                    </h2>
+                    <p className="text-xs text-[#54575F] mt-0.5">
+                      Update the Studio access passcode stored as a salted SHA-256 hash in this browser.
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#F3F8F5] text-[#14452B] border border-[#1B5E3A]/20">
+                    <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Salted SHA-256 Active</span>
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label
+                      htmlFor="rotate-current-pin"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Current Passcode
+                    </label>
+                    <input
+                      id="rotate-current-pin"
+                      type="password"
+                      autoComplete="current-password"
+                      maxLength={32}
+                      value={currentRotatePin}
+                      onChange={(e) => {
+                        setCurrentRotatePin(e.target.value);
+                        setRotateStatus(null);
+                      }}
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="rotate-next-pin"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      New Passcode (4–32 chars)
+                    </label>
+                    <input
+                      id="rotate-next-pin"
+                      type="password"
+                      autoComplete="new-password"
+                      maxLength={32}
+                      value={nextRotatePin}
+                      onChange={(e) => {
+                        setNextRotatePin(e.target.value);
+                        setRotateStatus(null);
+                      }}
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="rotate-confirm-pin"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Confirm New Passcode
+                    </label>
+                    <input
+                      id="rotate-confirm-pin"
+                      type="password"
+                      autoComplete="new-password"
+                      maxLength={32}
+                      value={confirmRotatePin}
+                      onChange={(e) => {
+                        setConfirmRotatePin(e.target.value);
+                        setRotateStatus(null);
+                      }}
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+                </div>
+
+                {rotateStatus && (
+                  <p
+                    role="status"
+                    className={`text-xs px-3 py-2 rounded-lg border ${
+                      rotateStatus.type === 'ok'
+                        ? 'text-[#14452B] bg-[#F3F8F5] border-[#1B5E3A]/20'
+                        : 'text-red-700 bg-red-50 border-red-200'
+                    }`}
+                  >
+                    {rotateStatus.text}
+                  </p>
+                )}
+
+                <div className="pt-3 border-t border-[#E4E2DD] flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleRotatePasscode}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#141517] bg-[#FAF9F6] hover:bg-[#EFECE4] border border-[#E4E2DD] rounded-lg transition-colors"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
+                    <span>Update Passcode</span>
+                  </button>
+                </div>
+              </section>
+            )}
           </form>
         )}
       </div>

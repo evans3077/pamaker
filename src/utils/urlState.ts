@@ -50,10 +50,18 @@ const VALID_NODES: ReadonlySet<string> = new Set(KENYAN_NODES);
 const STORAGE_CURRENCY_KEY = 'pamaker_homes_currency_v1';
 const STORAGE_SHORTLIST_KEY = 'pamaker_homes_shortlist_v1';
 
-function parsePositiveNumber(raw: string | null): number | null {
+const MAX_QUERY_LENGTH = 120;
+const MAX_PRICE_KES = 10_000_000_000;
+const MAX_BEDROOMS = 30;
+const MAX_SHORTLIST_IDS = 50;
+
+function parsePositiveNumber(
+  raw: string | null,
+  max = MAX_PRICE_KES
+): number | null {
   if (!raw) return null;
   const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || parsed < 0) return null;
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > max) return null;
   return parsed;
 }
 
@@ -134,13 +142,13 @@ export function stateFromSearchParams(
 
   const filters: SearchFilters = {
     ...DEFAULT_FILTERS,
-    query: (params.get('q') ?? '').trim(),
+    query: (params.get('q') ?? '').trim().slice(0, MAX_QUERY_LENGTH),
     purpose,
     category,
     locationNodes,
-    minPriceKes: parsePositiveNumber(params.get('minPrice')),
-    maxPriceKes: parsePositiveNumber(params.get('maxPrice')),
-    minBedrooms: parsePositiveNumber(params.get('beds')),
+    minPriceKes: parsePositiveNumber(params.get('minPrice'), MAX_PRICE_KES),
+    maxPriceKes: parsePositiveNumber(params.get('maxPrice'), MAX_PRICE_KES),
+    minBedrooms: parsePositiveNumber(params.get('beds'), MAX_BEDROOMS),
     allEnsuite: params.get('ensuite') === '1',
     dsq: params.get('dsq') === '1',
     backupGenerator: params.get('gen') === '1',
@@ -175,7 +183,7 @@ export function parseSavedShortlistFromParams(
     .split(',')
     .map((s) => s.trim())
     .filter((id) => Boolean(id) && (!validIds || validIds.has(id)));
-  return Array.from(new Set(items));
+  return Array.from(new Set(items)).slice(0, MAX_SHORTLIST_IDS);
 }
 
 export function loadPersistedCurrency(): CurrencyCode | null {
@@ -208,7 +216,7 @@ export function loadPersistedShortlist(validIds?: ReadonlySet<string>): string[]
       (id): id is string =>
         typeof id === 'string' && (!validIds || validIds.has(id))
     );
-    return Array.from(new Set(filtered));
+    return Array.from(new Set(filtered)).slice(0, MAX_SHORTLIST_IDS);
   } catch {
     return [];
   }
@@ -219,7 +227,7 @@ export function savePersistedShortlist(ids: string[]): void {
     if (typeof window === 'undefined' || !window.localStorage) return;
     window.localStorage.setItem(
       STORAGE_SHORTLIST_KEY,
-      JSON.stringify(Array.from(new Set(ids)))
+      JSON.stringify(Array.from(new Set(ids)).slice(0, MAX_SHORTLIST_IDS))
     );
   } catch {
     // Ignore storage errors

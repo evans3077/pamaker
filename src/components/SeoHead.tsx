@@ -10,6 +10,11 @@ import { CorridorConfigItem, CurrencyCode, Property } from '../types/property';
 import { buildPropertyCanonicalUrl, formatPropertyPrice } from '../utils/propertySearch';
 import { matchCorridorFromConfig } from '../utils/siteControlStorage';
 import { getRouteMeta } from '../utils/urlState';
+import {
+  escapeJsonForHtmlScript,
+  isSafeMediaUrl,
+  sanitizeSiteOrigin,
+} from '../utils/urlSecurity';
 
 interface SeoHeadProps {
   property?: Property | null;
@@ -60,12 +65,15 @@ function removeMetaTag(attrName: 'name' | 'property', attrValue: string): void {
 }
 
 function resolveAbsoluteUrl(urlOrPath: string, origin: string): string {
-  const cleanOrigin = origin.replace(/\/$/, '');
-  if (!urlOrPath) return `${cleanOrigin}/og-image.jpg`;
-  if (/^https?:\/\//i.test(urlOrPath) || urlOrPath.startsWith('data:')) {
-    return urlOrPath;
+  const cleanOrigin = sanitizeSiteOrigin(origin, SITE_CONFIG.siteOrigin);
+  if (!urlOrPath || !isSafeMediaUrl(urlOrPath)) {
+    return `${cleanOrigin}/og-image.jpg`;
   }
-  const cleanPath = urlOrPath.startsWith('/') ? urlOrPath : `/${urlOrPath}`;
+  const trimmed = urlOrPath.trim();
+  if (/^https:\/\//i.test(trimmed) || trimmed.toLowerCase().startsWith('data:')) {
+    return trimmed;
+  }
+  const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   return `${cleanOrigin}${cleanPath}`;
 }
 
@@ -209,7 +217,7 @@ export function buildPropertyJsonLd(
     ],
   };
 
-  return JSON.stringify(graph);
+  return escapeJsonForHtmlScript(JSON.stringify(graph));
 }
 
 export function buildDirectoryJsonLd(
@@ -274,7 +282,7 @@ export function buildDirectoryJsonLd(
     ],
   };
 
-  return JSON.stringify(graph);
+  return escapeJsonForHtmlScript(JSON.stringify(graph));
 }
 
 export const SeoHead: React.FC<SeoHeadProps> = ({
@@ -293,9 +301,9 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    const canonicalOrigin = (siteOrigin || SITE_CONFIG.siteOrigin).replace(
-      /\/$/,
-      ''
+    const canonicalOrigin = sanitizeSiteOrigin(
+      siteOrigin,
+      SITE_CONFIG.siteOrigin
     );
 
     const matchedCorridor = corridors

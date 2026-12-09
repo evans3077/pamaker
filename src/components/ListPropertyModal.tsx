@@ -244,6 +244,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   name="ownerName"
                   type="text"
                   required
+                  maxLength={100}
                   autoComplete="name"
                   value={ownerName}
                   aria-invalid={Boolean(error && errorField === 'ownerName')}
@@ -265,6 +266,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   name="phone"
                   type="tel"
                   required
+                  maxLength={24}
                   autoComplete="tel"
                   value={phone}
                   aria-invalid={Boolean(error && errorField === 'phone')}
@@ -355,6 +357,7 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
                   name="askingPrice"
                   type="text"
                   required
+                  maxLength={60}
                   value={askingPrice}
                   aria-invalid={Boolean(error && errorField === 'askingPrice')}
                   aria-describedby={error && errorField === 'askingPrice' ? errorId : undefined}

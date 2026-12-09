@@ -1,4 +1,5 @@
 import { CurrencyCode } from '../types/property';
+import { sanitizeSiteOrigin } from '../utils/urlSecurity';
 
 export type SiteThemePresetId =
   | 'pamaker-forest'
@@ -50,7 +51,6 @@ export interface SiteConfig {
   socialLinks: SocialLinks;
   activeThemePreset: SiteThemePresetId;
   siteOrigin: string;
-  adminPin: string;
   advisoryDesks: AdvisoryDesk[];
 }
 
@@ -112,7 +112,6 @@ export const SITE_CONFIG: SiteConfig = {
   },
   activeThemePreset: 'pamaker-forest',
   siteOrigin: 'https://pamakerhomes.co.ke',
-  adminPin: '2026',
   advisoryDesks: [
     {
       title: 'Primary Viewing & WhatsApp Desk',
@@ -139,8 +138,7 @@ export function getPublicSiteOrigin(): string {
   const envOrigin = (
     import.meta as unknown as { env?: Record<string, string | undefined> }
   )?.env?.VITE_PUBLIC_SITE_ORIGIN?.trim();
-  const base = envOrigin || SITE_CONFIG.siteOrigin;
-  return base.replace(/\/+$/, '');
+  return sanitizeSiteOrigin(envOrigin, SITE_CONFIG.siteOrigin);
 }
 
 export function buildPublicPageUrl(
@@ -148,7 +146,7 @@ export function buildPublicPageUrl(
   search = '',
   origin = getPublicSiteOrigin()
 ): string {
-  const cleanOrigin = origin.replace(/\/+$/, '');
+  const cleanOrigin = sanitizeSiteOrigin(origin, getPublicSiteOrigin());
   const cleanPath = pathname
     ? pathname.startsWith('/')
       ? pathname

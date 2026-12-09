@@ -13,6 +13,11 @@ import {
 } from './navigation';
 import { DEFAULT_FILTERS, sanitizeWhatsappNumber } from './propertySearch';
 import { resolveListingStatus } from './propertyStorage';
+import {
+  sanitizeCorridorPath,
+  sanitizeSiteOrigin,
+  stripDangerousKeys,
+} from './urlSecurity';
 
 const STORAGE_CONTROL_KEY = 'pamaker_site_control_v1';
 const STORAGE_CONTROL_PREV_KEY = 'pamaker_site_control_prev_v1';
@@ -84,61 +89,182 @@ export function createDefaultSiteControlConfig(): SiteControlConfig {
 export const DEFAULT_SITE_CONTROL_CONFIG: SiteControlConfig =
   createDefaultSiteControlConfig();
 
+const VALID_PURPOSES = new Set<'sale' | 'rent' | 'short-stay'>([
+  'sale',
+  'rent',
+  'short-stay',
+]);
+const VALID_CATEGORIES = new Set(ALL_PROPERTY_CATEGORIES);
+const VALID_NODES = new Set<string>(KENYAN_NODES);
+
 export function mergeWithDefaultSiteControlConfig(
   raw?: Partial<SiteControlConfig> | null
 ): SiteControlConfig {
   const defaults = createDefaultSiteControlConfig();
-  if (!raw || typeof raw !== 'object') return defaults;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaults;
+
+  const clean = stripDangerousKeys(raw);
+  const rawHero =
+    clean.hero && typeof clean.hero === 'object' ? clean.hero : undefined;
+  const rawFilters =
+    clean.filters && typeof clean.filters === 'object' ? clean.filters : undefined;
+  const rawCurrency =
+    clean.currency && typeof clean.currency === 'object'
+      ? clean.currency
+      : undefined;
+  const rawDesks =
+    clean.desks && typeof clean.desks === 'object' ? clean.desks : undefined;
+
+  const cleanCorridors =
+    Array.isArray(clean.corridors) && clean.corridors.length > 0
+      ? clean.corridors
+          .map((item) => {
+            if (!item || typeof item !== 'object') return null;
+            const safePath = sanitizeCorridorPath(item.path);
+            if (!safePath) return null;
+            return {
+              path: safePath,
+              enabled:
+                typeof item.enabled === 'boolean' ? item.enabled : true,
+              category: VALID_CATEGORIES.has(item.category)
+                ? item.category
+                : 'apartments',
+              locationNode:
+                typeof item.locationNode === 'string' && item.locationNode.trim()
+                  ? item.locationNode.trim().slice(0, 80)
+                  : 'Westlands',
+              seoTitle:
+                typeof item.seoTitle === 'string'
+                  ? item.seoTitle.slice(0, 140)
+                  : '',
+              seoDescription:
+                typeof item.seoDescription === 'string'
+                  ? item.seoDescription.slice(0, 320)
+                  : '',
+              eyebrow:
+                typeof item.eyebrow === 'string'
+                  ? item.eyebrow.slice(0, 80)
+                  : '',
+              heading:
+                typeof item.heading === 'string'
+                  ? item.heading.slice(0, 140)
+                  : '',
+              summary:
+                typeof item.summary === 'string'
+                  ? item.summary.slice(0, 500)
+                  : '',
+              benchmarkNote:
+                typeof item.benchmarkNote === 'string'
+                  ? item.benchmarkNote.slice(0, 200)
+                  : '',
+            } as CorridorConfigItem;
+          })
+          .filter((item): item is CorridorConfigItem => item !== null)
+      : defaults.corridors;
 
   return {
     hero: {
-      ...defaults.hero,
-      ...(raw.hero ?? {}),
-      slidePropertyIds: Array.isArray(raw.hero?.slidePropertyIds)
-        ? raw.hero.slidePropertyIds.filter((id): id is string => typeof id === 'string')
+      eyebrowLabel:
+        typeof rawHero?.eyebrowLabel === 'string'
+          ? rawHero.eyebrowLabel.slice(0, 60)
+          : defaults.hero.eyebrowLabel,
+      headline:
+        typeof rawHero?.headline === 'string'
+          ? rawHero.headline.slice(0, 160)
+          : defaults.hero.headline,
+      summary:
+        typeof rawHero?.summary === 'string'
+          ? rawHero.summary.slice(0, 400)
+          : defaults.hero.summary,
+      collapsedPillLabel:
+        typeof rawHero?.collapsedPillLabel === 'string'
+          ? rawHero.collapsedPillLabel.slice(0, 80)
+          : defaults.hero.collapsedPillLabel,
+      slidePropertyIds: Array.isArray(rawHero?.slidePropertyIds)
+        ? rawHero.slidePropertyIds
+            .filter((id): id is string => typeof id === 'string')
+            .map((id) => id.trim().slice(0, 64))
+            .filter(Boolean)
+            .slice(0, 20)
         : defaults.hero.slidePropertyIds,
       autoCollapseMs:
-        typeof raw.hero?.autoCollapseMs === 'number' &&
-        Number.isFinite(raw.hero.autoCollapseMs) &&
-        raw.hero.autoCollapseMs >= 0
-          ? raw.hero.autoCollapseMs
+        typeof rawHero?.autoCollapseMs === 'number' &&
+        Number.isFinite(rawHero.autoCollapseMs) &&
+        rawHero.autoCollapseMs >= 0
+          ? Math.min(30_000, Math.round(rawHero.autoCollapseMs))
           : defaults.hero.autoCollapseMs,
+      defaultCollapsed:
+        typeof rawHero?.defaultCollapsed === 'boolean'
+          ? rawHero.defaultCollapsed
+          : defaults.hero.defaultCollapsed,
     },
     filters: {
-      ...defaults.filters,
-      ...(raw.filters ?? {}),
-      enabledPurposes: Array.isArray(raw.filters?.enabledPurposes)
-        ? raw.filters.enabledPurposes
+      enabledPurposes: Array.isArray(rawFilters?.enabledPurposes)
+        ? rawFilters.enabledPurposes.filter(
+            (p): p is 'sale' | 'rent' | 'short-stay' => VALID_PURPOSES.has(p)
+          )
         : defaults.filters.enabledPurposes,
-      enabledCategories: Array.isArray(raw.filters?.enabledCategories)
-        ? raw.filters.enabledCategories
+      enabledCategories: Array.isArray(rawFilters?.enabledCategories)
+        ? rawFilters.enabledCategories.filter((c) => VALID_CATEGORIES.has(c))
         : defaults.filters.enabledCategories,
-      enabledNodes: Array.isArray(raw.filters?.enabledNodes)
-        ? raw.filters.enabledNodes
+      enabledNodes: Array.isArray(rawFilters?.enabledNodes)
+        ? rawFilters.enabledNodes.filter(
+            (n): n is string => typeof n === 'string' && VALID_NODES.has(n)
+          )
         : defaults.filters.enabledNodes,
+      showHeroQuickFilter:
+        typeof rawFilters?.showHeroQuickFilter === 'boolean'
+          ? rawFilters.showHeroQuickFilter
+          : defaults.filters.showHeroQuickFilter,
     },
-    corridors: Array.isArray(raw.corridors) && raw.corridors.length > 0
-      ? raw.corridors
-      : defaults.corridors,
+    corridors: cleanCorridors.length > 0 ? cleanCorridors : defaults.corridors,
     currency: {
-      ...defaults.currency,
-      ...(raw.currency ?? {}),
+      defaultCurrency:
+        rawCurrency?.defaultCurrency === 'USD' ||
+        rawCurrency?.defaultCurrency === 'KES'
+          ? rawCurrency.defaultCurrency
+          : defaults.currency.defaultCurrency,
       kesPerUsd:
-        typeof raw.currency?.kesPerUsd === 'number' &&
-        Number.isFinite(raw.currency.kesPerUsd) &&
-        raw.currency.kesPerUsd > 0
-          ? raw.currency.kesPerUsd
+        typeof rawCurrency?.kesPerUsd === 'number' &&
+        Number.isFinite(rawCurrency.kesPerUsd) &&
+        rawCurrency.kesPerUsd > 0
+          ? Math.min(1000, Math.max(1, rawCurrency.kesPerUsd))
           : defaults.currency.kesPerUsd,
+      autoConvertFromKes:
+        typeof rawCurrency?.autoConvertFromKes === 'boolean'
+          ? rawCurrency.autoConvertFromKes
+          : defaults.currency.autoConvertFromKes,
     },
     desks: {
-      ...defaults.desks,
-      ...(raw.desks ?? {}),
+      localPhone:
+        typeof rawDesks?.localPhone === 'string' && rawDesks.localPhone.trim()
+          ? rawDesks.localPhone.trim().slice(0, 32)
+          : defaults.desks.localPhone,
+      localWhatsapp:
+        typeof rawDesks?.localWhatsapp === 'string' &&
+        rawDesks.localWhatsapp.trim()
+          ? rawDesks.localWhatsapp.trim().slice(0, 24)
+          : defaults.desks.localWhatsapp,
+      diasporaPhone:
+        typeof rawDesks?.diasporaPhone === 'string' &&
+        rawDesks.diasporaPhone.trim()
+          ? rawDesks.diasporaPhone.trim().slice(0, 32)
+          : defaults.desks.diasporaPhone,
+      diasporaWhatsapp:
+        typeof rawDesks?.diasporaWhatsapp === 'string' &&
+        rawDesks.diasporaWhatsapp.trim()
+          ? rawDesks.diasporaWhatsapp.trim().slice(0, 24)
+          : defaults.desks.diasporaWhatsapp,
       responseSlaMinutes:
-        typeof raw.desks?.responseSlaMinutes === 'number' &&
-        Number.isFinite(raw.desks.responseSlaMinutes) &&
-        raw.desks.responseSlaMinutes > 0
-          ? raw.desks.responseSlaMinutes
+        typeof rawDesks?.responseSlaMinutes === 'number' &&
+        Number.isFinite(rawDesks.responseSlaMinutes) &&
+        rawDesks.responseSlaMinutes > 0
+          ? Math.min(1440, Math.max(1, Math.round(rawDesks.responseSlaMinutes)))
           : defaults.desks.responseSlaMinutes,
+      siteOrigin: sanitizeSiteOrigin(
+        typeof rawDesks?.siteOrigin === 'string' ? rawDesks.siteOrigin : undefined,
+        defaults.desks.siteOrigin
+      ),
     },
   };
 }
@@ -174,18 +300,20 @@ export function loadPreviousSiteControlConfig(): SiteControlConfig | null {
 export function saveSiteControlConfig(
   next: SiteControlConfig,
   previous?: SiteControlConfig | null
-): void {
+): boolean {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    const safeNext = mergeWithDefaultSiteControlConfig(next);
     if (previous) {
       window.localStorage.setItem(
         STORAGE_CONTROL_PREV_KEY,
-        JSON.stringify(previous)
+        JSON.stringify(mergeWithDefaultSiteControlConfig(previous))
       );
     }
-    window.localStorage.setItem(STORAGE_CONTROL_KEY, JSON.stringify(next));
+    window.localStorage.setItem(STORAGE_CONTROL_KEY, JSON.stringify(safeNext));
+    return true;
   } catch {
-    // Ignore storage quota errors in restricted environments
+    return false;
   }
 }
 

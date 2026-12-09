@@ -1,3 +1,5 @@
+import { isSafeWebhookUrl } from './urlSecurity';
+
 export interface PhoneValidationResult {
   valid: boolean;
   normalizedE164: string | null;
@@ -271,15 +273,31 @@ export async function dispatchLeadSubmission(
   )?.env?.VITE_LEAD_WEBHOOK_URL?.trim();
 
   if (webhookUrl) {
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      throw new Error(`Submission failed with status ${response.status}`);
+    if (!isSafeWebhookUrl(webhookUrl)) {
+      throw new Error('Configured lead webhook URL must use HTTPS or an /api/ path.');
     }
-    return;
+    const controller =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId =
+      controller && typeof window !== 'undefined'
+        ? window.setTimeout(() => controller.abort(), 8000)
+        : null;
+    try {
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller?.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Submission failed with status ${response.status}`);
+      }
+      return;
+    } finally {
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+    }
   }
 
   await new Promise<void>((resolve) => {

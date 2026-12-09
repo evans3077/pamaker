@@ -7,6 +7,13 @@ import {
   SiteControlConfig,
 } from '../types/property';
 
+import {
+  DEFAULT_SAFE_IMAGE_URL,
+  sanitizeMediaUrl,
+  sanitizeSlug,
+  stripDangerousKeys,
+} from './urlSecurity';
+
 const STORAGE_CUSTOM_KEY = 'pamaker_studio_custom_listings_v1';
 const STORAGE_OVERRIDES_KEY = 'pamaker_studio_overrides_v1';
 const STORAGE_DELETED_KEY = 'pamaker_studio_deleted_ids_v1';
@@ -59,6 +66,225 @@ export interface StudioInventoryState {
   customListings: Property[];
   overrides: Record<string, Partial<Property>>;
   deletedIds: string[];
+}
+
+function sanitizeFiniteNumber(
+  val: unknown,
+  fallback: number,
+  min = 0,
+  max = 10_000_000_000
+): number {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return fallback;
+  return Math.min(max, Math.max(min, val));
+}
+
+function sanitizeImageArray(
+  images: unknown,
+  title: string
+): Property['images'] | undefined {
+  if (!Array.isArray(images)) return undefined;
+  const clean = images
+    .filter((item): item is { url: string; caption?: string } =>
+      Boolean(item && typeof item === 'object' && typeof (item as { url?: unknown }).url === 'string')
+    )
+    .map((item, idx) => ({
+      url: sanitizeMediaUrl(item.url, DEFAULT_SAFE_IMAGE_URL),
+      caption:
+        typeof item.caption === 'string' && item.caption.trim()
+          ? item.caption.trim().slice(0, 160)
+          : `${title} — photo ${idx + 1}`,
+    }));
+  return clean.length > 0 ? clean : undefined;
+}
+
+function sanitizePropertyPatch(raw: unknown): Partial<Property> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const clean = stripDangerousKeys(raw as Record<string, unknown>);
+  const patch: Partial<Property> = {};
+
+  if (typeof clean.refCode === 'string' && clean.refCode.trim()) {
+    patch.refCode = clean.refCode.trim().slice(0, 32);
+  }
+  if (typeof clean.title === 'string' && clean.title.trim()) {
+    patch.title = clean.title.trim().slice(0, 180);
+  }
+  if (typeof clean.slug === 'string' && clean.slug.trim()) {
+    patch.slug = sanitizeSlug(clean.slug);
+  }
+  if (typeof clean.description === 'string') {
+    patch.description = clean.description.trim().slice(0, 2000);
+  }
+  if (clean.purpose === 'sale' || clean.purpose === 'rent' || clean.purpose === 'short-stay') {
+    patch.purpose = clean.purpose;
+  }
+  if (
+    clean.category === 'apartments' ||
+    clean.category === 'penthouses' ||
+    clean.category === 'villas' ||
+    clean.category === 'short-stay' ||
+    clean.category === 'land' ||
+    clean.category === 'offices' ||
+    clean.category === 'warehouses'
+  ) {
+    patch.category = clean.category;
+  }
+  if (
+    typeof clean.listingStatus === 'string' &&
+    LISTING_STATUSES.includes(clean.listingStatus as ListingStatus)
+  ) {
+    patch.listingStatus = clean.listingStatus as ListingStatus;
+  }
+  if (typeof clean.statusLabel === 'string') {
+    patch.statusLabel = clean.statusLabel.trim().slice(0, 60);
+  }
+  if (typeof clean.priceKes === 'number' && Number.isFinite(clean.priceKes)) {
+    patch.priceKes = sanitizeFiniteNumber(clean.priceKes, 0, 0);
+  }
+  if (typeof clean.priceUsd === 'number' && Number.isFinite(clean.priceUsd)) {
+    patch.priceUsd = sanitizeFiniteNumber(clean.priceUsd, 0, 0);
+  }
+  if (clean.primaryCurrency === 'KES' || clean.primaryCurrency === 'USD') {
+    patch.primaryCurrency = clean.primaryCurrency;
+  }
+  if (
+    clean.pricingBasis === 'total' ||
+    clean.pricingBasis === 'per_month' ||
+    clean.pricingBasis === 'per_night'
+  ) {
+    patch.pricingBasis = clean.pricingBasis;
+  }
+  if (typeof clean.locationNode === 'string' && clean.locationNode.trim()) {
+    patch.locationNode = clean.locationNode.trim().slice(0, 80);
+  }
+  if (typeof clean.county === 'string' && clean.county.trim()) {
+    patch.county = clean.county.trim().slice(0, 80);
+  }
+  if (typeof clean.landmarkSummary === 'string') {
+    patch.landmarkSummary = clean.landmarkSummary.trim().slice(0, 160);
+  }
+  if (typeof clean.imageUrl === 'string') {
+    patch.imageUrl = sanitizeMediaUrl(clean.imageUrl);
+  }
+  const cleanImages = sanitizeImageArray(clean.images, patch.title ?? 'Listing');
+  if (cleanImages) {
+    patch.images = cleanImages;
+    patch.photoCount = cleanImages.length;
+    if (!patch.imageUrl) {
+      patch.imageUrl = cleanImages[0].url;
+    }
+  }
+  if (typeof clean.bedrooms === 'number' && Number.isFinite(clean.bedrooms)) {
+    patch.bedrooms = sanitizeFiniteNumber(clean.bedrooms, 0, 0, 50);
+  }
+  if (typeof clean.bathrooms === 'number' && Number.isFinite(clean.bathrooms)) {
+    patch.bathrooms = sanitizeFiniteNumber(clean.bathrooms, 0, 0, 50);
+  }
+  if (typeof clean.floorAreaSqft === 'number' && Number.isFinite(clean.floorAreaSqft)) {
+    patch.floorAreaSqft = sanitizeFiniteNumber(clean.floorAreaSqft, 0, 0, 1_000_000);
+  }
+  if (typeof clean.landAcres === 'number' && Number.isFinite(clean.landAcres)) {
+    patch.landAcres = sanitizeFiniteNumber(clean.landAcres, 0, 0, 100_000);
+  }
+  for (const boolKey of [
+    'allEnsuite',
+    'dsq',
+    'furnished',
+    'offPlan',
+    'borehole',
+    'backupGenerator',
+    'swimmingPool',
+    'gym',
+    'lift',
+    'gatedCommunity',
+  ] as const) {
+    if (typeof clean[boolKey] === 'boolean') {
+      patch[boolKey] = clean[boolKey];
+    }
+  }
+  if (typeof clean.tenure === 'string') {
+    patch.tenure = clean.tenure.trim().slice(0, 80);
+  }
+  if (Array.isArray(clean.amenities)) {
+    patch.amenities = clean.amenities
+      .filter((a): a is string => typeof a === 'string')
+      .map((a) => a.trim().slice(0, 80))
+      .filter(Boolean)
+      .slice(0, 16);
+  }
+  return patch;
+}
+
+function sanitizeStoredProperty(raw: unknown): Property | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const clean = stripDangerousKeys(raw as Record<string, unknown>);
+  if (typeof clean.id !== 'string' || typeof clean.title !== 'string') return null;
+
+  const title = clean.title.trim().slice(0, 180);
+  if (!title) return null;
+  const refCode =
+    typeof clean.refCode === 'string' && clean.refCode.trim()
+      ? clean.refCode.trim().slice(0, 32)
+      : 'PM-CUSTOM';
+  const safeImages = sanitizeImageArray(clean.images, title) ?? [
+    {
+      url: sanitizeMediaUrl(
+        typeof clean.imageUrl === 'string' ? clean.imageUrl : undefined
+      ),
+      caption: title,
+    },
+  ];
+
+  const lat = sanitizeFiniteNumber(clean.lat, SITE_CONFIG.officeLat, -90, 90);
+  const lng = sanitizeFiniteNumber(clean.lng, SITE_CONFIG.officeLng, -180, 180);
+
+  return {
+    ...(clean as unknown as Property),
+    id: clean.id.trim().slice(0, 64),
+    refCode,
+    slug: sanitizeSlug(
+      typeof clean.slug === 'string' ? clean.slug : `${title}-${refCode}`
+    ),
+    title,
+    description:
+      typeof clean.description === 'string' && clean.description.trim()
+        ? clean.description.trim().slice(0, 2000)
+        : title,
+    purpose:
+      clean.purpose === 'rent' || clean.purpose === 'short-stay'
+        ? clean.purpose
+        : 'sale',
+    category:
+      clean.category === 'penthouses' ||
+      clean.category === 'villas' ||
+      clean.category === 'short-stay' ||
+      clean.category === 'land' ||
+      clean.category === 'offices' ||
+      clean.category === 'warehouses'
+        ? clean.category
+        : 'apartments',
+    listingStatus: resolveListingStatus({
+      listingStatus: clean.listingStatus as ListingStatus | undefined,
+      statusLabel:
+        typeof clean.statusLabel === 'string' ? clean.statusLabel : undefined,
+    }),
+    priceKes: sanitizeFiniteNumber(clean.priceKes, 0, 0),
+    priceUsd: sanitizeFiniteNumber(clean.priceUsd, 0, 0),
+    lat,
+    lng,
+    imageUrl: safeImages[0].url,
+    images: safeImages,
+    photoCount: safeImages.length,
+    amenities: Array.isArray(clean.amenities)
+      ? clean.amenities
+          .filter((a): a is string => typeof a === 'string')
+          .map((a) => a.trim().slice(0, 80))
+          .filter(Boolean)
+          .slice(0, 16)
+      : [],
+    nearbyLandmarks: Array.isArray(clean.nearbyLandmarks)
+      ? clean.nearbyLandmarks
+      : [],
+  };
 }
 
 export function resolveListingStatus(
@@ -156,25 +382,54 @@ export function loadStudioInventoryState(): StudioInventoryState {
     const rawOverrides = window.localStorage.getItem(STORAGE_OVERRIDES_KEY);
     const rawDeleted = window.localStorage.getItem(STORAGE_DELETED_KEY);
 
-    const customListings = rawCustom ? (JSON.parse(rawCustom) as Property[]) : [];
-    const overrides = rawOverrides
-      ? (JSON.parse(rawOverrides) as Record<string, Partial<Property>>)
+    const parsedCustom = rawCustom
+      ? stripDangerousKeys(JSON.parse(rawCustom) as unknown)
+      : [];
+    const parsedOverrides = rawOverrides
+      ? stripDangerousKeys(JSON.parse(rawOverrides) as unknown)
       : {};
-    const deletedIds = rawDeleted ? (JSON.parse(rawDeleted) as string[]) : [];
+    const parsedDeleted = rawDeleted
+      ? stripDangerousKeys(JSON.parse(rawDeleted) as unknown)
+      : [];
+
+    const customListings = Array.isArray(parsedCustom)
+      ? parsedCustom
+          .map((item) => sanitizeStoredProperty(item))
+          .filter((item): item is Property => item !== null)
+      : [];
+
+    const overrides: Record<string, Partial<Property>> = {};
+    if (
+      parsedOverrides &&
+      typeof parsedOverrides === 'object' &&
+      !Array.isArray(parsedOverrides)
+    ) {
+      for (const [id, patch] of Object.entries(
+        parsedOverrides as Record<string, unknown>
+      )) {
+        if (id && typeof id === 'string') {
+          overrides[id] = sanitizePropertyPatch(patch);
+        }
+      }
+    }
+
+    const deletedIds = Array.isArray(parsedDeleted)
+      ? parsedDeleted.filter((id): id is string => typeof id === 'string')
+      : [];
 
     return {
-      customListings: Array.isArray(customListings) ? customListings : [],
-      overrides: overrides && typeof overrides === 'object' ? overrides : {},
-      deletedIds: Array.isArray(deletedIds) ? deletedIds : [],
+      customListings,
+      overrides,
+      deletedIds,
     };
   } catch {
     return { customListings: [], overrides: {}, deletedIds: [] };
   }
 }
 
-export function saveStudioInventoryState(state: StudioInventoryState): void {
+export function saveStudioInventoryState(state: StudioInventoryState): boolean {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (typeof window === 'undefined' || !window.localStorage) return false;
     window.localStorage.setItem(
       STORAGE_CUSTOM_KEY,
       JSON.stringify(state.customListings)
@@ -187,8 +442,9 @@ export function saveStudioInventoryState(state: StudioInventoryState): void {
       STORAGE_DELETED_KEY,
       JSON.stringify(state.deletedIds)
     );
+    return true;
   } catch {
-    // Ignore storage quota errors in restricted environments
+    return false;
   }
 }
 
@@ -217,14 +473,14 @@ export function mergeLiveInventory(
     .filter((p) => !deletedSet.has(p.id))
     .map((p) => {
       const patch = state.overrides[p.id];
-      return normalizeStatus(patch ? { ...p, ...patch } : p);
+      return normalizeStatus(patch ? { ...p, ...sanitizePropertyPatch(patch) } : p);
     });
 
   const mergedCustom = state.customListings
     .filter((p) => !deletedSet.has(p.id))
     .map((p) => {
       const patch = state.overrides[p.id];
-      return normalizeStatus(patch ? { ...p, ...patch } : p);
+      return normalizeStatus(patch ? { ...p, ...sanitizePropertyPatch(patch) } : p);
     });
 
   return [...mergedCustom, ...mergedBase];

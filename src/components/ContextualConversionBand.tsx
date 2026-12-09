@@ -438,6 +438,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         name="fullName"
                         type="text"
                         required
+                        maxLength={100}
                         autoComplete="name"
                         value={name}
                         aria-invalid={Boolean(error && errorField === 'name')}
@@ -459,6 +460,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         name="phone"
                         type="tel"
                         required
+                        maxLength={24}
                         autoComplete="tel"
                         value={phone}
                         aria-invalid={Boolean(error && errorField === 'phone')}
@@ -504,6 +506,7 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       id="conv-message"
                       name="message"
                       rows={2}
+                      maxLength={600}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder={preset.messagePlaceholder}

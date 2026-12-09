@@ -325,6 +325,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                       name="fullName"
                       type="text"
                       required
+                      maxLength={100}
                       autoComplete="name"
                       value={tourName}
                       aria-invalid={Boolean(tourError && tourErrorField === 'name')}
@@ -348,6 +349,7 @@ export const ShortlistDrawer: React.FC<ShortlistDrawerProps> = ({
                       name="phone"
                       type="tel"
                       required
+                      maxLength={24}
                       autoComplete="tel"
                       value={tourPhone}
                       aria-invalid={Boolean(tourError && tourErrorField === 'phone')}
