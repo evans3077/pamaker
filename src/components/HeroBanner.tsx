@@ -18,6 +18,7 @@ import {
   Property,
   PropertyCategory,
   SearchFilters,
+  VisibilityRulesConfig,
 } from '../types/property';
 import { KENYAN_NODES, PROPERTIES } from '../data/properties';
 import {
@@ -25,7 +26,10 @@ import {
   formatPropertyPrice,
   HeroQuickIntent,
 } from '../utils/propertySearch';
-import { isPubliclyVisibleListing } from '../utils/propertyStorage';
+import {
+  selectHeroListings,
+  selectPublicListings,
+} from '../utils/selectors';
 import {
   createDefaultSiteControlConfig,
   DEFAULT_HERO_SLIDE_IDS,
@@ -42,6 +46,7 @@ interface HeroBannerProps {
   allProperties?: Property[];
   heroConfig?: HeroControlConfig;
   filterConfig?: FilterControlConfig;
+  visibilityRules?: VisibilityRulesConfig;
   onQuickSearch: (params: {
     intent: HeroQuickIntent;
     locationNode: string;
@@ -91,6 +96,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   allProperties = PROPERTIES,
   heroConfig = DEFAULT_HERO_COPY,
   filterConfig,
+  visibilityRules,
   onQuickSearch,
   onExploreAll,
   onSelectFeaturedProperty,
@@ -117,9 +123,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const mobileStripRef = useRef<HTMLDivElement>(null);
   const stripAutoTimerRef = useRef<number | null>(null);
   const stripLeaveTimerRef = useRef<number | null>(null);
-  const introDurationMs = heroConfig.defaultCollapsed
+  const stripBehavior = heroConfig.stripBehavior;
+  const introDurationMs = (stripBehavior?.defaultCollapsed ?? heroConfig.defaultCollapsed)
     ? 0
-    : Math.max(0, heroConfig.autoCollapseMs ?? 4000);
+    : Math.max(0, stripBehavior?.autoCollapseMs ?? heroConfig.autoCollapseMs ?? 4000);
+  const stripHoverGraceMs = Math.max(0, stripBehavior?.hoverGraceMs ?? 350);
+  const collapsedPillLabel =
+    stripBehavior?.collapsedPillLabel ||
+    heroConfig.collapsedPillLabel ||
+    'Pamaker Homes · Nairobi Corridors';
   const [isStripIntroOpen, setIsStripIntroOpen] = useState(
     () => introDurationMs > 0
   );
@@ -147,8 +159,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     (isHovered && !hoverSuppressed) || isFocusWithin || isTappedOpen;
 
   const activePublicPool = useMemo(
-    () => allProperties.filter((p) => isPubliclyVisibleListing(p)),
-    [allProperties]
+    () => selectPublicListings(allProperties, visibilityRules),
+    [allProperties, visibilityRules]
   );
 
   const heroSlides = useMemo<HeroSlide[]>(() => {
@@ -157,18 +169,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         ? heroConfig.slidePropertyIds
         : DEFAULT_HERO_SLIDE_IDS;
 
-    const matchedProps: Property[] = [];
-    for (const idOrRef of requestedIds) {
-      const found = activePublicPool.find(
-        (p) => p.id === idOrRef || p.refCode === idOrRef
-      );
-      if (found && !matchedProps.some((m) => m.id === found.id)) {
-        matchedProps.push(found);
-      }
-    }
-
-    const finalProps =
-      matchedProps.length > 0 ? matchedProps : activePublicPool.slice(0, 5);
+    const finalProps = selectHeroListings(
+      allProperties,
+      requestedIds,
+      5,
+      visibilityRules
+    );
 
     return finalProps.map((prop) => ({
       id: prop.id,
@@ -179,7 +185,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           : prop.images[0]?.caption || prop.title,
       property: prop,
     }));
-  }, [activePublicPool, heroConfig.slidePropertyIds]);
+  }, [allProperties, heroConfig.slidePropertyIds, visibilityRules]);
 
   const safeSlideIndex =
     heroSlides.length > 0 ? activeSlideIndex % heroSlides.length : 0;
@@ -727,7 +733,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 setIsStripHovered(false);
                 setIsStripIntroOpen(false);
                 stripLeaveTimerRef.current = null;
-              }, 350);
+              }, stripHoverGraceMs);
             }}
             onFocusCapture={() => {
               if (stripAutoTimerRef.current !== null) {
@@ -770,7 +776,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <span className="truncate">
                   {isMobileEditorialExpanded
                     ? '19.5K+ Community · 4.9 ★ Reviews'
-                    : heroConfig.collapsedPillLabel || 'Pamaker Homes · Nairobi Corridors'}
+                    : collapsedPillLabel}
                 </span>
               </p>
               <button

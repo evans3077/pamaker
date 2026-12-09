@@ -150,12 +150,23 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
       screen.getByText(/22 public active · 22 total inventory/i)
     ).toBeInTheDocument();
 
-    // Mark PM-102 (Hero slide 2) as Sold and PM-100 as Rented
+    // Mark PM-102 (Hero slide 2) as Sold and PM-100 as Booked with reason + bookedUntil note
     const pm102Select = screen.getByLabelText(/Lifecycle status for PM-102/i);
     fireEvent.change(pm102Select, { target: { value: 'sold' } });
 
     const pm100Select = screen.getByLabelText(/Lifecycle status for PM-100/i);
-    fireEvent.change(pm100Select, { target: { value: 'rented' } });
+    fireEvent.change(pm100Select, { target: { value: 'booked' } });
+
+    // Open inline transition note for PM-100 and record reason + bookedUntil date
+    fireEvent.click(screen.getByLabelText(/Transition note for PM-100/i));
+    fireEvent.change(screen.getByLabelText(/Transition reason for PM-100/i), {
+      target: { value: 'Escrow reservation cleared' },
+    });
+    fireEvent.change(screen.getByLabelText(/Booked until for PM-100/i), {
+      target: { value: '2026-12-31' },
+    });
+    expect(screen.getByText(/Escrow reservation cleared/i)).toBeInTheDocument();
+    expect(screen.getByText(/Until 2026-12-31/i)).toBeInTheDocument();
 
     expect(
       screen.getByText(/20 public active · 22 total inventory/i)
@@ -167,13 +178,17 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
     );
     expect(warningBanner).toHaveTextContent(/PM-102 \(sold\)/i);
 
-    // Filter tabs isolate Sold and Rented in /admin
+    // Filter tabs isolate Sold and Booked in /admin
     const statusFilterGroup = screen.getByRole('group', {
       name: /Filter inventory by lifecycle status/i,
     });
     fireEvent.click(within(statusFilterGroup).getByRole('button', { name: 'Sold (1)' }));
     expect(screen.getByText('PM-102')).toBeInTheDocument();
     expect(screen.queryByText('PM-100')).toBeNull();
+
+    fireEvent.click(within(statusFilterGroup).getByRole('button', { name: 'Booked (1)' }));
+    expect(screen.getByText('PM-100')).toBeInTheDocument();
+    expect(screen.getByText(/Escrow reservation cleared/i)).toBeInTheDocument();
 
     // Navigating back to public search and returning within same SPA keeps session unlocked in memory
     fireEvent.click(screen.getByRole('button', { name: /Back to Public Search/i }));
@@ -201,7 +216,7 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
     ).toBeInTheDocument();
     detailApp.unmount();
 
-    // Fresh app mount does NOT auto-unlock via sessionStorage; prompts for passcode
+    // Fresh app mount does NOT auto-unlock via sessionStorage; prompts for passcode & persists transition note
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <App />
@@ -214,6 +229,9 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
       })
     ).toBeNull();
     await unlockAdminStudio('Pamaker2026!');
+
+    expect(screen.getByText(/Escrow reservation cleared/i)).toBeInTheDocument();
+    expect(screen.getByText(/Until 2026-12-31/i)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Lifecycle status for PM-102/i), {
       target: { value: 'active' },
@@ -345,12 +363,18 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
       await screen.findByText(/Studio passcode rotated and stored securely/i)
     ).toBeInTheDocument();
 
-    // Export JSON bundle
+    // Export JSON bundle (AdminSnapshot shape)
     fireEvent.click(screen.getByRole('button', { name: /Export JSON/i }));
     expect(writeText).toHaveBeenCalledTimes(1);
     const exportedJson = JSON.parse(writeText.mock.calls[0][0] as string);
+    expect(exportedJson.version).toBe('1.0');
+    expect(typeof exportedJson.exportedAt).toBe('string');
+    expect(exportedJson.summary.publiclyVisible).toBe(22);
     expect(exportedJson.siteControlConfig.currency.kesPerUsd).toBe(150);
     expect(exportedJson.siteControlConfig.desks.localWhatsapp).toBe('254799112233');
+    expect(exportedJson.siteControlConfig.visibilityRules.excludedStatuses).toContain('sold');
+    expect(exportedJson.siteControlConfig.hero.stripBehavior.hoverGraceMs).toBe(350);
+    expect(exportedJson.siteControlConfig.filters.priceBrackets.length).toBeGreaterThan(0);
     expect(exportedJson.properties.length).toBe(22);
 
     // Export Control TS bundle helper sanity

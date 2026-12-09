@@ -51,7 +51,6 @@ import {
 } from '../utils/captionParser';
 import { formatPropertyPrice } from '../utils/propertySearch';
 import {
-  computeListingStatusCounts,
   exportPropertiesAsJson,
   exportPropertiesAsTypeScript,
   LISTING_STATUS_META,
@@ -59,6 +58,7 @@ import {
   resolveListingStatus,
   StudioInventoryState,
 } from '../utils/propertyStorage';
+import { selectAdminStatusSummary } from '../utils/selectors';
 import {
   ALL_PROPERTY_CATEGORIES,
   validateSiteControlConfig,
@@ -172,6 +172,8 @@ function createEmptyDraft(
     gatedCommunity: true,
     tenure: 'Verified Title',
     listingStatus: 'active',
+    statusTransitionReason: '',
+    bookedUntil: '',
     statusLabel: 'New',
     serviceChargeNote: undefined,
     amenities: ['All Bedrooms En-Suite', 'Borehole Water', 'Full Backup Generator'],
@@ -210,6 +212,8 @@ function draftFromProperty(p: Property): ParsedListingDraft {
     gatedCommunity: Boolean(p.gatedCommunity),
     tenure: p.tenure,
     listingStatus: resolveListingStatus(p),
+    statusTransitionReason: p.statusTransition?.reason ?? '',
+    bookedUntil: p.statusTransition?.bookedUntil ?? '',
     statusLabel: p.statusLabel ?? 'Verified Listing',
     serviceChargeNote: p.serviceChargeNote,
     amenities: [...p.amenities],
@@ -269,6 +273,7 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   const [statusFilter, setStatusFilter] = useState<InventoryStatusFilter>('all');
   const [inventorySearch, setInventorySearch] = useState('');
   const [inventoryCategory, setInventoryCategory] = useState<PropertyCategory>('all');
+  const [editingTransitionPropId, setEditingTransitionPropId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [exportFeedback, setExportFeedback] = useState('');
 
@@ -305,8 +310,12 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   }, [siteControlConfig]);
 
   const statusCounts = useMemo(
-    () => computeListingStatusCounts(liveProperties),
-    [liveProperties]
+    () =>
+      selectAdminStatusSummary(
+        liveProperties,
+        siteControlConfig.visibilityRules
+      ),
+    [liveProperties, siteControlConfig.visibilityRules]
   );
 
   const validationWarnings = useMemo(
@@ -644,6 +653,15 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
         gatedCommunity: draft.gatedCommunity,
         tenure: draft.tenure,
         listingStatus: draft.listingStatus,
+        statusTransition: {
+          updatedAt: new Date().toISOString(),
+          ...(draft.statusTransitionReason?.trim()
+            ? { reason: draft.statusTransitionReason.trim() }
+            : {}),
+          ...(draft.listingStatus === 'booked' && draft.bookedUntil?.trim()
+            ? { bookedUntil: draft.bookedUntil.trim() }
+            : {}),
+        },
         statusLabel: draft.statusLabel,
         amenities: resolvedAmenities.length > 0 ? resolvedAmenities : draft.amenities,
       };
@@ -731,6 +749,14 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
   };
 
   const handleLifecycleStatusChange = (propId: string, nextStatus: ListingStatus) => {
+    const matched = propertyLookup.get(propId);
+    const prevTransition =
+      studioState.overrides[propId]?.statusTransition ?? matched?.statusTransition;
+    const defaultReason =
+      nextStatus === 'active'
+        ? 'Reactivated for public storefront'
+        : prevTransition?.reason;
+
     persistStudioState({
       ...studioState,
       overrides: {
@@ -738,10 +764,16 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
         [propId]: {
           ...(studioState.overrides[propId] ?? {}),
           listingStatus: nextStatus,
+          statusTransition: {
+            updatedAt: new Date().toISOString(),
+            ...(defaultReason ? { reason: defaultReason } : {}),
+            ...(nextStatus === 'booked' && prevTransition?.bookedUntil
+              ? { bookedUntil: prevTransition.bookedUntil }
+              : {}),
+          },
         },
       },
     });
-    const matched = propertyLookup.get(propId);
     const meta = LISTING_STATUS_META[nextStatus];
     showToastFeedback(
       `${matched?.refCode ?? propId} marked ${meta.shortLabel} (${
@@ -750,6 +782,39 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
           : 'automatically removed from public storefront & hero'
       }).`
     );
+  };
+
+  const handleStatusTransitionMetaChange = (
+    propId: string,
+    updates: { reason?: string; bookedUntil?: string }
+  ) => {
+    const matched = propertyLookup.get(propId);
+    const currentStatus = matched ? resolveListingStatus(matched) : 'active';
+    const prevTransition =
+      studioState.overrides[propId]?.statusTransition ?? matched?.statusTransition;
+    const nextReason =
+      updates.reason !== undefined ? updates.reason : prevTransition?.reason;
+    const nextBookedUntil =
+      updates.bookedUntil !== undefined
+        ? updates.bookedUntil
+        : prevTransition?.bookedUntil;
+
+    persistStudioState({
+      ...studioState,
+      overrides: {
+        ...studioState.overrides,
+        [propId]: {
+          ...(studioState.overrides[propId] ?? {}),
+          statusTransition: {
+            updatedAt: new Date().toISOString(),
+            ...(nextReason?.trim() ? { reason: nextReason.trim() } : {}),
+            ...(currentStatus === 'booked' && nextBookedUntil?.trim()
+              ? { bookedUntil: nextBookedUntil.trim() }
+              : {}),
+          },
+        },
+      },
+    });
   };
 
   const handleMarketingTagChange = (propId: string, nextTag: string) => {
@@ -878,9 +943,18 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
 
   const handleSaveHeroSection = (e: React.FormEvent) => {
     e.preventDefault();
+    const syncedHero: HeroControlConfig = {
+      ...heroDraft,
+      stripBehavior: {
+        autoCollapseMs: heroDraft.autoCollapseMs,
+        hoverGraceMs: heroDraft.stripBehavior?.hoverGraceMs ?? 350,
+        defaultCollapsed: heroDraft.defaultCollapsed,
+        collapsedPillLabel: heroDraft.collapsedPillLabel,
+      },
+    };
     persistSiteControlConfig({
       ...siteControlConfig,
-      hero: heroDraft,
+      hero: syncedHero,
       filters: {
         ...siteControlConfig.filters,
         showHeroQuickFilter: heroQuickFilterDraft,
@@ -1874,6 +1948,64 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                     </select>
                   </div>
 
+                  {draft.listingStatus !== 'active' && (
+                    <>
+                      <div
+                        className={
+                          draft.listingStatus === 'booked'
+                            ? 'sm:col-span-8'
+                            : 'sm:col-span-12'
+                        }
+                      >
+                        <label
+                          htmlFor="studio-status-reason"
+                          className="block text-[11px] font-medium text-[#54575F] mb-1"
+                        >
+                          Status Transition Reason (Internal Audit Note)
+                        </label>
+                        <input
+                          id="studio-status-reason"
+                          name="statusTransitionReason"
+                          type="text"
+                          maxLength={200}
+                          value={draft.statusTransitionReason ?? ''}
+                          onChange={(e) =>
+                            setDraft((prev) => ({
+                              ...prev,
+                              statusTransitionReason: e.target.value,
+                            }))
+                          }
+                          placeholder="e.g. Booking deposit cleared via escrow, Sold to private buyer..."
+                          className="w-full h-10 px-3 text-xs bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                        />
+                      </div>
+
+                      {draft.listingStatus === 'booked' && (
+                        <div className="sm:col-span-4">
+                          <label
+                            htmlFor="studio-booked-until"
+                            className="block text-[11px] font-medium text-[#54575F] mb-1"
+                          >
+                            Booked Until (Optional)
+                          </label>
+                          <input
+                            id="studio-booked-until"
+                            name="bookedUntil"
+                            type="date"
+                            value={draft.bookedUntil ?? ''}
+                            onChange={(e) =>
+                              setDraft((prev) => ({
+                                ...prev,
+                                bookedUntil: e.target.value,
+                              }))
+                            }
+                            className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg focus:outline-none focus:border-[#1B5E3A]"
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+
                   <div className="sm:col-span-6">
                     <label
                       htmlFor="studio-node"
@@ -2299,30 +2431,93 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                               {formatPropertyPrice(prop, currency)}
                             </td>
                             <td className="py-2.5 px-3 whitespace-nowrap">
-                              <div className="flex items-center gap-1.5">
-                                <span
-                                  className={`px-2 py-0.5 text-[10px] font-semibold rounded border ${statusMeta.badgeClass}`}
-                                >
-                                  {statusMeta.shortLabel}
-                                </span>
-                                <select
-                                  name={`lifecycle-${prop.refCode}`}
-                                  value={status}
-                                  onChange={(e) =>
-                                    handleLifecycleStatusChange(
-                                      prop.id,
-                                      e.target.value as ListingStatus
-                                    )
-                                  }
-                                  aria-label={`Lifecycle status for ${prop.refCode}`}
-                                  className="h-7 px-1.5 text-[11px] bg-white border border-[#E4E2DD] rounded cursor-pointer"
-                                >
-                                  {LISTING_STATUSES.map((st) => (
-                                    <option key={st} value={st}>
-                                      {LISTING_STATUS_META[st].shortLabel}
-                                    </option>
-                                  ))}
-                                </select>
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span
+                                    className={`px-2 py-0.5 text-[10px] font-semibold rounded border ${statusMeta.badgeClass}`}
+                                  >
+                                    {statusMeta.shortLabel}
+                                  </span>
+                                  <select
+                                    name={`lifecycle-${prop.refCode}`}
+                                    value={status}
+                                    onChange={(e) =>
+                                      handleLifecycleStatusChange(
+                                        prop.id,
+                                        e.target.value as ListingStatus
+                                      )
+                                    }
+                                    aria-label={`Lifecycle status for ${prop.refCode}`}
+                                    className="h-7 px-1.5 text-[11px] bg-white border border-[#E4E2DD] rounded cursor-pointer"
+                                  >
+                                    {LISTING_STATUSES.map((st) => (
+                                      <option key={st} value={st}>
+                                        {LISTING_STATUS_META[st].shortLabel}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  {status !== 'active' && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setEditingTransitionPropId((prev) =>
+                                          prev === prop.id ? null : prop.id
+                                        )
+                                      }
+                                      aria-expanded={editingTransitionPropId === prop.id}
+                                      aria-label={`Transition note for ${prop.refCode}`}
+                                      className="px-1.5 py-0.5 text-[10px] font-medium text-[#1B5E3A] bg-[#F3F8F5] hover:bg-[#E4EFE8] border border-[#1B5E3A]/25 rounded cursor-pointer"
+                                    >
+                                      Note
+                                    </button>
+                                  )}
+                                </div>
+                                {prop.statusTransition && (
+                                  <p className="text-[10px] text-[#54575F] max-w-[220px] whitespace-normal leading-tight">
+                                    <span>
+                                      Updated {prop.statusTransition.updatedAt.slice(0, 10)}
+                                    </span>
+                                    {prop.statusTransition.bookedUntil && (
+                                      <span className="font-mono text-[#14452B]">
+                                        {' '}
+                                        · Until {prop.statusTransition.bookedUntil}
+                                      </span>
+                                    )}
+                                    {prop.statusTransition.reason && (
+                                      <span> · {prop.statusTransition.reason}</span>
+                                    )}
+                                  </p>
+                                )}
+                                {editingTransitionPropId === prop.id && (
+                                  <div className="pt-1 flex flex-col gap-1 min-w-[200px]">
+                                    <input
+                                      type="text"
+                                      maxLength={200}
+                                      aria-label={`Transition reason for ${prop.refCode}`}
+                                      value={prop.statusTransition?.reason ?? ''}
+                                      onChange={(e) =>
+                                        handleStatusTransitionMetaChange(prop.id, {
+                                          reason: e.target.value,
+                                        })
+                                      }
+                                      placeholder="Transition reason..."
+                                      className="h-7 px-2 text-[11px] bg-[#FAF9F6] border border-[#E4E2DD] rounded"
+                                    />
+                                    {status === 'booked' && (
+                                      <input
+                                        type="date"
+                                        aria-label={`Booked until for ${prop.refCode}`}
+                                        value={prop.statusTransition?.bookedUntil ?? ''}
+                                        onChange={(e) =>
+                                          handleStatusTransitionMetaChange(prop.id, {
+                                            bookedUntil: e.target.value,
+                                          })
+                                        }
+                                        className="h-7 px-2 text-[11px] font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded"
+                                      />
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             </td>
                             <td className="py-2.5 px-3">
@@ -2640,6 +2835,34 @@ export const AdminStudioPage: React.FC<AdminStudioPageProps> = ({
                         setHeroDraft((prev) => ({
                           ...prev,
                           autoCollapseMs: Math.max(0, Number(e.target.value) || 0),
+                        }))
+                      }
+                      className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="hero-hovergrace-input"
+                      className="block text-[11px] font-medium text-[#54575F] mb-1"
+                    >
+                      Unhover Grace Delay (ms)
+                    </label>
+                    <input
+                      id="hero-hovergrace-input"
+                      type="number"
+                      min={0}
+                      max={5000}
+                      step={50}
+                      value={heroDraft.stripBehavior?.hoverGraceMs ?? 350}
+                      onChange={(e) =>
+                        setHeroDraft((prev) => ({
+                          ...prev,
+                          stripBehavior: {
+                            autoCollapseMs: prev.autoCollapseMs,
+                            hoverGraceMs: Math.max(0, Number(e.target.value) || 0),
+                            defaultCollapsed: prev.defaultCollapsed,
+                            collapsedPillLabel: prev.collapsedPillLabel,
+                          },
                         }))
                       }
                       className="w-full h-10 px-3 text-xs font-mono bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg"

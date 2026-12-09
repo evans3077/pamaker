@@ -8,6 +8,7 @@ import {
   SearchFilters,
 } from '../types/property';
 import { KENYAN_NODES, KES_PER_USD } from '../data/properties';
+import { DEFAULT_PRICE_BRACKETS } from '../utils/siteControlStorage';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
 
 interface FilterSidebarProps {
@@ -175,6 +176,17 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const visibleNodes = filterConfig
     ? KENYAN_NODES.filter((node) => filterConfig.enabledNodes.includes(node))
     : KENYAN_NODES;
+
+  const priceBrackets = (
+    filterConfig?.priceBrackets && filterConfig.priceBrackets.length > 0
+      ? filterConfig.priceBrackets
+      : DEFAULT_PRICE_BRACKETS
+  ).filter(
+    (b) =>
+      filters.purpose === 'all' ||
+      b.purpose === 'all' ||
+      b.purpose === filters.purpose
+  );
 
   const [openSections, setOpenSections] = useState<
     Record<FilterSectionKey, boolean>
@@ -494,6 +506,36 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
               />
             </div>
           </div>
+          {priceBrackets.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Quick price brackets">
+              {priceBrackets.map((bracket) => {
+                const isSelected =
+                  filters.minPriceKes === bracket.minPriceKes &&
+                  filters.maxPriceKes === bracket.maxPriceKes;
+                return (
+                  <button
+                    key={bracket.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      onChange({
+                        ...filters,
+                        minPriceKes: isSelected ? null : bracket.minPriceKes,
+                        maxPriceKes: isSelected ? null : bracket.maxPriceKes,
+                      })
+                    }
+                    className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#1B5E3A] text-white border-[#1B5E3A]'
+                        : 'bg-[#FAF9F6] text-[#43464D] border-[#E4E2DD] hover:border-[#C89B3C] hover:bg-[#FDF8EB] hover:text-[#141517]'
+                    }`}
+                  >
+                    {bracket.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </fieldset>
       </CollapsibleFilterGroup>
 

@@ -22,6 +22,8 @@ export interface ParsedListingDraft {
   purpose: Exclude<ListingPurpose, 'all'>;
   category: Exclude<PropertyCategory, 'all'>;
   listingStatus: ListingStatus;
+  statusTransitionReason?: string;
+  bookedUntil?: string;
   priceKes: number;
   priceUsd: number;
   primaryCurrency: CurrencyCode;
@@ -653,6 +655,15 @@ export function buildPropertyFromDraft(
     purpose: draft.purpose,
     category: draft.category,
     listingStatus: draft.listingStatus,
+    statusTransition: {
+      updatedAt: new Date().toISOString(),
+      ...(draft.statusTransitionReason?.trim()
+        ? { reason: draft.statusTransitionReason.trim() }
+        : {}),
+      ...(draft.listingStatus === 'booked' && draft.bookedUntil?.trim()
+        ? { bookedUntil: draft.bookedUntil.trim() }
+        : {}),
+    },
     statusLabel: draft.statusLabel,
     verifiedTitle: true,
     priceKes: draft.priceKes,

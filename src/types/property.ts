@@ -48,6 +48,12 @@ export interface SiblingUnitOption {
   priceDisplay: string;
 }
 
+export interface ListingStatusTransition {
+  updatedAt: string;
+  reason?: string;
+  bookedUntil?: string;
+}
+
 export interface Property {
   id: string;
   refCode: string;
@@ -57,6 +63,7 @@ export interface Property {
   purpose: Exclude<ListingPurpose, 'all'>;
   category: Exclude<PropertyCategory, 'all'>;
   listingStatus?: ListingStatus;
+  statusTransition?: ListingStatusTransition;
   statusLabel?: string;
   verifiedTitle: boolean;
   priceKes: number;
@@ -106,6 +113,8 @@ export interface Property {
   nearbyLandmarks: NearbyLandmark[];
   publishedAt: string;
 }
+
+export type PropertyListing = Property;
 
 export interface SearchFilters {
   query: string;
@@ -226,6 +235,15 @@ export interface CorridorConfigItem {
   benchmarkNote: string;
 }
 
+export type CorridorConfig = CorridorConfigItem;
+
+export interface HeroStripBehaviorConfig {
+  autoCollapseMs: number;
+  hoverGraceMs: number;
+  defaultCollapsed: boolean;
+  collapsedPillLabel: string;
+}
+
 export interface HeroControlConfig {
   slidePropertyIds: string[];
   eyebrowLabel: string;
@@ -234,6 +252,17 @@ export interface HeroControlConfig {
   collapsedPillLabel: string;
   autoCollapseMs: number;
   defaultCollapsed: boolean;
+  stripBehavior?: HeroStripBehaviorConfig;
+}
+
+export type HeroSectionConfig = HeroControlConfig;
+
+export interface PriceBracketOption {
+  id: string;
+  label: string;
+  purpose: ListingPurpose;
+  minPriceKes: number | null;
+  maxPriceKes: number | null;
 }
 
 export interface FilterControlConfig {
@@ -241,13 +270,18 @@ export interface FilterControlConfig {
   enabledCategories: Exclude<PropertyCategory, 'all'>[];
   enabledNodes: string[];
   showHeroQuickFilter: boolean;
+  priceBrackets?: PriceBracketOption[];
 }
+
+export type FilterSystemConfig = FilterControlConfig;
 
 export interface CurrencyControlConfig {
   defaultCurrency: CurrencyCode;
   kesPerUsd: number;
   autoConvertFromKes: boolean;
 }
+
+export type CurrencyConfig = CurrencyControlConfig;
 
 export interface DeskControlConfig {
   localPhone: string;
@@ -258,12 +292,43 @@ export interface DeskControlConfig {
   siteOrigin: string;
 }
 
+export type DeskContactConfig = DeskControlConfig;
+
+export interface VisibilityRulesConfig {
+  excludedStatuses: ListingStatus[];
+  hideNonActiveFromHero: boolean;
+  hideNonActiveFromCorridors: boolean;
+  hideNonActiveFromShortlist: boolean;
+  showOffMarketNoticeOnDirectSlug: boolean;
+}
+
 export interface SiteControlConfig {
   hero: HeroControlConfig;
   filters: FilterControlConfig;
   corridors: CorridorConfigItem[];
   currency: CurrencyControlConfig;
   desks: DeskControlConfig;
+  visibilityRules?: VisibilityRulesConfig;
+}
+
+export type PamakerSiteConfig = SiteControlConfig;
+
+export interface AdminStatusSummary {
+  total: number;
+  publiclyVisible: number;
+  active: number;
+  sold: number;
+  rented: number;
+  booked: number;
+  draft: number;
+}
+
+export interface AdminSnapshot {
+  version: string;
+  exportedAt: string;
+  siteControlConfig: PamakerSiteConfig;
+  properties: PropertyListing[];
+  summary: AdminStatusSummary;
 }
 
 export interface ControlValidationWarning {

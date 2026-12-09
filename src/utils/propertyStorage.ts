@@ -1,8 +1,10 @@
 import { PROPERTIES } from '../data/properties';
 import { SITE_CONFIG } from '../config/siteConfig';
 import {
+  AdminSnapshot,
   CurrencyControlConfig,
   ListingStatus,
+  ListingStatusTransition,
   Property,
   SiteControlConfig,
 } from '../types/property';
@@ -97,6 +99,30 @@ function sanitizeImageArray(
   return clean.length > 0 ? clean : undefined;
 }
 
+function sanitizeStatusTransition(raw: unknown): ListingStatusTransition | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const clean = stripDangerousKeys(raw as Record<string, unknown>);
+  const updatedAt =
+    typeof clean.updatedAt === 'string' && clean.updatedAt.trim()
+      ? clean.updatedAt.trim().slice(0, 40)
+      : '';
+  const reason =
+    typeof clean.reason === 'string' && clean.reason.trim()
+      ? clean.reason.trim().slice(0, 200)
+      : undefined;
+  const bookedUntil =
+    typeof clean.bookedUntil === 'string' && clean.bookedUntil.trim()
+      ? clean.bookedUntil.trim().slice(0, 32)
+      : undefined;
+
+  if (!updatedAt && !reason && !bookedUntil) return undefined;
+  return {
+    updatedAt: updatedAt || new Date().toISOString(),
+    ...(reason ? { reason } : {}),
+    ...(bookedUntil ? { bookedUntil } : {}),
+  };
+}
+
 function sanitizePropertyPatch(raw: unknown): Partial<Property> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const clean = stripDangerousKeys(raw as Record<string, unknown>);
@@ -133,6 +159,10 @@ function sanitizePropertyPatch(raw: unknown): Partial<Property> {
     LISTING_STATUSES.includes(clean.listingStatus as ListingStatus)
   ) {
     patch.listingStatus = clean.listingStatus as ListingStatus;
+  }
+  const cleanTransition = sanitizeStatusTransition(clean.statusTransition);
+  if (cleanTransition) {
+    patch.statusTransition = cleanTransition;
   }
   if (typeof clean.statusLabel === 'string') {
     patch.statusLabel = clean.statusLabel.trim().slice(0, 60);
@@ -267,6 +297,7 @@ function sanitizeStoredProperty(raw: unknown): Property | null {
       statusLabel:
         typeof clean.statusLabel === 'string' ? clean.statusLabel : undefined,
     }),
+    statusTransition: sanitizeStatusTransition(clean.statusTransition),
     priceKes: sanitizeFiniteNumber(clean.priceKes, 0, 0),
     priceUsd: sanitizeFiniteNumber(clean.priceUsd, 0, 0),
     lat,
@@ -486,20 +517,29 @@ export function mergeLiveInventory(
   return [...mergedCustom, ...mergedBase];
 }
 
+export function buildAdminSnapshot(
+  properties: Property[],
+  config: SiteControlConfig
+): AdminSnapshot {
+  const counts = computeListingStatusCounts(properties);
+  return {
+    version: '1.0',
+    exportedAt: new Date().toISOString(),
+    siteControlConfig: config,
+    properties,
+    summary: {
+      ...counts,
+      publiclyVisible: filterPublicActiveListings(properties).length,
+    },
+  };
+}
+
 export function exportPropertiesAsJson(
   properties: Property[],
   config?: SiteControlConfig
 ): string {
   if (config) {
-    return JSON.stringify(
-      {
-        exportedAt: new Date().toISOString(),
-        siteControlConfig: config,
-        properties,
-      },
-      null,
-      2
-    );
+    return JSON.stringify(buildAdminSnapshot(properties, config), null, 2);
   }
   return JSON.stringify(properties, null, 2);
 }

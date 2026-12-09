@@ -24,19 +24,21 @@ import {
 import {
   applyHeroQuickSearch,
   DEFAULT_FILTERS,
-  filterProperties,
   HeroQuickIntent,
-  sortProperties,
 } from './utils/propertySearch';
 import {
   applyCurrencyRateToProperties,
   clearStudioInventoryState,
-  filterPublicActiveListings,
   loadStudioInventoryState,
   mergeLiveInventory,
   saveStudioInventoryState,
   StudioInventoryState,
 } from './utils/propertyStorage';
+import {
+  selectActiveCorridors,
+  selectFilteredListings,
+  selectPublicListings,
+} from './utils/selectors';
 import {
   loadPreviousSiteControlConfig,
   loadSiteControlConfig,
@@ -148,8 +150,17 @@ export default function App() {
   );
 
   const publicProperties = useMemo(
-    () => filterPublicActiveListings(rateAdjustedProperties),
-    [rateAdjustedProperties]
+    () =>
+      selectPublicListings(
+        rateAdjustedProperties,
+        siteControlConfig.visibilityRules
+      ),
+    [rateAdjustedProperties, siteControlConfig.visibilityRules]
+  );
+
+  const activeCorridors = useMemo(
+    () => selectActiveCorridors(siteControlConfig.corridors),
+    [siteControlConfig.corridors]
   );
 
   const validPropertyIds = useMemo(
@@ -388,14 +399,24 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [location.pathname]);
 
-  const filteredAndSorted = useMemo(() => {
-    const filtered = filterProperties(
-      publicProperties,
+  const filteredAndSorted = useMemo(
+    () =>
+      selectFilteredListings(
+        rateAdjustedProperties,
+        filters,
+        sort,
+        searchAsMapMoves ? mapBounds : null,
+        siteControlConfig.visibilityRules
+      ),
+    [
+      rateAdjustedProperties,
       filters,
-      searchAsMapMoves ? mapBounds : null
-    );
-    return sortProperties(filtered, sort);
-  }, [publicProperties, filters, sort, searchAsMapMoves, mapBounds]);
+      sort,
+      searchAsMapMoves,
+      mapBounds,
+      siteControlConfig.visibilityRules,
+    ]
+  );
 
   const shortlistedProperties = useMemo(
     () => publicProperties.filter((p) => shortlistIds.includes(p.id)),
@@ -604,15 +625,13 @@ export default function App() {
           <Routes>
             <Route path="/" element={propertiesPageElement} />
             <Route path="/properties" element={propertiesPageElement} />
-            {siteControlConfig.corridors
-              .filter((c) => c.enabled)
-              .map((preset) => (
-                <Route
-                  key={preset.path}
-                  path={preset.path}
-                  element={propertiesPageElement}
-                />
-              ))}
+            {activeCorridors.map((preset) => (
+              <Route
+                key={preset.path}
+                path={preset.path}
+                element={propertiesPageElement}
+              />
+            ))}
             <Route
               path="/property/:slug"
               element={

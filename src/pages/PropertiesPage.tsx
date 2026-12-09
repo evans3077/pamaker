@@ -15,6 +15,7 @@ import {
   CORRIDOR_LANDING_PRESETS,
   CorridorLandingPreset,
 } from '../utils/navigation';
+import { selectActiveCorridors } from '../utils/selectors';
 import { HeroBanner, HeroQuickIntent } from '../components/HeroBanner';
 import { WorkspaceToolbar } from '../components/SearchHeader';
 import { SplitSearchLayout } from '../components/SplitSearchLayout';
@@ -95,7 +96,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   activeCorridors,
 }) => {
   const corridorHubLinks = activeCorridors
-    ? activeCorridors.filter((c) => c.enabled)
+    ? selectActiveCorridors(activeCorridors)
     : CORRIDOR_LANDING_PRESETS;
   return (
     <>
@@ -190,6 +191,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
           onSelectFeaturedProperty={onSelectProperty}
           heroConfig={siteControlConfig?.hero}
           filterConfig={siteControlConfig?.filters}
+          visibilityRules={siteControlConfig?.visibilityRules}
         />
       )}
 

@@ -3,9 +3,14 @@ import { KENYAN_NODES } from '../data/properties';
 import {
   ControlValidationWarning,
   CorridorConfigItem,
+  HeroStripBehaviorConfig,
+  ListingPurpose,
+  ListingStatus,
+  PriceBracketOption,
   Property,
   PropertyCategory,
   SiteControlConfig,
+  VisibilityRulesConfig,
 } from '../types/property';
 import {
   CORRIDOR_LANDING_PRESETS,
@@ -40,7 +45,60 @@ export const ALL_PROPERTY_CATEGORIES: Exclude<PropertyCategory, 'all'>[] = [
   'warehouses',
 ];
 
+export const DEFAULT_PRICE_BRACKETS: PriceBracketOption[] = [
+  {
+    id: 'rent-under-150k',
+    label: 'Rent ≤ KES 150K',
+    purpose: 'rent',
+    minPriceKes: null,
+    maxPriceKes: 150_000,
+  },
+  {
+    id: 'rent-150k-450k',
+    label: 'Rent KES 150K–450K',
+    purpose: 'rent',
+    minPriceKes: 150_000,
+    maxPriceKes: 450_000,
+  },
+  {
+    id: 'sale-under-30m',
+    label: 'Buy ≤ KES 30M',
+    purpose: 'sale',
+    minPriceKes: null,
+    maxPriceKes: 30_000_000,
+  },
+  {
+    id: 'sale-30m-100m',
+    label: 'Buy KES 30M–100M',
+    purpose: 'sale',
+    minPriceKes: 30_000_000,
+    maxPriceKes: 100_000_000,
+  },
+  {
+    id: 'sale-100m-plus',
+    label: 'Prime KES 100M+',
+    purpose: 'sale',
+    minPriceKes: 100_000_000,
+    maxPriceKes: null,
+  },
+];
+
+export const DEFAULT_VISIBILITY_RULES: VisibilityRulesConfig = {
+  excludedStatuses: ['sold', 'rented', 'booked', 'draft'],
+  hideNonActiveFromHero: true,
+  hideNonActiveFromCorridors: true,
+  hideNonActiveFromShortlist: true,
+  showOffMarketNoticeOnDirectSlug: true,
+};
+
 export function createDefaultSiteControlConfig(): SiteControlConfig {
+  const defaultStripBehavior: HeroStripBehaviorConfig = {
+    autoCollapseMs: 4000,
+    hoverGraceMs: 350,
+    defaultCollapsed: false,
+    collapsedPillLabel: 'Pamaker Homes · Nairobi Corridors',
+  };
+
   return {
     hero: {
       slidePropertyIds: [...DEFAULT_HERO_SLIDE_IDS],
@@ -48,15 +106,17 @@ export function createDefaultSiteControlConfig(): SiteControlConfig {
       headline: 'Curated Homes, Estates, Land & Spaces Across Kenya.',
       summary:
         'Guiding homeowners, tenants, and investors across Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa, Kilimani & Lavington.',
-      collapsedPillLabel: 'Pamaker Homes · Nairobi Corridors',
-      autoCollapseMs: 4000,
-      defaultCollapsed: false,
+      collapsedPillLabel: defaultStripBehavior.collapsedPillLabel,
+      autoCollapseMs: defaultStripBehavior.autoCollapseMs,
+      defaultCollapsed: defaultStripBehavior.defaultCollapsed,
+      stripBehavior: defaultStripBehavior,
     },
     filters: {
       enabledPurposes: ['sale', 'rent', 'short-stay'],
       enabledCategories: [...ALL_PROPERTY_CATEGORIES],
       enabledNodes: [...KENYAN_NODES],
       showHeroQuickFilter: true,
+      priceBrackets: DEFAULT_PRICE_BRACKETS.map((b) => ({ ...b })),
     },
     corridors: CORRIDOR_LANDING_PRESETS.map((preset) => ({
       path: preset.path,
@@ -82,6 +142,10 @@ export function createDefaultSiteControlConfig(): SiteControlConfig {
       diasporaWhatsapp: SITE_CONFIG.diasporaWhatsapp,
       responseSlaMinutes: SITE_CONFIG.responseSlaMinutes,
       siteOrigin: SITE_CONFIG.siteOrigin,
+    },
+    visibilityRules: {
+      ...DEFAULT_VISIBILITY_RULES,
+      excludedStatuses: [...DEFAULT_VISIBILITY_RULES.excludedStatuses],
     },
   };
 }
@@ -162,6 +226,95 @@ export function mergeWithDefaultSiteControlConfig(
           .filter((item): item is CorridorConfigItem => item !== null)
       : defaults.corridors;
 
+  const resolvedCollapsedPillLabel =
+    typeof rawHero?.collapsedPillLabel === 'string'
+      ? rawHero.collapsedPillLabel.slice(0, 80)
+      : typeof rawHero?.stripBehavior?.collapsedPillLabel === 'string'
+      ? rawHero.stripBehavior.collapsedPillLabel.slice(0, 80)
+      : defaults.hero.collapsedPillLabel;
+
+  const resolvedAutoCollapseMs =
+    typeof rawHero?.autoCollapseMs === 'number' &&
+    Number.isFinite(rawHero.autoCollapseMs) &&
+    rawHero.autoCollapseMs >= 0
+      ? Math.min(30_000, Math.round(rawHero.autoCollapseMs))
+      : typeof rawHero?.stripBehavior?.autoCollapseMs === 'number' &&
+        Number.isFinite(rawHero.stripBehavior.autoCollapseMs) &&
+        rawHero.stripBehavior.autoCollapseMs >= 0
+      ? Math.min(30_000, Math.round(rawHero.stripBehavior.autoCollapseMs))
+      : defaults.hero.autoCollapseMs;
+
+  const resolvedDefaultCollapsed =
+    typeof rawHero?.defaultCollapsed === 'boolean'
+      ? rawHero.defaultCollapsed
+      : typeof rawHero?.stripBehavior?.defaultCollapsed === 'boolean'
+      ? rawHero.stripBehavior.defaultCollapsed
+      : defaults.hero.defaultCollapsed;
+
+  const resolvedHoverGraceMs =
+    typeof rawHero?.stripBehavior?.hoverGraceMs === 'number' &&
+    Number.isFinite(rawHero.stripBehavior.hoverGraceMs) &&
+    rawHero.stripBehavior.hoverGraceMs >= 0
+      ? Math.min(5_000, Math.round(rawHero.stripBehavior.hoverGraceMs))
+      : 350;
+
+  const cleanPriceBrackets: PriceBracketOption[] = Array.isArray(
+    rawFilters?.priceBrackets
+  )
+    ? rawFilters.priceBrackets
+        .map((b, idx): PriceBracketOption | null => {
+          if (!b || typeof b !== 'object') return null;
+          const label =
+            typeof b.label === 'string' ? b.label.trim().slice(0, 60) : '';
+          if (!label) return null;
+          const purpose: ListingPurpose =
+            b.purpose === 'sale' ||
+            b.purpose === 'rent' ||
+            b.purpose === 'short-stay'
+              ? b.purpose
+              : 'all';
+          return {
+            id:
+              typeof b.id === 'string' && b.id.trim()
+                ? b.id.trim().slice(0, 48)
+                : `bracket-${idx}`,
+            label,
+            purpose,
+            minPriceKes:
+              typeof b.minPriceKes === 'number' &&
+              Number.isFinite(b.minPriceKes) &&
+              b.minPriceKes >= 0
+                ? b.minPriceKes
+                : null,
+            maxPriceKes:
+              typeof b.maxPriceKes === 'number' &&
+              Number.isFinite(b.maxPriceKes) &&
+              b.maxPriceKes >= 0
+                ? b.maxPriceKes
+                : null,
+          };
+        })
+        .filter((b): b is PriceBracketOption => b !== null)
+    : defaults.filters.priceBrackets ?? [];
+
+  const rawVisibility =
+    clean.visibilityRules && typeof clean.visibilityRules === 'object'
+      ? clean.visibilityRules
+      : undefined;
+  const validStatuses = new Set<ListingStatus>([
+    'active',
+    'sold',
+    'rented',
+    'booked',
+    'draft',
+  ]);
+  const cleanExcludedStatuses = Array.isArray(rawVisibility?.excludedStatuses)
+    ? rawVisibility.excludedStatuses.filter(
+        (s): s is ListingStatus =>
+          typeof s === 'string' && validStatuses.has(s as ListingStatus)
+      )
+    : DEFAULT_VISIBILITY_RULES.excludedStatuses;
+
   return {
     hero: {
       eyebrowLabel:
@@ -176,10 +329,7 @@ export function mergeWithDefaultSiteControlConfig(
         typeof rawHero?.summary === 'string'
           ? rawHero.summary.slice(0, 400)
           : defaults.hero.summary,
-      collapsedPillLabel:
-        typeof rawHero?.collapsedPillLabel === 'string'
-          ? rawHero.collapsedPillLabel.slice(0, 80)
-          : defaults.hero.collapsedPillLabel,
+      collapsedPillLabel: resolvedCollapsedPillLabel,
       slidePropertyIds: Array.isArray(rawHero?.slidePropertyIds)
         ? rawHero.slidePropertyIds
             .filter((id): id is string => typeof id === 'string')
@@ -187,16 +337,14 @@ export function mergeWithDefaultSiteControlConfig(
             .filter(Boolean)
             .slice(0, 20)
         : defaults.hero.slidePropertyIds,
-      autoCollapseMs:
-        typeof rawHero?.autoCollapseMs === 'number' &&
-        Number.isFinite(rawHero.autoCollapseMs) &&
-        rawHero.autoCollapseMs >= 0
-          ? Math.min(30_000, Math.round(rawHero.autoCollapseMs))
-          : defaults.hero.autoCollapseMs,
-      defaultCollapsed:
-        typeof rawHero?.defaultCollapsed === 'boolean'
-          ? rawHero.defaultCollapsed
-          : defaults.hero.defaultCollapsed,
+      autoCollapseMs: resolvedAutoCollapseMs,
+      defaultCollapsed: resolvedDefaultCollapsed,
+      stripBehavior: {
+        autoCollapseMs: resolvedAutoCollapseMs,
+        hoverGraceMs: resolvedHoverGraceMs,
+        defaultCollapsed: resolvedDefaultCollapsed,
+        collapsedPillLabel: resolvedCollapsedPillLabel,
+      },
     },
     filters: {
       enabledPurposes: Array.isArray(rawFilters?.enabledPurposes)
@@ -216,6 +364,7 @@ export function mergeWithDefaultSiteControlConfig(
         typeof rawFilters?.showHeroQuickFilter === 'boolean'
           ? rawFilters.showHeroQuickFilter
           : defaults.filters.showHeroQuickFilter,
+      priceBrackets: cleanPriceBrackets,
     },
     corridors: cleanCorridors.length > 0 ? cleanCorridors : defaults.corridors,
     currency: {
@@ -266,6 +415,28 @@ export function mergeWithDefaultSiteControlConfig(
         typeof rawDesks?.siteOrigin === 'string' ? rawDesks.siteOrigin : undefined,
         defaults.desks.siteOrigin
       ),
+    },
+    visibilityRules: {
+      excludedStatuses:
+        cleanExcludedStatuses.length > 0
+          ? cleanExcludedStatuses
+          : [...DEFAULT_VISIBILITY_RULES.excludedStatuses],
+      hideNonActiveFromHero:
+        typeof rawVisibility?.hideNonActiveFromHero === 'boolean'
+          ? rawVisibility.hideNonActiveFromHero
+          : DEFAULT_VISIBILITY_RULES.hideNonActiveFromHero,
+      hideNonActiveFromCorridors:
+        typeof rawVisibility?.hideNonActiveFromCorridors === 'boolean'
+          ? rawVisibility.hideNonActiveFromCorridors
+          : DEFAULT_VISIBILITY_RULES.hideNonActiveFromCorridors,
+      hideNonActiveFromShortlist:
+        typeof rawVisibility?.hideNonActiveFromShortlist === 'boolean'
+          ? rawVisibility.hideNonActiveFromShortlist
+          : DEFAULT_VISIBILITY_RULES.hideNonActiveFromShortlist,
+      showOffMarketNoticeOnDirectSlug:
+        typeof rawVisibility?.showOffMarketNoticeOnDirectSlug === 'boolean'
+          ? rawVisibility.showOffMarketNoticeOnDirectSlug
+          : DEFAULT_VISIBILITY_RULES.showOffMarketNoticeOnDirectSlug,
     },
   };
 }
