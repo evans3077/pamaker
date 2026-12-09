@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
@@ -17,6 +17,7 @@ import {
   formatSpecSummary,
   isTitleEligibleListing,
 } from '../utils/propertySearch';
+import { preloadImageUrls } from '../utils/imagePreload';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 import { OptimizedImage } from './OptimizedImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -59,6 +60,18 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     intervalMs: 4200,
     resetKey: property.id,
   });
+
+  // Warm images 2 and 3 immediately + keep next two frames ready ahead of click/auto-slide
+  useEffect(() => {
+    const len = galleryImages.length;
+    if (len <= 1) return;
+    preloadImageUrls([
+      galleryImages[1]?.url,
+      galleryImages[2]?.url,
+      galleryImages[(activeIndex + 1) % len]?.url,
+      galleryImages[(activeIndex + 2) % len]?.url,
+    ]);
+  }, [activeIndex, galleryImages]);
 
   const activeImage = galleryImages[activeIndex] ?? galleryImages[0];
   const imgFailed = Boolean(failedUrls[activeImage.url]);

@@ -5,6 +5,7 @@ import { HeroBanner } from './HeroBanner';
 import { PropertyCard } from './PropertyCard';
 import { DEFAULT_FILTERS } from '../utils/propertySearch';
 import { PROPERTIES } from '../data/properties';
+import * as imagePreload from '../utils/imagePreload';
 
 describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Slider', () => {
   const originalIntersectionObserver = globalThis.IntersectionObserver;
@@ -206,6 +207,33 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     fireEvent.click(hardyBtn);
     expect(onSelectFeaturedProperty).toHaveBeenCalledTimes(1);
     expect(onSelectFeaturedProperty.mock.calls[0][0].refCode).toBe('PM-102');
+
+    // Hero showcases 5 distinct Nairobi listings and sync-decodes all 3 split-screen images at high priority
+    expect(
+      screen.getByRole('button', { name: /Show showcase property 5 of 5/i })
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: /Show showcase property 4 of 5/i })
+    );
+    expect(
+      screen.getByRole('button', {
+        name: /View featured property in Kileleshwa/i,
+      })
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: /Show showcase property 5 of 5/i })
+    );
+    expect(
+      screen.getByRole('button', {
+        name: /View featured property in Lavington/i,
+      })
+    ).toBeInTheDocument();
+    const heroImgs = document.querySelectorAll('img');
+    expect(heroImgs.length).toBeGreaterThanOrEqual(3);
+    heroImgs.forEach((img) => {
+      expect(img).toHaveAttribute('decoding', 'sync');
+      expect(img).toHaveAttribute('loading', 'eager');
+    });
   });
 
   test('Bottom hero editorial strip shows initially, auto-collapses after 4s, cancels timer if hovered early, and reveals/hides on hover, unhover (350ms grace), or tap', () => {
@@ -317,6 +345,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     const totalPhotos = property.images.length;
     const onSelectProperty = vi.fn();
 
+    const preloadSpy = vi.spyOn(imagePreload, 'preloadImageUrls');
     render(
       <MemoryRouter>
         <PropertyCard
@@ -330,6 +359,14 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
         />
       </MemoryRouter>
     );
+
+    expect(preloadSpy).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        property.images[1]?.url,
+        property.images[2]?.url,
+      ])
+    );
+    preloadSpy.mockRestore();
 
     expect(
       screen.getByText(`${property.refCode} · 1/${totalPhotos} photos`)

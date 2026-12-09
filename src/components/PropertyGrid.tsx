@@ -55,6 +55,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [isFilterUpdating, setIsFilterUpdating] = useState<boolean>(false);
   const hasMountedRef = useRef<boolean>(false);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -70,6 +71,52 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   const displayedProperties = properties.slice(0, visibleCount);
   const remainingCount = Math.max(0, properties.length - displayedProperties.length);
   const nextBatchCount = Math.min(PAGE_SIZE, remainingCount);
+
+  // Automatic progressive listing loading as user scrolls toward the grid bottom
+  useEffect(() => {
+    if (remainingCount <= 0) return;
+
+    const advanceBatch = () => {
+      setVisibleCount((prev) =>
+        Math.min(properties.length, prev + PAGE_SIZE)
+      );
+    };
+
+    const sentinel = loadMoreSentinelRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (sentinel && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            advanceBatch();
+          }
+        },
+        { rootMargin: '450px 0px', threshold: 0 }
+      );
+      observer.observe(sentinel);
+    }
+
+    const handleScroll = () => {
+      if (!sentinel || typeof window === 'undefined' || window.scrollY <= 0) {
+        return;
+      }
+      const rect = sentinel.getBoundingClientRect();
+      if (rect.height > 0 && rect.top <= window.innerHeight + 450) {
+        advanceBatch();
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', handleScroll, { passive: true });
+    }
+
+    return () => {
+      observer?.disconnect();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('scroll', handleScroll);
+      }
+    };
+  }, [remainingCount, properties.length]);
 
   const categoryHeadingMap: Record<SearchFilters['category'], string> = {
     all: 'Curated Nairobi Homes, Estates, Land & Commercial Stock',
@@ -312,9 +359,14 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
 
           {remainingCount > 0 && (
             <div className="pt-2 flex flex-col items-center gap-2 border-t border-[#E4E2DD]">
-              <p className="text-xs text-[#54575F] tabular-nums pt-3">
+              <div
+                ref={loadMoreSentinelRef}
+                aria-hidden="true"
+                className="h-1 w-full"
+              />
+              <p className="text-xs text-[#54575F] tabular-nums pt-2">
                 Showing {displayedProperties.length} of {properties.length} verified
-                properties
+                properties · Loading more automatically as you scroll
               </p>
               <button
                 type="button"

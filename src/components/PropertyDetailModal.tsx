@@ -22,6 +22,7 @@ import {
 } from '../utils/propertySearch';
 import { DossierTab, PropertyDossierContent } from './PropertyDossierContent';
 import { PropertyGalleryLightbox } from './PropertyGalleryLightbox';
+import { preloadImageUrls } from '../utils/imagePreload';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
 import { OptimizedImage } from './OptimizedImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -65,6 +66,24 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
     setLightboxInitialIndex(0);
   }, [property]);
 
+  const galleryImages =
+    property?.images.length
+      ? property.images
+      : property
+      ? [{ url: property.imageUrl, caption: property.title }]
+      : [];
+
+  useEffect(() => {
+    if (!property || galleryImages.length <= 1) return;
+    const len = galleryImages.length;
+    preloadImageUrls([
+      galleryImages[1]?.url,
+      galleryImages[2]?.url,
+      galleryImages[(activeImageIndex + 1) % len]?.url,
+      galleryImages[(activeImageIndex + 2) % len]?.url,
+    ]);
+  }, [property, activeImageIndex, galleryImages]);
+
   const openLightboxAt = (index: number) => {
     setLightboxInitialIndex(index);
     setIsLightboxOpen(true);
@@ -74,10 +93,6 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
 
   const specs = formatSpecSummary(property);
   const returnSearch = `${location.pathname}${location.search}`;
-  const galleryImages =
-    property.images.length > 0
-      ? property.images
-      : [{ url: property.imageUrl, caption: property.title }];
   const currentHero = galleryImages[activeImageIndex] ?? galleryImages[0];
 
   const handleCopyLink = () => {
@@ -256,10 +271,11 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                 >
                   <OptimizedImage
                     src={img.url}
+                    sizes="140px"
                     alt=""
                     width={160}
                     height={100}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { PROPERTIES } from '../data/properties';
@@ -212,6 +212,45 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     expect(screen.getByText(/Showing 1–12 of 22 verified listings/i)).toBeInTheDocument();
   });
 
+  test('PropertyGrid automatically loads more listings when scroll sentinel intersects viewport', () => {
+    const originalIO = globalThis.IntersectionObserver;
+    const ioCallbacks: ((entries: Partial<IntersectionObserverEntry>[]) => void)[] =
+      [];
+
+    globalThis.IntersectionObserver = class {
+      constructor(cb: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+        ioCallbacks.push(cb);
+      }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof IntersectionObserver;
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <App />
+        </MemoryRouter>
+      );
+
+      expect(
+        screen.getByText(/Showing 1–6 of 22 verified listings/i)
+      ).toBeInTheDocument();
+
+      // Trigger intersection on grid sentinel -> automatically loads next 6 without click
+      act(() => {
+        for (const cb of ioCallbacks) {
+          cb([{ isIntersecting: true }]);
+        }
+      });
+      expect(
+        screen.getByText(/Showing 1–12 of 22 verified listings/i)
+      ).toBeInTheDocument();
+    } finally {
+      globalThis.IntersectionObserver = originalIO;
+    }
+  });
+
   test('FaqSection toggles disclosure panels with valid aria-controls and topic scope', () => {
     render(<FaqSection pageContext="guides" />);
 
@@ -342,6 +381,17 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       screen.queryByRole('dialog', { name: /Pamaker Homes WhatsApp Desks/i })
     ).toBeNull();
     locations.unmount();
+
+    const home = render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+    const homeLauncher = screen.getByRole('button', {
+      name: /Open Pamaker WhatsApp advisory desks/i,
+    });
+    expect(homeLauncher.parentElement?.className).toContain('hidden md:flex');
+    home.unmount();
 
     const services = render(
       <MemoryRouter initialEntries={['/services']}>

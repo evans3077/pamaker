@@ -28,6 +28,7 @@ import {
   isTitleEligibleListing,
 } from '../utils/propertySearch';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
+import { preloadImageUrls } from '../utils/imagePreload';
 import { PropertyDossierContent } from '../components/PropertyDossierContent';
 import { PropertyCard } from '../components/PropertyCard';
 import { FaqSection } from '../components/FaqSection';
@@ -105,6 +106,17 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     setIsLightboxOpen(false);
     setLightboxInitialIndex(0);
   }, [location.pathname, property]);
+
+  useEffect(() => {
+    const len = galleryImages.length;
+    if (len <= 1) return;
+    preloadImageUrls([
+      galleryImages[1]?.url,
+      galleryImages[2]?.url,
+      galleryImages[(activeImageIndex + 1) % len]?.url,
+      galleryImages[(activeImageIndex + 2) % len]?.url,
+    ]);
+  }, [activeImageIndex, galleryImages]);
 
   const openLightboxAt = (index: number) => {
     setLightboxInitialIndex(index);
@@ -435,7 +447,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                           alt=""
                           width={320}
                           height={200}
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover bg-[#F2F0EB]"

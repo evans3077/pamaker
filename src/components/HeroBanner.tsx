@@ -18,6 +18,7 @@ import {
   formatPropertyPrice,
   HeroQuickIntent,
 } from '../utils/propertySearch';
+import { preloadImageUrls } from '../utils/imagePreload';
 import { OptimizedImage } from './OptimizedImage';
 
 export type { HeroQuickIntent };
@@ -96,6 +97,28 @@ const HERO_SLIDES: HeroSlide[] = [
     ),
     alt: 'Luxury 3-bedroom residence along Rhapta Road in Westlands, Nairobi',
     propertyRef: 'PM-111',
+  },
+  {
+    id: 'kileleshwa-penthouse',
+    label: '04. Kileleshwa',
+    sublabel: '5-Bed Sky Penthouse + DSQ · 454 SQM · KES 57M',
+    imageUrl: getSlideImg(
+      'PM-109C',
+      '/src/assets/images/prop_kilimani_apartment_1795884993601.jpg'
+    ),
+    alt: '5-bedroom 454 SQM sky penthouse residence in leafy Kileleshwa, Nairobi',
+    propertyRef: 'PM-109C',
+  },
+  {
+    id: 'lavington-townhouse',
+    label: '05. Lavington',
+    sublabel: 'Newly Finished 4-Bed + DSQ Townhouse · KES 600K/mo',
+    imageUrl: getSlideImg(
+      'PM-114',
+      '/src/assets/images/prop_runda_townhouse_1795886446738.jpg'
+    ),
+    alt: 'Newly finished 4-bedroom townhouse with DSQ in gated Lavington community, Nairobi',
+    propertyRef: 'PM-114',
   },
 ];
 
@@ -271,6 +294,42 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const tertiaryImage =
     featuredProperty.images[2] ?? secondaryImage ?? featuredProperty.images[0];
 
+  // Immediately warm all 3 split-screen panels for current, adjacent, and remaining hero slides
+  useEffect(() => {
+    const getSlideUrls = (slideIdx: number): (string | undefined)[] => {
+      const slide = HERO_SLIDES[slideIdx];
+      if (!slide) return [];
+      const prop =
+        allProperties.find((p) => p.refCode === slide.propertyRef) ??
+        PROPERTIES.find((p) => p.refCode === slide.propertyRef);
+      return [
+        slide.imageUrl,
+        prop?.images[1]?.url ?? prop?.images[0]?.url,
+        prop?.images[2]?.url ?? prop?.images[1]?.url ?? prop?.images[0]?.url,
+      ];
+    };
+
+    const nextIdx = (activeSlideIndex + 1) % HERO_SLIDES.length;
+    const prevIdx =
+      (activeSlideIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+
+    preloadImageUrls([
+      ...getSlideUrls(activeSlideIndex),
+      ...getSlideUrls(nextIdx),
+      ...getSlideUrls(prevIdx),
+    ]);
+
+    const warmAllTimer = window.setTimeout(() => {
+      for (let i = 0; i < HERO_SLIDES.length; i++) {
+        if (i !== activeSlideIndex && i !== nextIdx && i !== prevIdx) {
+          preloadImageUrls(getSlideUrls(i));
+        }
+      }
+    }, 300);
+
+    return () => window.clearTimeout(warmAllTimer);
+  }, [activeSlideIndex, allProperties]);
+
   const intent = deriveHeroIntentFromFilters(filters);
   const selectedNode =
     filters.locationNodes.length === 1 ? filters.locationNodes[0] : '';
@@ -378,7 +437,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     height={800}
                     referrerPolicy="no-referrer"
                     loading="eager"
-                    decoding="async"
+                    decoding="sync"
+                    fetchPriority="high"
                     className="w-full h-full object-cover object-center"
                   />
                 </div>
@@ -393,7 +453,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     height={800}
                     referrerPolicy="no-referrer"
                     loading="eager"
-                    decoding="async"
+                    decoding="sync"
+                    fetchPriority="high"
                     className="w-full h-full object-cover object-center"
                   />
                 </div>

@@ -68,16 +68,17 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
     `Hello Pamaker Homes Investment & Diaspora Desk, I would like advisory insights${contextSuffix} Page: ${currentUrl}`
   )}`;
 
-  const shouldHideOnMobile = hideOnMobile || Boolean(activeProperty);
+  const visibilityClass =
+    hideOnMobile || Boolean(activeProperty)
+      ? 'hidden lg:flex'
+      : hasBottomBar
+      ? 'hidden md:flex'
+      : 'flex';
 
   return (
     <div
       ref={containerRef}
-      className={`fixed ${
-        hasBottomBar ? 'bottom-[78px]' : 'bottom-4'
-      } right-3 md:bottom-6 md:right-6 z-40 flex-col items-end gap-2.5 no-print ${
-        shouldHideOnMobile ? 'hidden lg:flex' : 'flex'
-      }`}
+      className={`fixed bottom-4 right-3 md:bottom-6 md:right-6 z-40 flex-col items-end gap-2.5 no-print ${visibilityClass}`}
     >
       {isOpen && (
         <div
