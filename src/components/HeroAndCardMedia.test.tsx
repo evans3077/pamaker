@@ -163,13 +163,17 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     expect(nextArrow.className).toContain('hidden');
     expect(nextArrow.className).toContain('md:flex');
 
-    // Filter bridge sits partly inside hero and partly inside main content without peeking green top strip
+    // Filter bridge straddles hero-to-content on mobile/tablet and anchors cleanly inside the full-height PC hero
     const filterBridge = document.querySelector(
       '[data-hero-filter-slot="between-hero-and-content"]'
     )!;
     expect(filterBridge).toBeTruthy();
     expect(filterBridge.className).toContain('-mt-8');
     expect(filterBridge.className).toContain('sm:-mt-14');
+    expect(filterBridge.className).toContain('lg:absolute');
+    expect(filterBridge.className).toContain('lg:bottom-5');
+    expect(heroStage!.className).toContain('sm:h-[420px]');
+    expect(heroStage!.className).toContain('lg:h-[calc(100svh-4rem)]');
     expect(filterBridge.contains(heroImg)).toBe(false);
     expect(filterBridge.innerHTML).not.toContain('from-[#1B5E3A] via-[#C89B3C]');
 

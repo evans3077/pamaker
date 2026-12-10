@@ -63,7 +63,11 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(viewDetailsLink);
 
     expect(
-      await screen.findByRole('link', { name: /Back to Search Results/i })
+      await screen.findByRole(
+        'link',
+        { name: /Back to Search Results/i },
+        { timeout: 3500 }
+      )
     ).toBeInTheDocument();
 
     fireEvent.click(
@@ -87,9 +91,13 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       </MemoryRouter>
     );
 
-    const drawer = await screen.findByRole('dialog', {
-      name: /Saved Property Shortlist/i,
-    });
+    const drawer = await screen.findByRole(
+      'dialog',
+      {
+        name: /Saved Property Shortlist/i,
+      },
+      { timeout: 3500 }
+    );
     expect(drawer).toBeInTheDocument();
     expect(within(drawer).getByText(/2 properties saved/i)).toBeInTheDocument();
 

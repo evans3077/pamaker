@@ -467,7 +467,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             setIsPlaying(false);
           }
         }}
-        className="group/stage relative w-full aspect-square max-h-[440px] sm:max-h-none sm:aspect-auto sm:h-[420px] lg:h-[clamp(370px,calc(100svh-165px),540px)] xl:h-[clamp(390px,calc(100svh-160px),560px)] flex flex-col justify-between overflow-hidden bg-[#141517]"
+        className="group/stage relative w-full aspect-square max-h-[440px] sm:max-h-none sm:aspect-auto sm:h-[420px] lg:h-[calc(100svh-4rem)] lg:min-h-[540px] flex flex-col justify-between overflow-hidden bg-[#141517]"
       >
         {/* Edge-to-Edge Architectural Gallery Layer: 1 frame on mobile, 2-frame diptych on sm, 3-frame triptych on lg+ */}
         <div
@@ -753,7 +753,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
 
         {/* Bottom Anchor Inside Hero Stage: Zero-CLS Mobile Caption Strip (< 768px) + Accessible Slide Progress Indicators */}
-        <div className="relative z-20 mt-auto flex flex-col justify-end pb-9 sm:pb-16 pointer-events-none">
+        <div
+          className={`relative z-20 mt-auto flex flex-col justify-end pb-9 sm:pb-16 ${
+            filterConfig?.showHeroQuickFilter !== false ? 'lg:pb-40' : 'lg:pb-8'
+          } pointer-events-none`}
+        >
           {/* Mobile (< 768px) Bottom-Anchored Editorial Strip: fixed-footprint pill + composited overlay drawer (0 CLS) */}
           <div
             ref={mobileStripRef}
@@ -941,7 +945,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       {filterConfig?.showHeroQuickFilter !== false && (
       <div
         data-hero-filter-slot="between-hero-and-content"
-        className="relative z-20 -mt-8 sm:-mt-14 pb-3 sm:pb-6 max-w-[1220px] mx-auto px-3 sm:px-6"
+        className="relative z-20 -mt-8 sm:-mt-14 lg:mt-0 lg:absolute lg:inset-x-0 lg:bottom-5 pb-3 sm:pb-6 lg:pb-0 max-w-[1220px] mx-auto px-3 sm:px-6"
       >
         <form
           ref={dockRef}
