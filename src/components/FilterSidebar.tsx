@@ -82,10 +82,11 @@ const CollapsibleFilterGroup: React.FC<CollapsibleFilterGroupProps> = ({
       <div
         id={panelId}
         aria-hidden={!isOpen}
-        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+        inert={!isOpen}
+        className={`grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-out ${
           isOpen
-            ? 'grid-rows-[1fr] opacity-100 mt-2.5'
-            : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+            ? 'grid-rows-[1fr] opacity-100 mt-2.5 visible'
+            : 'grid-rows-[0fr] opacity-0 pointer-events-none invisible'
         }`}
       >
         <div className="overflow-hidden">{children}</div>

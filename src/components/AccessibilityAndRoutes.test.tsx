@@ -523,9 +523,21 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
 
     fireEvent.click(within(aside).getByRole('button', { name: /Expand all/i }));
     expect(intentBtn).toHaveAttribute('aria-expanded', 'true');
-    expect(
-      within(aside).getByRole('button', { name: /Collapse all/i })
-    ).toBeInTheDocument();
+    const collapseAllBtn = within(aside).getByRole('button', {
+      name: /Collapse all/i,
+    });
+    expect(collapseAllBtn).toBeInTheDocument();
+
+    fireEvent.click(collapseAllBtn);
+    expect(amenitiesBtn).toHaveAttribute('aria-expanded', 'false');
+    const collapsedPanels = aside.querySelectorAll('[aria-hidden="true"]');
+    expect(collapsedPanels.length).toBeGreaterThan(0);
+    collapsedPanels.forEach((panel) => {
+      if (panel.tagName.toLowerCase() === 'div') {
+        expect(panel).toHaveAttribute('inert');
+        expect(panel.className).toContain('invisible');
+      }
+    });
 
     fireEvent.click(
       within(aside).getByRole('button', { name: /Collapse filter panel/i })

@@ -659,10 +659,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <div
               id="hero-words-panel"
               aria-hidden={!isWordsExpanded}
-              className={`absolute left-0 top-full mt-2 w-[calc(100vw-24px)] max-w-[300px] sm:w-[460px] sm:max-w-xl origin-top-left grid transition-[grid-template-rows,opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              inert={!isWordsExpanded}
+              className={`absolute left-0 top-full mt-2 w-[calc(100vw-24px)] max-w-[300px] sm:w-[460px] sm:max-w-xl origin-top-left grid transition-[grid-template-rows,opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 isWordsExpanded
-                  ? 'grid-rows-[1fr] opacity-100 translate-y-0 scale-100 pointer-events-auto'
-                  : 'grid-rows-[0fr] opacity-0 -translate-y-1.5 scale-[0.98] pointer-events-none'
+                  ? 'grid-rows-[1fr] opacity-100 translate-y-0 scale-100 pointer-events-auto visible'
+                  : 'grid-rows-[0fr] opacity-0 -translate-y-1.5 scale-[0.98] pointer-events-none invisible'
               }`}
             >
               <div className="overflow-hidden">
@@ -812,10 +813,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <div
               id="mobile-hero-editorial-more"
               aria-hidden={!isMobileEditorialExpanded}
-              className={`absolute bottom-full left-0 right-0 mb-1.5 rounded-xl bg-[#141517]/88 backdrop-blur-md border border-white/15 px-3 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.42)] origin-bottom transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+              inert={!isMobileEditorialExpanded}
+              className={`absolute bottom-full left-0 right-0 mb-1.5 rounded-xl bg-[#141517]/88 backdrop-blur-md border border-white/15 px-3 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.42)] origin-bottom transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
                 isMobileEditorialExpanded
-                  ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
-                  : 'opacity-0 translate-y-2 scale-[0.98] pointer-events-none'
+                  ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto visible'
+                  : 'opacity-0 translate-y-2 scale-[0.98] pointer-events-none invisible'
               }`}
             >
               <div className="space-y-1">

@@ -1,6 +1,102 @@
 {
   "version": "1.0",
-  "spec": "https://ard.example.org/v1",
+  "spec": "https://agenticresourcediscovery.org/v1",
+  "entries": [
+    {
+      "identifier": "urn:air:pamakerhomes.co.ke:mcp:property-tools",
+      "displayName": "Pamaker Homes WebMCP Property Search & Advisory Tools",
+      "type": "application/mcp-server-card+json",
+      "description": "In-page WebMCP tools registered on navigator.modelContext for searching active Nairobi residential and commercial listings, retrieving full property dossiers, listing neighborhood corridors, and converting KES/USD/GBP prices.",
+      "representativeQueries": [
+        "Find active 4 bedroom villas to rent in Karen or Old Kitisuru",
+        "Search apartments for sale in Westlands under KES 20M",
+        "Convert KES 110,000,000 Nairobi property price to USD and GBP"
+      ],
+      "trustManifest": {
+        "identity": "https://pamakerhomes.co.ke"
+      },
+      "data": {
+        "protocol": "webmcp",
+        "origin": "https://pamakerhomes.co.ke",
+        "tools": [
+          {
+            "name": "search_properties",
+            "description": "Search active publicly available Kenyan properties by purpose, vertical category, neighborhood, bedrooms, max KES budget, and query."
+          },
+          {
+            "name": "get_property_details",
+            "description": "Retrieve full specifications, amenities, verified pricing, and canonical URL for a specific active listing by refCode or slug."
+          },
+          {
+            "name": "list_neighborhood_corridors",
+            "description": "List enabled Nairobi neighborhood corridors with active listing counts and market positioning."
+          },
+          {
+            "name": "convert_property_currency",
+            "description": "Convert Kenyan property prices deterministically between KES, USD, and GBP."
+          }
+        ]
+      }
+    },
+    {
+      "identifier": "urn:air:pamakerhomes.co.ke:docs:llms-context",
+      "displayName": "Pamaker Homes LLMs Context & Inventory Summary",
+      "type": "text/markdown",
+      "url": "https://pamakerhomes.co.ke/llms.txt",
+      "description": "Machine-readable Markdown summary of Pamaker Homes & Properties Kenya corridors, zero viewing fee policy, Kilimani office location, WhatsApp desks, and canonical routes.",
+      "representativeQueries": [
+        "Summarize Pamaker Homes & Properties Kenya inventory and contact desks",
+        "Where is Pamaker Homes located in Kilimani, Nairobi?",
+        "What Nairobi property corridors does Pamaker Homes cover?"
+      ],
+      "trustManifest": {
+        "identity": "https://pamakerhomes.co.ke"
+      }
+    },
+    {
+      "identifier": "urn:air:pamakerhomes.co.ke:web:property-catalog",
+      "displayName": "Pamaker Homes Verified Nairobi Property Search",
+      "type": "text/html",
+      "url": "https://pamakerhomes.co.ke/",
+      "description": "Interactive property catalog supporting intent (buy, rent, short-stay), category, Nairobi neighborhood corridor, bedroom count, KES/USD/GBP currency conversion, and map view.",
+      "representativeQueries": [
+        "Browse verified apartments, penthouses, villas, and land in Nairobi",
+        "Filter short-stay suites and homes for rent in Kilimani and Lavington",
+        "Compare houses for sale in Karen and Runda with zero viewing fees"
+      ],
+      "trustManifest": {
+        "identity": "https://pamakerhomes.co.ke"
+      }
+    },
+    {
+      "identifier": "urn:air:pamakerhomes.co.ke:web:nairobi-corridors",
+      "displayName": "Nairobi Residential Corridors & Neighborhood Guides",
+      "type": "text/html",
+      "url": "https://pamakerhomes.co.ke/locations",
+      "description": "Directory of Nairobi prime residential and commercial corridors including Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa, Kilimani, Lavington, and Runda.",
+      "representativeQueries": [
+        "Explore luxury residential neighborhoods in Nairobi",
+        "Compare Karen, Old Kitisuru, and Westlands property corridors"
+      ],
+      "trustManifest": {
+        "identity": "https://pamakerhomes.co.ke"
+      }
+    },
+    {
+      "identifier": "urn:air:pamakerhomes.co.ke:docs:market-guides",
+      "displayName": "Kenya Rental Yields, Stamp Duty & Diaspora Guides",
+      "type": "text/html",
+      "url": "https://pamakerhomes.co.ke/guides",
+      "description": "Kenyan real estate due diligence guides covering Ardhisasa title searches, stamp duty rates, rental yield benchmarks, and diaspora buyer steps.",
+      "representativeQueries": [
+        "How do diaspora buyers verify a Kenyan title deed on Ardhisasa?",
+        "What are Nairobi apartment rental yields and stamp duty fees?"
+      ],
+      "trustManifest": {
+        "identity": "https://pamakerhomes.co.ke"
+      }
+    }
+  ],
   "site": {
     "name": "Pamaker Homes & Properties Kenya",
     "shortName": "Pamaker Homes",

@@ -105,8 +105,11 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ pageContext }) => {
                 <div
                   id={`faq-panel-${faq.id}`}
                   aria-hidden={!isOpen}
-                  className={`grid transition-[grid-template-rows,opacity] duration-250 ease-out ${
-                    isOpen ? 'grid-rows-[1fr] opacity-100 mt-2.5' : 'grid-rows-[0fr] opacity-0'
+                  inert={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity,visibility] duration-250 ease-out ${
+                    isOpen
+                      ? 'grid-rows-[1fr] opacity-100 mt-2.5 visible'
+                      : 'grid-rows-[0fr] opacity-0 pointer-events-none invisible'
                   }`}
                 >
                   <div className="overflow-hidden">

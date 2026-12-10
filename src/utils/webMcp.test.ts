@@ -20,10 +20,39 @@ describe('Agentic Browsing Artifacts & WebMCP Tooling', () => {
     expect(content).toContain('/villas/karen');
   });
 
-  test('public/.well-known/ard.json is valid Agentic Resource Discovery JSON with Kilimani office & tool definitions', () => {
+  test('public/.well-known/ard.json is a valid ArdManifest with entries array, urn:air identifiers, Kilimani office & tool definitions', () => {
     const ardPath = path.resolve(process.cwd(), 'public/.well-known/ard.json');
     const raw = fs.readFileSync(ardPath, 'utf8');
     const parsed = JSON.parse(raw);
+
+    expect(Array.isArray(parsed.entries)).toBe(true);
+    expect(parsed.entries.length).toBeGreaterThanOrEqual(4);
+    for (const entry of parsed.entries) {
+      expect(typeof entry.identifier).toBe('string');
+      expect(entry.identifier).toMatch(
+        /^urn:air:pamakerhomes\.co\.ke:[a-z0-9-]+:[a-z0-9._-]+$/
+      );
+      expect(typeof entry.displayName).toBe('string');
+      expect(entry.displayName.length).toBeGreaterThan(0);
+      expect(typeof entry.type).toBe('string');
+      const hasUrl = typeof entry.url === 'string' && entry.url.length > 0;
+      const hasData =
+        entry.data !== undefined &&
+        entry.data !== null &&
+        typeof entry.data === 'object';
+      expect(hasUrl !== hasData).toBe(true);
+      expect(Array.isArray(entry.representativeQueries)).toBe(true);
+      expect(entry.representativeQueries.length).toBeGreaterThanOrEqual(2);
+      expect(entry.trustManifest?.identity).toBe('https://pamakerhomes.co.ke');
+    }
+
+    const indexHtml = fs.readFileSync(
+      path.resolve(process.cwd(), 'index.html'),
+      'utf8'
+    );
+    expect(indexHtml).toContain('rel="ard"');
+    expect(indexHtml).toContain('/.well-known/ard.json');
+
     expect(parsed.site.name).toBe('Pamaker Homes & Properties Kenya');
     expect(parsed.organization.address.streetAddress).toBe(
       'Westside Residency, Muringa Rd, Kilimani'
