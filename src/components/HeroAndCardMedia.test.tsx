@@ -249,13 +249,18 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     const triptychGrid = heroImgs[0].closest('.grid')!;
     expect(triptychGrid.className).toContain('gap-0');
     expect(triptychGrid.className).not.toContain('gap-[2px]');
+    const dividers = triptychGrid.querySelectorAll('[data-hero-divider]');
+    expect(dividers).toHaveLength(2);
+    dividers.forEach((divider) => {
+      expect(divider.className).toContain('w-px');
+    });
     for (let i = 1; i < heroImgs.length; i++) {
       expect(heroImgs[i]).toHaveAttribute('decoding', 'async');
       expect(heroImgs[i]).toHaveAttribute('loading', 'lazy');
     }
   });
 
-  test('HeroBanner eagerly loads all 3 visible triptych panels on desktop viewports without dividing gaps', () => {
+  test('HeroBanner eagerly loads all 3 visible triptych panels on desktop viewports with thin hairline dividers', () => {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches:
         query.includes('min-width: 640px') || query.includes('min-width: 1024px'),

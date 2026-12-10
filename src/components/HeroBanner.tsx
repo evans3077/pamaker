@@ -497,7 +497,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 />
               </div>
               {secondaryImage && (
-                <div className="hidden sm:block relative h-full overflow-hidden bg-[#1A211D] sm:-ml-12 sm:w-[calc(100%+3rem)] z-[1] sm:[mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_100%)] sm:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_100%)]">
+                <div className="hidden sm:block relative w-full h-full overflow-hidden bg-[#1A211D]">
+                  <span
+                    aria-hidden="true"
+                    data-hero-divider="sm"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-[2] w-px bg-white/30"
+                  />
                   <OptimizedImage
                     src={secondaryImage.url}
                     sizes="(max-width: 1023px) 50vw, 33vw"
@@ -513,7 +518,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 </div>
               )}
               {tertiaryImage && (
-                <div className="hidden lg:block relative h-full overflow-hidden bg-[#1A211D] lg:-ml-12 lg:w-[calc(100%+3rem)] z-[2] lg:[mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_100%)] lg:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_100%)]">
+                <div className="hidden lg:block relative w-full h-full overflow-hidden bg-[#1A211D]">
+                  <span
+                    aria-hidden="true"
+                    data-hero-divider="lg"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-[2] w-px bg-white/30"
+                  />
                   <OptimizedImage
                     src={tertiaryImage.url}
                     sizes="33vw"
