@@ -172,7 +172,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
     expect(filterBridge.className).toContain('sm:-mt-14');
     expect(filterBridge.className).not.toContain('lg:absolute');
     expect(heroStage!.className).toContain('sm:h-[420px]');
-    expect(heroStage!.className).toContain('lg:h-[calc(100svh-8.5rem)]');
+    expect(heroStage!.className).toContain('lg:h-[calc(100svh-4rem)]');
     expect(filterBridge.contains(heroImg)).toBe(false);
     expect(filterBridge.innerHTML).not.toContain('from-[#1B5E3A] via-[#C89B3C]');
 

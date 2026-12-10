@@ -467,7 +467,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             setIsPlaying(false);
           }
         }}
-        className="group/stage relative w-full aspect-square max-h-[440px] sm:max-h-none sm:aspect-auto sm:h-[420px] lg:h-[calc(100svh-8.5rem)] lg:min-h-[500px] flex flex-col justify-between overflow-hidden bg-[#141517]"
+        className="group/stage relative w-full aspect-square max-h-[440px] sm:max-h-none sm:aspect-auto sm:h-[420px] lg:h-[calc(100svh-4rem)] lg:min-h-[540px] flex flex-col justify-between overflow-hidden bg-[#141517]"
       >
         {/* Edge-to-Edge Architectural Gallery Layer: 1 frame on mobile, 2-frame diptych on sm, 3-frame triptych on lg+ */}
         <div
