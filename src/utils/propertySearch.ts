@@ -7,6 +7,12 @@ import {
   SearchFilters,
   SortOption,
 } from '../types/property';
+import { getPublicSiteOrigin, SITE_CONFIG } from '../config/siteConfig';
+import {
+  escapeJsonForHtmlScript,
+  sanitizeSiteOrigin,
+  sanitizeSlug,
+} from './urlSecurity';
 
 export const DEFAULT_FILTERS: SearchFilters = {
   query: '',
@@ -27,6 +33,17 @@ export const DEFAULT_FILTERS: SearchFilters = {
   readyTitleOnly: false,
   offPlanOnly: false,
 };
+
+export function isTitleEligibleListing(
+  property: Pick<Property, 'purpose' | 'category'>
+): boolean {
+  return (
+    property.purpose === 'sale' ||
+    property.category === 'land' ||
+    property.category === 'offices' ||
+    property.category === 'warehouses'
+  );
+}
 
 export function filterProperties(
   properties: Property[],
@@ -106,7 +123,10 @@ export function filterProperties(
     if (filters.gatedCommunity && !item.gatedCommunity) {
       return false;
     }
-    if (filters.readyTitleOnly && !item.verifiedTitle) {
+    if (
+      filters.readyTitleOnly &&
+      !(item.verifiedTitle && isTitleEligibleListing(item))
+    ) {
       return false;
     }
     if (filters.offPlanOnly && !item.offPlan) {
@@ -186,6 +206,17 @@ export function formatPropertyPrice(
   return `${prefix} ${formattedNum}`;
 }
 
+export function formatNativeCurrencyBadge(
+  property: Property,
+  activeCurrency: CurrencyCode
+): string | null {
+  if (!property.primaryCurrency || property.primaryCurrency === activeCurrency) {
+    return null;
+  }
+  const nativeFormatted = formatPropertyPrice(property, property.primaryCurrency);
+  return `Listed natively at ${nativeFormatted}`;
+}
+
 export function calculateMortgageEstimate(params: {
   priceKes: number;
   depositPercent: number;
@@ -245,7 +276,8 @@ export function formatSpecSummary(property: Property): string[] {
       return [
         beds,
         baths,
-        property.lift ? 'Private Lift' : '',
+        property.dsq ? 'DSQ' : '',
+        property.lift ? 'Lift' : '',
         property.floorAreaSqft
           ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
           : '',
@@ -255,7 +287,7 @@ export function formatSpecSummary(property: Property): string[] {
         beds,
         baths,
         property.furnished ? 'Furnished' : '',
-        property.swimmingPool ? 'Heated Pool' : '',
+        property.swimmingPool ? 'Pool' : '',
       ].filter(Boolean);
     case 'villas':
       return [
@@ -263,6 +295,31 @@ export function formatSpecSummary(property: Property): string[] {
         baths,
         property.dsq ? 'DSQ' : '',
         property.landAcres ? `${property.landAcres} Acre` : '',
+      ].filter(Boolean);
+    case 'land':
+      return [
+        property.landAcres ? `${property.landAcres} Acres` : '',
+        property.plotDimensions ?? '',
+        property.tenure ?? '',
+        property.zoning ?? '',
+      ].filter(Boolean);
+    case 'offices':
+      return [
+        property.floorAreaSqft
+          ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
+          : '',
+        property.parkingBays ? `${property.parkingBays} Parking` : '',
+        property.backupGenerator ? 'Backup Gen' : '',
+        property.lift ? 'High-Speed Lift' : '',
+      ].filter(Boolean);
+    case 'warehouses':
+      return [
+        property.floorAreaSqft
+          ? `${property.floorAreaSqft.toLocaleString()} Sq. Ft.`
+          : '',
+        property.zoning ?? '3-Phase Power',
+        property.parkingBays ? `${property.parkingBays} Truck Bays` : '',
+        property.borehole ? 'Borehole' : '',
       ].filter(Boolean);
     case 'apartments':
     default:
@@ -282,19 +339,16 @@ export function sanitizeWhatsappNumber(phone: string): string {
   if (/^0[17]\d{8}$/.test(digits)) {
     return `254${digits.slice(1)}`;
   }
-  return digits;
+  return digits || SITE_CONFIG.localWhatsapp;
 }
 
 export function buildPropertyCanonicalUrl(
   property: Property,
   siteOrigin?: string
 ): string {
-  const origin =
-    siteOrigin ??
-    (typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : 'https://pamakerhomes.co.ke');
-  return `${origin.replace(/\/$/, '')}/property/${property.slug}`;
+  const origin = sanitizeSiteOrigin(siteOrigin, getPublicSiteOrigin());
+  const slug = sanitizeSlug(property.slug, property.id);
+  return `${origin}/property/${slug}`;
 }
 
 export function buildWhatsAppInquiryUrl(
@@ -397,7 +451,15 @@ export function buildSharePinWhatsAppUrl(
 }
 
 export function buildGoogleMapsDirectionsUrl(property: Property): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${property.lat},${property.lng}&travelmode=driving`;
+  const safeLat =
+    Number.isFinite(property.lat) && property.lat >= -90 && property.lat <= 90
+      ? property.lat
+      : SITE_CONFIG.officeLat;
+  const safeLng =
+    Number.isFinite(property.lng) && property.lng >= -180 && property.lng <= 180
+      ? property.lng
+      : SITE_CONFIG.officeLng;
+  return `https://www.google.com/maps/dir/?api=1&destination=${safeLat},${safeLng}&travelmode=driving`;
 }
 
 export type HeroQuickIntent =
@@ -407,7 +469,10 @@ export type HeroQuickIntent =
   | 'short-stay'
   | 'apartments'
   | 'penthouses'
-  | 'villas';
+  | 'villas'
+  | 'land'
+  | 'offices'
+  | 'warehouses';
 
 export function deriveHeroIntentFromFilters(
   filters: SearchFilters
@@ -415,6 +480,9 @@ export function deriveHeroIntentFromFilters(
   if (filters.category === 'apartments') return 'apartments';
   if (filters.category === 'penthouses') return 'penthouses';
   if (filters.category === 'villas') return 'villas';
+  if (filters.category === 'land') return 'land';
+  if (filters.category === 'offices') return 'offices';
+  if (filters.category === 'warehouses') return 'warehouses';
   if (filters.category === 'short-stay' || filters.purpose === 'short-stay') {
     return 'short-stay';
   }
@@ -459,6 +527,15 @@ export function applyHeroQuickSearch(
     case 'villas':
       next.category = 'villas';
       break;
+    case 'land':
+      next.category = 'land';
+      break;
+    case 'offices':
+      next.category = 'offices';
+      break;
+    case 'warehouses':
+      next.category = 'warehouses';
+      break;
     case 'all':
     default:
       next.purpose = 'all';
@@ -476,6 +553,9 @@ export function computeVerticalCounts(
     penthouses: properties.filter((p) => p.category === 'penthouses').length,
     villas: properties.filter((p) => p.category === 'villas').length,
     'short-stay': properties.filter((p) => p.category === 'short-stay').length,
+    land: properties.filter((p) => p.category === 'land').length,
+    offices: properties.filter((p) => p.category === 'offices').length,
+    warehouses: properties.filter((p) => p.category === 'warehouses').length,
   };
 }
 
@@ -534,5 +614,5 @@ export function buildAgencyJsonLd(params: {
       },
     ],
   };
-  return JSON.stringify(graph);
+  return escapeJsonForHtmlScript(JSON.stringify(graph));
 }

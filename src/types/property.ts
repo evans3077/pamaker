@@ -1,5 +1,7 @@
 export type CurrencyCode = 'KES' | 'USD';
 
+export type ListingStatus = 'active' | 'sold' | 'rented' | 'booked' | 'draft';
+
 export type ListingPurpose = 'all' | 'sale' | 'rent' | 'short-stay';
 
 export type PropertyCategory =
@@ -7,13 +9,22 @@ export type PropertyCategory =
   | 'apartments'
   | 'penthouses'
   | 'villas'
-  | 'short-stay';
+  | 'short-stay'
+  | 'land'
+  | 'offices'
+  | 'warehouses';
 
 export type LocationPrecision = 'exact' | 'approximate_radius';
 
 export type PricingBasis = 'total' | 'per_month' | 'per_night';
 
-export type AppPage = 'properties' | 'locations' | 'guides' | 'services' | 'reviews';
+export type AppPage =
+  | 'properties'
+  | 'locations'
+  | 'guides'
+  | 'services'
+  | 'reviews'
+  | 'admin';
 
 export type ViewMode = 'split' | 'grid' | 'map';
 
@@ -30,6 +41,19 @@ export interface PropertyImageItem {
 
 export type PropertyGalleryImage = PropertyImageItem;
 
+export interface SiblingUnitOption {
+  refCode: string;
+  label: string;
+  slug: string;
+  priceDisplay: string;
+}
+
+export interface ListingStatusTransition {
+  updatedAt: string;
+  reason?: string;
+  bookedUntil?: string;
+}
+
 export interface Property {
   id: string;
   refCode: string;
@@ -38,10 +62,13 @@ export interface Property {
   description: string;
   purpose: Exclude<ListingPurpose, 'all'>;
   category: Exclude<PropertyCategory, 'all'>;
+  listingStatus?: ListingStatus;
+  statusTransition?: ListingStatusTransition;
   statusLabel?: string;
   verifiedTitle: boolean;
   priceKes: number;
   priceUsd: number;
+  primaryCurrency?: CurrencyCode;
   pricingBasis: PricingBasis;
   serviceChargeNote?: string;
   depositMonths?: number;
@@ -77,6 +104,8 @@ export interface Property {
   lift?: boolean;
   gatedCommunity?: boolean;
   amenities: string[];
+  siblingUnits?: SiblingUnitOption[];
+  sourceFolder?: string;
   agentName: string;
   agentTitle: string;
   agentCredential: string;
@@ -84,6 +113,8 @@ export interface Property {
   nearbyLandmarks: NearbyLandmark[];
   publishedAt: string;
 }
+
+export type PropertyListing = Property;
 
 export interface SearchFilters {
   query: string;
@@ -190,3 +221,120 @@ export interface FaqItem {
   question: string;
   answer: string;
 }
+
+export interface CorridorConfigItem {
+  path: string;
+  enabled: boolean;
+  category: Exclude<PropertyCategory, 'all'>;
+  locationNode: string;
+  seoTitle: string;
+  seoDescription: string;
+  eyebrow: string;
+  heading: string;
+  summary: string;
+  benchmarkNote: string;
+}
+
+export type CorridorConfig = CorridorConfigItem;
+
+export interface HeroStripBehaviorConfig {
+  autoCollapseMs: number;
+  hoverGraceMs: number;
+  defaultCollapsed: boolean;
+  collapsedPillLabel: string;
+}
+
+export interface HeroControlConfig {
+  slidePropertyIds: string[];
+  eyebrowLabel: string;
+  headline: string;
+  summary: string;
+  collapsedPillLabel: string;
+  autoCollapseMs: number;
+  defaultCollapsed: boolean;
+  stripBehavior?: HeroStripBehaviorConfig;
+}
+
+export type HeroSectionConfig = HeroControlConfig;
+
+export interface PriceBracketOption {
+  id: string;
+  label: string;
+  purpose: ListingPurpose;
+  minPriceKes: number | null;
+  maxPriceKes: number | null;
+}
+
+export interface FilterControlConfig {
+  enabledPurposes: Exclude<ListingPurpose, 'all'>[];
+  enabledCategories: Exclude<PropertyCategory, 'all'>[];
+  enabledNodes: string[];
+  showHeroQuickFilter: boolean;
+  priceBrackets?: PriceBracketOption[];
+}
+
+export type FilterSystemConfig = FilterControlConfig;
+
+export interface CurrencyControlConfig {
+  defaultCurrency: CurrencyCode;
+  kesPerUsd: number;
+  autoConvertFromKes: boolean;
+}
+
+export type CurrencyConfig = CurrencyControlConfig;
+
+export interface DeskControlConfig {
+  localPhone: string;
+  localWhatsapp: string;
+  diasporaPhone: string;
+  diasporaWhatsapp: string;
+  responseSlaMinutes: number;
+  siteOrigin: string;
+}
+
+export type DeskContactConfig = DeskControlConfig;
+
+export interface VisibilityRulesConfig {
+  excludedStatuses: ListingStatus[];
+  hideNonActiveFromHero: boolean;
+  hideNonActiveFromCorridors: boolean;
+  hideNonActiveFromShortlist: boolean;
+  showOffMarketNoticeOnDirectSlug: boolean;
+}
+
+export interface SiteControlConfig {
+  hero: HeroControlConfig;
+  filters: FilterControlConfig;
+  corridors: CorridorConfigItem[];
+  currency: CurrencyControlConfig;
+  desks: DeskControlConfig;
+  visibilityRules?: VisibilityRulesConfig;
+}
+
+export type PamakerSiteConfig = SiteControlConfig;
+
+export interface AdminStatusSummary {
+  total: number;
+  publiclyVisible: number;
+  active: number;
+  sold: number;
+  rented: number;
+  booked: number;
+  draft: number;
+}
+
+export interface AdminSnapshot {
+  version: string;
+  exportedAt: string;
+  siteControlConfig: PamakerSiteConfig;
+  properties: PropertyListing[];
+  summary: AdminStatusSummary;
+}
+
+export interface ControlValidationWarning {
+  id: string;
+  severity: 'warning' | 'error';
+  section: 'listings' | 'hero' | 'filters' | 'currency' | 'desks';
+  message: string;
+}
+

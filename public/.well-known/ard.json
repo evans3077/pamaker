@@ -1,0 +1,99 @@
+{
+  "version": "1.0",
+  "spec": "https://ard.example.org/v1",
+  "site": {
+    "name": "Pamaker Homes & Properties Kenya",
+    "shortName": "Pamaker Homes",
+    "handle": "@pamaker_ke",
+    "url": "https://pamakerhomes.co.ke",
+    "description": "Verified Kenyan residential and commercial real estate marketplace covering Karen, Old Kitisuru, Nyari South, Westlands, Kileleshwa, Kilimani, Lavington, and Runda with zero viewing fees.",
+    "country": "KE",
+    "languages": ["en"],
+    "currencies": ["KES", "USD", "GBP"]
+  },
+  "organization": {
+    "type": "RealEstateAgent",
+    "name": "Pamaker Homes & Properties Kenya",
+    "address": {
+      "streetAddress": "Westside Residency, Muringa Rd, Kilimani",
+      "addressLocality": "Nairobi",
+      "addressRegion": "Nairobi County",
+      "addressCountry": "KE"
+    },
+    "geo": {
+      "latitude": -1.2921,
+      "longitude": 36.7834
+    },
+    "telephone": "+254 712 942 742",
+    "diasporaTelephone": "+254 785 396 824",
+    "viewingFeePolicy": "KES 0 (Zero viewing fees)"
+  },
+  "discovery": {
+    "llmsTxt": "https://pamakerhomes.co.ke/llms.txt",
+    "sitemap": "https://pamakerhomes.co.ke/sitemap.xml",
+    "robots": "https://pamakerhomes.co.ke/robots.txt"
+  },
+  "resources": [
+    {
+      "id": "property-search",
+      "name": "Property Search Catalog",
+      "method": "GET",
+      "urlTemplate": "https://pamakerhomes.co.ke/?purpose={purpose}&category={category}&nodes={locationNodes}&beds={minBedrooms}&currency={currency}&q={query}",
+      "parameters": {
+        "purpose": ["all", "sale", "rent", "short-stay"],
+        "category": ["all", "apartments", "penthouses", "villas", "short-stay", "land", "offices", "warehouses"],
+        "currency": ["KES", "USD", "GBP"]
+      }
+    },
+    {
+      "id": "property-dossier",
+      "name": "Individual Property Dossier",
+      "method": "GET",
+      "urlTemplate": "https://pamakerhomes.co.ke/property/{slug}"
+    },
+    {
+      "id": "corridor-pages",
+      "name": "Curated Nairobi Neighborhood Corridors",
+      "endpoints": [
+        "https://pamakerhomes.co.ke/villas/karen",
+        "https://pamakerhomes.co.ke/villas/old-kitisuru",
+        "https://pamakerhomes.co.ke/apartments/westlands",
+        "https://pamakerhomes.co.ke/apartments/kilimani",
+        "https://pamakerhomes.co.ke/apartments/kileleshwa"
+      ]
+    },
+    {
+      "id": "market-guides",
+      "name": "Kenyan Yields, Stamp Duty & Diaspora Guides",
+      "method": "GET",
+      "url": "https://pamakerhomes.co.ke/guides"
+    },
+    {
+      "id": "locations-overview",
+      "name": "Nairobi Locations & Infrastructure Explorer",
+      "method": "GET",
+      "url": "https://pamakerhomes.co.ke/locations"
+    }
+  ],
+  "capabilities": {
+    "webmcp": true,
+    "tools": [
+      {
+        "name": "search_properties",
+        "description": "Search active publicly available Kenyan properties by purpose, vertical category, neighborhood, bedrooms, max KES budget, and query."
+      },
+      {
+        "name": "get_property_details",
+        "description": "Retrieve full specifications, amenities, verified pricing, and canonical URL for a specific active listing by refCode or slug."
+      },
+      {
+        "name": "list_neighborhood_corridors",
+        "description": "List enabled Nairobi neighborhood corridors with active listing counts and market positioning."
+      },
+      {
+        "name": "convert_property_currency",
+        "description": "Convert Kenyan property prices deterministically between KES, USD, and GBP."
+      }
+    ]
+  }
+}

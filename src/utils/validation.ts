@@ -1,3 +1,5 @@
+import { isSafeWebhookUrl } from './urlSecurity';
+
 export interface PhoneValidationResult {
   valid: boolean;
   normalizedE164: string | null;
@@ -57,17 +59,29 @@ export function normalizeAndValidatePhone(raw: string): PhoneValidationResult {
     };
   }
 
+  // Reject malformed Kenyan +254 / 254 or 0-prefixed attempts (e.g. +25407..., 2547123, +0712345678, 0900...)
+  if (digitsOnly.startsWith('254')) {
+    return {
+      valid: false,
+      normalizedE164: null,
+      formattedDisplay: trimmed,
+      error:
+        'Kenyan +254 numbers must drop the leading 0 and have 9 digits after 254, e.g. +254 712 345 678.',
+    };
+  }
+
+  if (digitsOnly.startsWith('0')) {
+    return {
+      valid: false,
+      normalizedE164: null,
+      formattedDisplay: trimmed,
+      error:
+        'Kenyan mobile numbers must start with 07 or 01 (10 digits), e.g. 0712 345 678.',
+    };
+  }
+
   // International diaspora numbers (UK, US, UAE, etc.): 8–15 digits when prefixed cleanly
   if ((hasPlus || digitsOnly.length >= 10) && digitsOnly.length >= 8 && digitsOnly.length <= 15) {
-    // Reject obvious invalid Kenyan local attempts like 07123 or 0900123456
-    if (!hasPlus && digitsOnly.startsWith('0')) {
-      return {
-        valid: false,
-        normalizedE164: null,
-        formattedDisplay: trimmed,
-        error: 'Kenyan mobile numbers must start with 07 or 01 (10 digits), e.g. 0712 345 678.',
-      };
-    }
     return {
       valid: true,
       normalizedE164: digitsOnly,
@@ -239,4 +253,54 @@ export function generateInquiryRef(
 ): string {
   const code = String(Math.abs(seed) % 9000 + 1000);
   return `PM-${prefix}-${code}`;
+}
+
+export async function dispatchLeadSubmission(
+  payload: Record<string, unknown>,
+  onSubmitRequest?: (payload: Record<string, unknown>) => Promise<void>
+): Promise<void> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new Error('Offline — continuing via WhatsApp fallback.');
+  }
+
+  if (onSubmitRequest) {
+    await onSubmitRequest(payload);
+    return;
+  }
+
+  const webhookUrl = (
+    import.meta as unknown as { env?: Record<string, string | undefined> }
+  )?.env?.VITE_LEAD_WEBHOOK_URL?.trim();
+
+  if (webhookUrl) {
+    if (!isSafeWebhookUrl(webhookUrl)) {
+      throw new Error('Configured lead webhook URL must use HTTPS or an /api/ path.');
+    }
+    const controller =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId =
+      controller && typeof window !== 'undefined'
+        ? window.setTimeout(() => controller.abort(), 8000)
+        : null;
+    try {
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller?.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Submission failed with status ${response.status}`);
+      }
+      return;
+    } finally {
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+    }
+  }
+
+  await new Promise<void>((resolve) => {
+    window.setTimeout(resolve, 150);
+  });
 }

@@ -95,7 +95,25 @@ A residential property search, neighborhood intelligence, and real estate invest
 | `npm run preview` | Previews the production build locally |
 | `npm run lint` | Runs TypeScript type-checking (`tsc --noEmit`) |
 | `npm test` | Runs the Vitest unit and component test suite |
+| `npm run optimize:images` | Converts `.jpg`, `.jpeg`, `.png`, and `.webp` images into responsive WebP variants (`640w`, `960w`, `1280w`) using `sharp` |
 | `npm run clean` | Removes `dist` and `server.js` artifacts |
+
+---
+
+## Image Optimization & WebP Pipeline
+
+1. **Install dependencies (includes `sharp`):**
+   ```bash
+   npm install
+   ```
+2. **Batch-generate responsive WebP variants (`640w`, `960w`, `1280w`):**
+   ```bash
+   npm run optimize:images
+   ```
+   - Automatically applies EXIF orientation (`.rotate()`), prevents upscaling (`withoutEnlargement: true`), and encodes balanced perceptual WebP (`quality: 80`, `effort: 6`), logging original vs. optimized KiB sizes and percentage savings.
+   - Supported flags: `--widths=480,640,960,1280`, `--quality=78`, `--effort=5`, `--dir=assets/listing\ 0`, `--rewrite-oversized-webp`, `--force`, and `--dry-run`.
+3. **In-Browser Admin Upload Compression (`/admin`):**
+   - Photo files uploaded in `/admin` are automatically downscaled to a max dimension of `1440px` (preserving aspect ratio) and encoded to WebP at `0.82` quality in supported browsers before saving.
 
 ---
 

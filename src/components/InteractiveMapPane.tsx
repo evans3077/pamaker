@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Briefcase,
   Building2,
   Compass,
   Home,
@@ -16,6 +17,8 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
+  Trees,
+  Warehouse,
   X,
 } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -70,6 +73,12 @@ function renderCategoryPinIcon(
       return <KeyRound className={cls} aria-hidden="true" />;
     case 'apartments':
       return <Building2 className={cls} aria-hidden="true" />;
+    case 'land':
+      return <Trees className={cls} aria-hidden="true" />;
+    case 'offices':
+      return <Briefcase className={cls} aria-hidden="true" />;
+    case 'warehouses':
+      return <Warehouse className={cls} aria-hidden="true" />;
     case 'villas':
     default:
       return <Home className={cls} aria-hidden="true" />;
@@ -255,15 +264,14 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
   const isSatellite = basemap === 'satellite';
 
   const zoneLabels = [
-    { name: 'Runda', lat: -1.208, lng: 36.814 },
-    { name: 'Ridgeways', lat: -1.214, lng: 36.848 },
-    { name: 'Loresho', lat: -1.238, lng: 36.756 },
-    { name: 'General Mathenge', lat: -1.249, lng: 36.803 },
-    { name: 'Westlands', lat: -1.266, lng: 36.814 },
-    { name: 'Riverside', lat: -1.273, lng: 36.794 },
-    { name: 'Kileleshwa', lat: -1.278, lng: 36.774 },
-    { name: 'Lavington', lat: -1.287, lng: 36.755 },
-    { name: 'Kilimani', lat: -1.30, lng: 36.792 },
+    { name: 'Runda', lat: -1.21, lng: 36.814 },
+    { name: 'Nyari South', lat: -1.233, lng: 36.784 },
+    { name: 'Old Kitisuru', lat: -1.241, lng: 36.764 },
+    { name: 'Westlands', lat: -1.264, lng: 36.812 },
+    { name: 'Kileleshwa', lat: -1.277, lng: 36.774 },
+    { name: 'Lavington', lat: -1.287, lng: 36.754 },
+    { name: 'Kilimani', lat: -1.298, lng: 36.794 },
+    { name: 'Karen', lat: -1.345, lng: 36.742 },
   ];
 
   return (
@@ -434,6 +442,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
         <label className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-white/95 backdrop-blur-xs text-[#141517] rounded-lg border border-[#E4E2DD] shadow-xs cursor-pointer">
           <input
             type="checkbox"
+            name="searchAsMapMoves"
             checked={searchAsMapMoves}
             onChange={(e) => {
               const checked = e.target.checked;
@@ -549,7 +558,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
       {!selectedProperty && (
         <div
           aria-label="Map pin category legend"
-          className={`hidden sm:inline-flex items-center gap-3 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium absolute bottom-4 left-3 z-20 backdrop-blur-xs shadow-xs ${
+          className={`hidden sm:inline-flex flex-wrap items-center gap-2.5 max-w-[78%] px-2.5 py-1.5 rounded-lg border text-[11px] font-medium absolute bottom-4 left-3 z-20 backdrop-blur-xs shadow-xs ${
             isSatellite
               ? 'bg-[#141517]/85 border-white/20 text-white'
               : 'bg-white/90 border-[#D5D2CA] text-[#141517]'
@@ -570,6 +579,18 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           <span className="inline-flex items-center gap-1">
             <KeyRound className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
             <span>Short-Stay</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Trees className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
+            <span>Land</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Briefcase className="w-3 h-3 text-[#C89B3C]" aria-hidden="true" />
+            <span>Offices</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Warehouse className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
+            <span>Warehouses</span>
           </span>
         </div>
       )}
@@ -634,7 +655,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             type="button"
             aria-label="Zoom in map"
             onClick={() => handleZoom(0.25)}
-            className="p-2 text-[#141517] hover:bg-[#F2F0EB] border-b border-[#E4E2DD]"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-2 inline-flex items-center justify-center text-[#141517] hover:bg-[#F2F0EB] border-b border-[#E4E2DD]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -642,7 +663,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
             type="button"
             aria-label="Zoom out map"
             onClick={() => handleZoom(-0.25)}
-            className="p-2 text-[#141517] hover:bg-[#F2F0EB]"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-2 inline-flex items-center justify-center text-[#141517] hover:bg-[#F2F0EB]"
           >
             <Minus className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -659,6 +680,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
           <div className="flex gap-3 p-3">
             <OptimizedImage
               src={selectedProperty.imageUrl}
+              sizes="80px"
               alt={selectedProperty.title}
               width={160}
               height={160}
@@ -684,9 +706,9 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
                   type="button"
                   aria-label="Close map pin preview"
                   onClick={closePinPopover}
-                  className="text-[#54575F] hover:text-[#141517] p-0.5"
+                  className="text-[#54575F] hover:text-[#141517] min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1 -mr-2 -mt-2 sm:mr-0 sm:mt-0 inline-flex items-center justify-center"
                 >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
                 </button>
               </div>
               <p className="text-xs font-semibold text-[#141517] line-clamp-1 mt-0.5">
@@ -705,6 +727,7 @@ export const InteractiveMapPane: React.FC<InteractiveMapPaneProps> = ({
               <Link
                 to={`/property/${selectedProperty.slug}`}
                 state={{ returnSearch }}
+                aria-label={`Full Dossier: ${selectedProperty.title} (${selectedProperty.refCode})`}
                 className="text-xs font-semibold text-[#1B5E3A] hover:underline whitespace-nowrap"
               >
                 Full Dossier

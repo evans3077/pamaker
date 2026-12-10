@@ -1,21 +1,26 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  Loader2,
   PhoneCall,
   ShieldCheck,
 } from 'lucide-react';
+import { getCanonicalCurrentUrl } from '../config/siteConfig';
 import { AGENCY_PROFILE } from '../data/agencyContent';
 import {
   AppPage,
+  DeskControlConfig,
   Property,
   PropertyCategory,
   SearchFilters,
 } from '../types/property';
 import {
   buildPropertyCanonicalUrl,
+  isTitleEligibleListing,
   sanitizeWhatsappNumber,
 } from '../utils/propertySearch';
 import {
+  dispatchLeadSubmission,
   generateInquiryRef,
   validateCallbackForm,
   ValidationFieldKey,
@@ -28,6 +33,9 @@ interface ContextualConversionBandProps {
   pageContext: ConversionPageContext;
   activeProperty?: Property | null;
   filters?: SearchFilters;
+  currentPageUrl?: string;
+  onSubmitRequest?: (payload: Record<string, unknown>) => Promise<void>;
+  desks?: DeskControlConfig;
 }
 
 interface ContextPreset {
@@ -48,6 +56,10 @@ function getCategoryDefaultOption(category?: PropertyCategory): string {
       return 'Buy an Apartment / Penthouse';
     case 'short-stay':
       return 'Furnished / Airbnb Short-Stay';
+    case 'land':
+    case 'offices':
+    case 'warehouses':
+      return 'Diaspora Property Investment';
     case 'villas':
     default:
       return 'Buy a Villa / Townhouse';
@@ -60,10 +72,15 @@ function getContextPreset(
   filters?: SearchFilters
 ): ContextPreset {
   if (pageContext === 'property_detail' && activeProperty) {
+    const titleEligible = isTitleEligibleListing(activeProperty);
     return {
       eyebrow: `Direct Listing Desk · ${activeProperty.refCode}`,
-      heading: `Request Title Verification or Callback for ${activeProperty.locationNode}`,
-      description: `Connect directly with ${activeProperty.agentName} (${activeProperty.agentCredential}) regarding "${activeProperty.title}". Receive the Ardhisasa summary, floorplan notes, or schedule an accompanied tour.`,
+      heading: titleEligible
+        ? `Request Title Verification or Callback for ${activeProperty.locationNode}`
+        : `Request Viewing or Tenancy Terms for ${activeProperty.locationNode}`,
+      description: titleEligible
+        ? `Connect directly with ${activeProperty.agentName} (${activeProperty.agentCredential}) regarding "${activeProperty.title}". Receive the Ardhisasa summary, floorplan notes, or schedule an accompanied tour.`
+        : `Connect directly with ${activeProperty.agentName} (${activeProperty.agentCredential}) regarding "${activeProperty.title}". Receive verified tenancy terms, utility breakdowns, or schedule an accompanied tour.`,
       ctaLabel: 'Request Property Callback',
       messagePlaceholder: `Preferred viewing time or questions for ${activeProperty.refCode}...`,
       trustPoints: [
@@ -75,8 +92,12 @@ function getContextPreset(
       ],
       options: [
         `Schedule Inspection (${activeProperty.refCode})`,
-        `Request Ardhisasa Title Search (${activeProperty.refCode})`,
-        `Negotiate Sale / Rental Terms (${activeProperty.refCode})`,
+        titleEligible
+          ? `Request Ardhisasa Title Search (${activeProperty.refCode})`
+          : `Request Tenancy Terms & Deposit Breakdown (${activeProperty.refCode})`,
+        titleEligible
+          ? `Negotiate Sale / Lease Terms (${activeProperty.refCode})`
+          : `Negotiate Rental Terms (${activeProperty.refCode})`,
         `Live Video Walkthrough (${activeProperty.refCode})`,
       ],
       defaultOption: `Schedule Inspection (${activeProperty.refCode})`,
@@ -212,6 +233,9 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
   pageContext,
   activeProperty = null,
   filters,
+  currentPageUrl,
+  onSubmitRequest,
+  desks,
 }) => {
   const preset = useMemo(
     () => getContextPreset(pageContext, activeProperty, filters),
@@ -224,6 +248,8 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<ValidationFieldKey | null>(null);
+  const [submitFailed, setSubmitFailed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [confirmedPhone, setConfirmedPhone] = useState<string>('');
   const errorId = 'conversion-band-error';
@@ -231,12 +257,16 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
   useEffect(() => {
     setInterest(preset.defaultOption);
     setSubmittedRef(null);
+    setSubmitFailed(false);
+    setIsSubmitting(false);
     setError(null);
     setErrorField(null);
   }, [pageContext, activeProperty?.id, preset.defaultOption]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const validation = validateCallbackForm({ name, phone });
     if (!validation.valid) {
       setError(
@@ -245,10 +275,36 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
       setErrorField(validation.field ?? null);
       return;
     }
+    if (!interest.trim()) {
+      setError('Please select an inquiry focus.');
+      setErrorField(null);
+      return;
+    }
+
     setError(null);
     setErrorField(null);
-    setConfirmedPhone(validation.normalizedPhone ?? phone.trim());
-    setSubmittedRef(generateInquiryRef('CB'));
+    setSubmitFailed(false);
+    setIsSubmitting(true);
+    const normalized = validation.normalizedPhone ?? phone.trim();
+    try {
+      await dispatchLeadSubmission(
+        {
+          type: 'advisory_callback',
+          name: name.trim(),
+          phone: normalized,
+          interest,
+          message: message.trim(),
+          propertyRef: activeProperty?.refCode ?? null,
+        },
+        onSubmitRequest
+      );
+      setConfirmedPhone(normalized);
+      setSubmittedRef(generateInquiryRef('CB'));
+    } catch {
+      setSubmitFailed(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const resetForm = () => {
@@ -256,37 +312,47 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
     setPhone('');
     setMessage('');
     setSubmittedRef(null);
+    setSubmitFailed(false);
+    setIsSubmitting(false);
     setError(null);
     setErrorField(null);
   };
 
   const targetWhatsapp = sanitizeWhatsappNumber(
-    activeProperty?.agentWhatsapp ?? AGENCY_PROFILE.localWhatsapp
+    activeProperty?.agentWhatsapp ??
+      desks?.localWhatsapp ??
+      AGENCY_PROFILE.localWhatsapp
   );
   const contextPageUrl = activeProperty
-    ? buildPropertyCanonicalUrl(activeProperty)
-    : typeof window !== 'undefined' && window.location?.href
-    ? window.location.href
-    : 'https://pamakerhomes.co.ke';
+    ? buildPropertyCanonicalUrl(activeProperty, desks?.siteOrigin)
+    : currentPageUrl ?? getCanonicalCurrentUrl();
+
+  const buildBandWhatsappHref = (refLabel: string, phoneDisplay: string) =>
+    `https://wa.me/${targetWhatsapp}?text=${encodeURIComponent(
+      `Hello Pamaker Homes & Properties Kenya, inquiry ${refLabel} from ${contextPageUrl} regarding "${interest}". Name: ${name.trim() || 'Client'} (${phoneDisplay}).${
+        message.trim() ? ` Notes: ${message.trim()}` : ''
+      }`
+    )}`;
 
   const callbackWhatsappHref = submittedRef
-    ? `https://wa.me/${targetWhatsapp}?text=${encodeURIComponent(
-        `Hello Pamaker Homes & Properties Kenya, I submitted callback request ${submittedRef} from ${contextPageUrl} regarding "${interest}". Name: ${name.trim()} (${confirmedPhone}).${
-          message.trim() ? ` Notes: ${message.trim()}` : ''
-        }`
-      )}`
+    ? buildBandWhatsappHref(submittedRef, confirmedPhone)
     : '#';
+
+  const fallbackBandWhatsappHref = buildBandWhatsappHref(
+    'DIRECT-WA',
+    phone.trim() || 'Phone'
+  );
 
   return (
     <section
       id="conversion-band"
       aria-label="Advisor callback and inquiry form"
-      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-12 lg:py-14 no-print"
+      className="bg-[#FAF9F6] border-b border-[#E4E2DD] py-8 sm:py-12 lg:py-14 no-print"
     >
-      <div className="max-w-[1200px] mx-auto px-4 lg:px-6">
-        <div className="bg-white border border-[#E4E2DD] rounded-2xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-6">
+        <div className="bg-white border border-[#E4E2DD] rounded-2xl p-4 sm:p-7 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* Left Context Column */}
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             <p className="text-xs font-semibold text-[#1B5E3A] inline-flex items-center gap-1.5">
               <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{preset.eyebrow}</span>
@@ -311,9 +377,9 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
             </ul>
           </div>
 
-          {/* Right Form Column */}
-          <div className="lg:col-span-6">
-            <div className="p-5 sm:p-6 bg-[#FAF9F6] border border-[#E4E2DD] rounded-xl">
+          {/* Right Form Column (single clean surface without double-nested box padding) */}
+          <div className="lg:col-span-7 pt-5 border-t border-[#E4E2DD] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+            <div className="w-full">
               {submittedRef ? (
                 <div className="py-4 text-center space-y-3">
                   <CheckCircle2
@@ -328,10 +394,10 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       Advisory Callback Confirmed
                     </p>
                     <p className="text-xs text-[#43464D]">
-                      Thank you, {name}. Our advisor for{' '}
-                      <strong className="text-[#141517]">{interest}</strong> will
-                      reach out on {confirmedPhone} within 14 minutes during business
-                      hours (Mon–Sat, 8am–6pm EAT).
+                      Thank you, {name}. We’ll reply on WhatsApp within 15
+                      minutes (typically within 14 minutes during business hours,
+                      Mon–Sat 8am–6pm EAT) on {confirmedPhone} for{' '}
+                      <strong className="text-[#141517]">{interest}</strong>.
                     </p>
                     <p className="text-[11px] text-[#54575F]">
                       Next: receive verified matches, Ardhisasa docket notes, or
@@ -358,24 +424,28 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                   </div>
                 </div>
               ) : (
-                <form noValidate onSubmit={handleSubmit} className="space-y-3.5">
+                <form method="post" noValidate onSubmit={handleSubmit} className="space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label
                         htmlFor="conv-name"
                         className="block text-[11px] font-semibold text-[#43464D] mb-1"
                       >
-                        Full Name
+                        Full Name <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                       </label>
                       <input
                         id="conv-name"
+                        name="fullName"
                         type="text"
+                        required
+                        maxLength={100}
+                        autoComplete="name"
                         value={name}
                         aria-invalid={Boolean(error && errorField === 'name')}
                         aria-describedby={error && errorField === 'name' ? errorId : undefined}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Grace Mwangi"
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs bg-[#FAF9F6] focus:bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                       />
                     </div>
                     <div>
@@ -383,17 +453,21 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                         htmlFor="conv-phone"
                         className="block text-[11px] font-semibold text-[#43464D] mb-1"
                       >
-                        Phone or WhatsApp Number
+                        Phone or WhatsApp Number <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                       </label>
                       <input
                         id="conv-phone"
+                        name="phone"
                         type="tel"
+                        required
+                        maxLength={24}
+                        autoComplete="tel"
                         value={phone}
                         aria-invalid={Boolean(error && errorField === 'phone')}
                         aria-describedby={error && errorField === 'phone' ? errorId : undefined}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+254 7... / WhatsApp"
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
+                        placeholder="+254 7... / 07... / WhatsApp"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs bg-[#FAF9F6] focus:bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                       />
                     </div>
                   </div>
@@ -403,13 +477,15 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                       htmlFor="conv-interest"
                       className="block text-[11px] font-semibold text-[#43464D] mb-1"
                     >
-                      Inquiry Focus
+                      Inquiry Focus <span className="text-[#B91C1C]" aria-hidden="true">*</span>
                     </label>
                     <select
                       id="conv-interest"
+                      name="interest"
+                      required
                       value={interest}
                       onChange={(e) => setInterest(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15 cursor-pointer"
+                      className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs bg-[#FAF9F6] focus:bg-white border border-[#E4E2DD] rounded-lg text-[#141517] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15 cursor-pointer"
                     >
                       {preset.options.map((opt) => (
                         <option key={opt} value={opt}>
@@ -428,11 +504,13 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                     </label>
                     <textarea
                       id="conv-message"
+                      name="message"
                       rows={2}
+                      maxLength={600}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder={preset.messagePlaceholder}
-                      className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
+                      className="w-full px-3 py-2 text-sm sm:text-xs bg-[#FAF9F6] focus:bg-white border border-[#E4E2DD] rounded-lg text-[#141517] placeholder:text-[#6E727B] transition-colors hover:border-[#1B5E3A]/50 focus:outline-none focus:border-[#1B5E3A] focus:ring-2 focus:ring-[#1B5E3A]/15"
                     />
                   </div>
 
@@ -442,12 +520,57 @@ export const ContextualConversionBand: React.FC<ContextualConversionBandProps> =
                     </p>
                   )}
 
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 rounded-lg transition-all duration-150 cursor-pointer"
-                  >
-                    {preset.ctaLabel}
-                  </button>
+                  {submitFailed && (
+                    <div
+                      role="alert"
+                      className="p-3 rounded-lg bg-[#FDF8EC] border border-[#C89B3C]/60 text-xs space-y-2"
+                    >
+                      <p className="font-semibold text-[#141517]">
+                        Could not send callback request right now.
+                      </p>
+                      <p className="text-[#54575F]">
+                        Tap below to send your pre-filled details directly on WhatsApp:
+                      </p>
+                      <a
+                        href={fallbackBandWhatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 w-full min-h-[40px] px-3 py-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+                      >
+                        <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
+                        <span>Send Pre-Filled Inquiry on WhatsApp</span>
+                      </a>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      aria-busy={isSubmitting}
+                      className="w-full min-h-[44px] py-2.5 px-4 inline-flex items-center justify-center gap-2 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] disabled:opacity-65 disabled:cursor-not-allowed hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 rounded-lg transition-all duration-150 cursor-pointer"
+                    >
+                      {isSubmitting && (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      )}
+                      <span>{isSubmitting ? 'Sending Request...' : preset.ctaLabel}</span>
+                    </button>
+                    <p className="text-[11px] text-center text-[#54575F]">
+                      Prefer instant chat?{' '}
+                      <a
+                        href={`https://wa.me/${targetWhatsapp}?text=${encodeURIComponent(
+                          `Hello Pamaker Homes & Properties Kenya, I'm inquiring from ${contextPageUrl} about "${interest}"${
+                            name.trim() ? ` (Name: ${name.trim()})` : ''
+                          }.${message.trim() ? ` Notes: ${message.trim()}` : ''}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#1B5E3A] hover:underline"
+                      >
+                        Send directly on WhatsApp
+                      </a>
+                    </p>
+                  </div>
                 </form>
               )}
             </div>

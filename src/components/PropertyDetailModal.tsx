@@ -15,12 +15,14 @@ import {
 import { CurrencyCode, Property } from '../types/property';
 import {
   buildGoogleMapsDirectionsUrl,
+  buildPropertyCanonicalUrl,
   buildWhatsAppInquiryUrl,
   formatPropertyPrice,
   formatSpecSummary,
 } from '../utils/propertySearch';
 import { DossierTab, PropertyDossierContent } from './PropertyDossierContent';
 import { PropertyGalleryLightbox } from './PropertyGalleryLightbox';
+import { preloadImageUrls } from '../utils/imagePreload';
 import { useModalAccessibility } from '../utils/useModalAccessibility';
 import { OptimizedImage } from './OptimizedImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -30,6 +32,7 @@ interface PropertyDetailModalProps {
   currency: CurrencyCode;
   onClose: () => void;
   onBookViewing: (property: Property) => void;
+  siteOrigin?: string;
 }
 
 export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
@@ -37,6 +40,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
   currency,
   onClose,
   onBookViewing,
+  siteOrigin,
 }) => {
   const location = useLocation();
   const [activeTab, setActiveTab] = useState<DossierTab>('overview');
@@ -44,6 +48,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
   const [imgFailed, setImgFailed] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [lightboxInitialIndex, setLightboxInitialIndex] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useModalAccessibility({
@@ -60,20 +65,40 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
     setImgFailed(false);
     setActiveImageIndex(0);
     setIsLightboxOpen(false);
+    setLightboxInitialIndex(0);
   }, [property]);
+
+  const galleryImages =
+    property?.images.length
+      ? property.images
+      : property
+      ? [{ url: property.imageUrl, caption: property.title }]
+      : [];
+
+  useEffect(() => {
+    if (!property || galleryImages.length <= 1) return;
+    const len = galleryImages.length;
+    preloadImageUrls([
+      galleryImages[1]?.url,
+      galleryImages[2]?.url,
+      galleryImages[(activeImageIndex + 1) % len]?.url,
+      galleryImages[(activeImageIndex + 2) % len]?.url,
+    ]);
+  }, [property, activeImageIndex, galleryImages]);
+
+  const openLightboxAt = (index: number) => {
+    setLightboxInitialIndex(index);
+    setIsLightboxOpen(true);
+  };
 
   if (!property) return null;
 
   const specs = formatSpecSummary(property);
   const returnSearch = `${location.pathname}${location.search}`;
-  const galleryImages =
-    property.images.length > 0
-      ? property.images
-      : [{ url: property.imageUrl, caption: property.title }];
   const currentHero = galleryImages[activeImageIndex] ?? galleryImages[0];
 
   const handleCopyLink = () => {
-    const shareUrl = `${window.location.origin}/property/${property.slug}`;
+    const shareUrl = buildPropertyCanonicalUrl(property, siteOrigin);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
     }
@@ -103,12 +128,13 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
           {!imgFailed ? (
             <OptimizedImage
               src={currentHero.url}
+              sizes="(max-width: 768px) 100vw, 768px"
               alt={`${property.title} — ${currentHero.caption}`}
               width={960}
               height={717}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
-              onClick={() => setIsLightboxOpen(true)}
+              onClick={() => openLightboxAt(activeImageIndex)}
               className="w-full h-full object-cover object-center cursor-pointer"
             />
           ) : (
@@ -161,8 +187,8 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
             </span>
             <button
               type="button"
-              onClick={() => setIsLightboxOpen(true)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono tabular-nums bg-[#141517]/75 hover:bg-[#1B5E3A] rounded border border-white/20 shrink-0 transition-colors"
+              onClick={() => openLightboxAt(activeImageIndex)}
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono tabular-nums bg-[#141517]/75 hover:bg-[#1B5E3A] rounded border border-white/20 shrink-0 transition-colors cursor-pointer"
             >
               <Expand className="w-3 h-3" aria-hidden="true" />
               <span>
@@ -209,37 +235,61 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Thumbnail Switcher Strip */}
+        {/* 5-Image Filmstrip Row */}
         {galleryImages.length > 1 && (
-          <div className="px-6 py-2 bg-[#FAF9F6] border-b border-[#E4E2DD] flex items-center gap-2 overflow-x-auto shrink-0">
-            {galleryImages.map((img, idx) => (
-              <button
-                key={`${img.url}-${idx}`}
-                type="button"
-                onClick={() => {
-                  setImgFailed(false);
-                  setActiveImageIndex(idx);
-                }}
-                aria-label={`Select photo ${idx + 1}: ${img.caption}`}
-                aria-pressed={idx === activeImageIndex}
-                className={`w-14 h-9 rounded overflow-hidden border shrink-0 transition-all ${
-                  idx === activeImageIndex
-                    ? 'border-[#1B5E3A] ring-2 ring-[#1B5E3A]/35'
-                    : 'border-[#E4E2DD] opacity-75 hover:opacity-100'
-                }`}
-              >
-                <OptimizedImage
-                  src={img.url}
-                  alt=""
-                  width={112}
-                  height={72}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </button>
-            ))}
+          <div className="px-4 sm:px-6 py-2 bg-[#FAF9F6] border-b border-[#E4E2DD] grid grid-cols-5 gap-1.5 sm:gap-2 shrink-0">
+            {galleryImages.slice(0, 5).map((img, idx) => {
+              const hasOverflowTile = idx === 4 && galleryImages.length > 5;
+              const remainingCount = galleryImages.length - 4;
+              const isSelected = hasOverflowTile
+                ? activeImageIndex >= 4
+                : idx === activeImageIndex;
+
+              return (
+                <button
+                  key={`${img.url}-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    if (hasOverflowTile) {
+                      openLightboxAt(
+                        activeImageIndex >= 4 ? activeImageIndex : 4
+                      );
+                    } else {
+                      setImgFailed(false);
+                      setActiveImageIndex(idx);
+                    }
+                  }}
+                  aria-label={
+                    hasOverflowTile
+                      ? `Open full-screen gallery for ${remainingCount} more photos (${galleryImages.length} total)`
+                      : `Select photo ${idx + 1}: ${img.caption}`
+                  }
+                  aria-pressed={hasOverflowTile ? undefined : isSelected}
+                  className={`relative aspect-[16/10] rounded-md overflow-hidden border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-[#1B5E3A] ring-2 ring-[#1B5E3A]/35 opacity-100'
+                      : 'border-[#E4E2DD] opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <OptimizedImage
+                    src={img.url}
+                    sizes="140px"
+                    alt=""
+                    width={160}
+                    height={100}
+                    loading="eager"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                  {hasOverflowTile && (
+                    <span className="absolute inset-0 bg-[#141517]/65 hover:bg-[#141517]/50 backdrop-blur-[1px] flex items-center justify-center text-white text-xs font-semibold tabular-nums transition-colors">
+                      +{remainingCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -278,6 +328,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
             property={property}
             activeTab={activeTab}
             onTabChange={setActiveTab}
+            siteOrigin={siteOrigin}
           />
         </div>
 
@@ -299,7 +350,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
 
           <div className="flex items-center gap-2">
             <a
-              href={buildWhatsAppInquiryUrl(property, currency)}
+              href={buildWhatsAppInquiryUrl(property, currency, siteOrigin)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#E4E2DD] rounded-lg"
@@ -326,7 +377,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
         images={galleryImages}
         title={property.title}
         refCode={property.refCode}
-        initialIndex={activeImageIndex}
+        initialIndex={lightboxInitialIndex}
         isOpen={isLightboxOpen}
         onClose={() => setIsLightboxOpen(false)}
       />

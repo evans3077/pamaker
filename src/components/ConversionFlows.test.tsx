@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
+import { ViewingBookingModal } from './ViewingBookingModal';
+import { PROPERTIES } from '../data/properties';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -13,7 +15,9 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
   test('renders dedicated /property/:slug dossier page with mortgage calculator, wayfinding, and back-to-search filters', async () => {
     render(
       <MemoryRouter
-        initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}
+        initialEntries={[
+          '/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103',
+        ]}
       >
         <App />
       </MemoryRouter>
@@ -22,10 +26,10 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /Brand-New 4-Bedroom Luxury Villa \+ DSQ in Runda/i,
+        name: /Prime 4-Bedroom All-En-Suite House on 0\.6 Acres in Karen — Warai South/i,
       })
     ).toBeInTheDocument();
-    expect(document.title).toContain('Runda');
+    expect(document.title).toContain('Karen');
 
     // Switch to Mortgage & Stamp Duty tab
     const calcTab = screen.getByRole('tab', {
@@ -42,7 +46,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     fireEvent.click(wayfindingTab);
     expect(
-      screen.getByText(/Limuru Road past Village Market/i)
+      screen.getByText(/Langata Road onto Bogani Road/i)
     ).toBeInTheDocument();
   });
 
@@ -66,7 +70,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       screen.getByRole('link', { name: /Back to Search Results/i })
     );
     expect(
-      screen.getByText(/Villas & Townhouses Across Nairobi/i)
+      screen.getByText(/Villas, Townhouses & Estates Across Nairobi/i)
     ).toBeInTheDocument();
   });
 
@@ -94,7 +98,7 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     fireEvent.click(copyBtn);
     expect(writeText).toHaveBeenCalledWith(
-      expect.stringContaining('/?saved=prop-1,prop-2')
+      'https://pamakerhomes.co.ke/?saved=prop-1,prop-2'
     );
 
     const whatsappLink = within(drawer).getByRole('link', {
@@ -102,8 +106,8 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     });
     const href = whatsappLink.getAttribute('href') ?? '';
     expect(href).toMatch(/^https:\/\/wa\.me\/254712942742\?text=/);
-    expect(decodeURIComponent(href)).toContain('PM-RUN-101');
-    expect(decodeURIComponent(href)).toContain('PM-PEP-102');
+    expect(decodeURIComponent(href)).toContain('PM-101');
+    expect(decodeURIComponent(href)).toContain('PM-102');
 
     // Book Combined Viewing Tour inside drawer
     fireEvent.click(
@@ -120,7 +124,9 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
         name: /Confirm Combined Viewing Request/i,
       })
     );
-    expect(within(drawer).getByText(/Group Tour Ref: PM-GRP-/i)).toBeInTheDocument();
+    expect(
+      await within(drawer).findByText(/Group Tour Ref: PM-GRP-/i)
+    ).toBeInTheDocument();
     expect(
       within(drawer).getByText(/within 14 minutes during business hours/i)
     ).toBeInTheDocument();
@@ -135,7 +141,9 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
   test('validates ViewingBookingModal, unlocks privacy zone pin on confirmation, and encodes WhatsApp ref', async () => {
     render(
       <MemoryRouter
-        initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}
+        initialEntries={[
+          '/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103',
+        ]}
       >
         <App />
       </MemoryRouter>
@@ -149,17 +157,25 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Schedule Viewing/i })
+      screen.getAllByRole('button', { name: /Schedule Viewing/i })[0]
     );
     const modal = await screen.findByRole('dialog', {
       name: /Schedule a Property Viewing/i,
     });
 
+    const bookingForm = modal.querySelector('form');
+    expect(bookingForm).toHaveAttribute('method', 'post');
+
     // Reject invalid Kenyan phone + past date
-    fireEvent.change(within(modal).getByLabelText(/Full Name/i), {
+    const nameInput = within(modal).getByLabelText(/Full Name/i);
+    expect(nameInput).toBeRequired();
+    expect(nameInput).toHaveAttribute('name', 'fullName');
+    fireEvent.change(nameInput, {
       target: { value: 'Grace Mwangi' },
     });
     const phoneInput = within(modal).getByLabelText(/Phone \/ WhatsApp/i);
+    expect(phoneInput).toBeRequired();
+    expect(phoneInput).toHaveAttribute('name', 'phone');
     fireEvent.change(phoneInput, {
       target: { value: 'abc' },
     });
@@ -184,12 +200,14 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.change(within(modal).getByLabelText(/Preferred Date/i), {
       target: { value: '2026-12-20' },
     });
-    fireEvent.click(
-      within(modal).getByRole('button', { name: /Confirm Viewing Request/i })
-    );
+    const bookingSubmitBtn = within(modal).getByRole('button', {
+      name: /Confirm Viewing Request/i,
+    });
+    fireEvent.click(bookingSubmitBtn);
+    expect(bookingSubmitBtn).toBeDisabled();
 
     expect(
-      within(modal).getByText(/Booking Ref: PM-VW-/i)
+      await within(modal).findByText(/Booking Ref: PM-VW-/i)
     ).toBeInTheDocument();
     expect(
       within(modal).getByText(/within 14 minutes during business hours/i)
@@ -245,7 +263,9 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(
       within(listModal).getByRole('button', { name: /Submit Listing Inquiry/i })
     );
-    expect(within(listModal).getByText(/Mandate Ref: PM-LST-/i)).toBeInTheDocument();
+    expect(
+      await within(listModal).findByText(/Mandate Ref: PM-LST-/i)
+    ).toBeInTheDocument();
     expect(
       within(listModal).getByText(/within 14 minutes during business hours/i)
     ).toBeInTheDocument();
@@ -260,9 +280,17 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
       within(footer).queryByRole('button', { name: /Request Callback/i })
     ).not.toBeInTheDocument();
 
+    expect(band.querySelector('form')).toHaveAttribute('method', 'post');
+
     const convNameInput = within(band).getByLabelText(/Full Name/i);
+    expect(convNameInput).toBeRequired();
+    expect(convNameInput).toHaveAttribute('name', 'fullName');
+    const convPhoneInput = within(band).getByLabelText(/Phone or WhatsApp Number/i);
+    expect(convPhoneInput).toBeRequired();
+    expect(convPhoneInput).toHaveAttribute('name', 'phone');
+
     fireEvent.change(convNameInput, { target: { value: 'D' } });
-    fireEvent.change(within(band).getByLabelText(/Phone or WhatsApp Number/i), {
+    fireEvent.change(convPhoneInput, {
       target: { value: '+254722112233' },
     });
     fireEvent.click(
@@ -278,7 +306,9 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
     fireEvent.click(
       within(band).getByRole('button', { name: /Request Matched Options/i })
     );
-    expect(within(band).getByText(/Callback Ref: PM-CB-/i)).toBeInTheDocument();
+    expect(
+      await within(band).findByText(/Callback Ref: PM-CB-/i)
+    ).toBeInTheDocument();
     expect(
       within(band).getByText(/within 14 minutes during business hours/i)
     ).toBeInTheDocument();
@@ -316,19 +346,93 @@ describe('Phase 2 Real Estate Conversion Flows & /property/:slug', () => {
 
     render(
       <MemoryRouter
-        initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}
+        initialEntries={[
+          '/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103',
+        ]}
       >
         <App />
       </MemoryRouter>
     );
     const detailBand = document.getElementById('conversion-band')!;
     expect(
-      within(detailBand).getByText(/Direct Listing Desk · PM-RUN-101/i)
+      within(detailBand).getByText(/Direct Listing Desk · PM-103/i)
     ).toBeInTheDocument();
     expect(
       within(detailBand).getByRole('button', {
         name: /Request Property Callback/i,
       })
     ).toBeInTheDocument();
+  });
+
+  test('displays accessible shortlist toast on Save/Unsave and pre-filled WhatsApp fallback when form submission fails', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const saveBtns = screen.getAllByRole('button', {
+      name: /Save .* to shortlist/i,
+    });
+    fireEvent.click(saveBtns[0]);
+    const toast = await screen.findByRole('status');
+    expect(toast).toHaveTextContent(/Saved to your shortlist/i);
+    expect(toast).toHaveTextContent(/Saved \(1\)/i);
+
+    const removeBtns = screen.getAllByRole('button', {
+      name: /Remove .* from saved shortlist/i,
+    });
+    fireEvent.click(removeBtns[0]);
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /Removed from shortlist/i
+    );
+
+    // Offline / request-failure fallback in ViewingBookingModal includes entered client fields in WhatsApp URL
+    const failingSubmit = vi.fn().mockRejectedValue(new Error('Offline'));
+    render(
+      <MemoryRouter>
+        <ViewingBookingModal
+          isOpen={true}
+          onClose={() => {}}
+          property={PROPERTIES[0]}
+          currency="KES"
+          onSubmitRequest={failingSubmit}
+        />
+      </MemoryRouter>
+    );
+
+    const modal = await screen.findByRole('dialog', {
+      name: /Schedule a Property Viewing/i,
+    });
+    fireEvent.change(within(modal).getByLabelText(/Full Name/i), {
+      target: { value: 'Amina Hassan' },
+    });
+    fireEvent.change(within(modal).getByLabelText(/Phone \/ WhatsApp/i), {
+      target: { value: '0712345678' },
+    });
+    fireEvent.change(within(modal).getByLabelText(/Email Address/i), {
+      target: { value: 'amina@example.co.ke' },
+    });
+    fireEvent.change(within(modal).getByLabelText(/Preferred Date/i), {
+      target: { value: '2026-12-20' },
+    });
+    fireEvent.click(
+      within(modal).getByRole('button', { name: /Confirm Viewing Request/i })
+    );
+
+    const alert = await within(modal).findByRole('alert');
+    expect(alert).toHaveTextContent(
+      /Could not reach the booking server right now/i
+    );
+    const fallbackWa = within(modal).getByRole('link', {
+      name: /Send Pre-Filled Request via WhatsApp/i,
+    });
+    const decodedHref = decodeURIComponent(
+      fallbackWa.getAttribute('href') ?? ''
+    );
+    expect(decodedHref).toContain('Amina Hassan');
+    expect(decodedHref).toContain('0712345678');
+    expect(decodedHref).toContain('https://pamakerhomes.co.ke/property/');
+    expect(decodedHref).toContain(PROPERTIES[0].refCode);
   });
 });

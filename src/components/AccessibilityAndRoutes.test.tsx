@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { PROPERTIES } from '../data/properties';
 import { ViewingBookingModal } from './ViewingBookingModal';
 import { PropertyDetailModal } from './PropertyDetailModal';
 import { FaqSection } from './FaqSection';
+import { FilterSidebar } from './FilterSidebar';
+import { DEFAULT_FILTERS } from '../utils/propertySearch';
 import { useState } from 'react';
 
 beforeEach(() => {
@@ -196,18 +198,57 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     const emptyStatus = screen.getByRole('status');
     expect(emptyStatus).toHaveTextContent(/no matching residences/i);
 
-    // Click Runda recovery suggestion -> restores Runda result
-    fireEvent.click(within(emptyStatus).getByRole('button', { name: 'Runda' }));
-    expect(screen.getByText(/Showing 1–1 of 1 verified listing/i)).toBeInTheDocument();
+    // Click Karen recovery suggestion -> restores Karen results (4 listings)
+    fireEvent.click(within(emptyStatus).getByRole('button', { name: 'Karen' }));
+    expect(screen.getByText(/Showing 1–4 of 4 verified listings/i)).toBeInTheDocument();
 
-    // Reset via Clear all chip -> renders first 6 of 12 and expands to 12 on Show More
+    // Reset via Clear all chip -> renders first 6 of 22 and expands to 12 on Show More
     fireEvent.click(screen.getByRole('button', { name: /Clear all/i }));
-    expect(screen.getByText(/Showing 1–6 of 12 verified listings/i)).toBeInTheDocument();
+    expect(screen.getByText(/Showing 1–6 of 22 verified listings/i)).toBeInTheDocument();
     const showMoreBtn = screen.getByRole('button', {
       name: /Show 6 More Properties/i,
     });
     fireEvent.click(showMoreBtn);
-    expect(screen.getByText(/Showing 1–12 of 12 verified listings/i)).toBeInTheDocument();
+    expect(screen.getByText(/Showing 1–12 of 22 verified listings/i)).toBeInTheDocument();
+  });
+
+  test('PropertyGrid automatically loads more listings when scroll sentinel intersects viewport', () => {
+    const originalIO = globalThis.IntersectionObserver;
+    const ioCallbacks: ((entries: Partial<IntersectionObserverEntry>[]) => void)[] =
+      [];
+
+    globalThis.IntersectionObserver = class {
+      constructor(cb: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+        ioCallbacks.push(cb);
+      }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof IntersectionObserver;
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <App />
+        </MemoryRouter>
+      );
+
+      expect(
+        screen.getByText(/Showing 1–6 of 22 verified listings/i)
+      ).toBeInTheDocument();
+
+      // Trigger intersection on grid sentinel -> automatically loads next 6 without click
+      act(() => {
+        for (const cb of ioCallbacks) {
+          cb([{ isIntersecting: true }]);
+        }
+      });
+      expect(
+        screen.getByText(/Showing 1–12 of 22 verified listings/i)
+      ).toBeInTheDocument();
+    } finally {
+      globalThis.IntersectionObserver = originalIO;
+    }
   });
 
   test('FaqSection toggles disclosure panels with valid aria-controls and topic scope', () => {
@@ -242,7 +283,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
       { path: '/reviews', cta: /Connect with an Advisor/i },
       { path: '/guides', cta: /Request Custom Yield Sheet/i },
       {
-        path: '/property/4-bedroom-luxury-villa-dsq-runda',
+        path: '/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103',
         cta: /Request Property Callback/i,
       },
     ];
@@ -267,18 +308,18 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
 
   test('Semantic corridor landing routes pre-apply filters and display neighborhood context banner', () => {
     render(
-      <MemoryRouter initialEntries={['/villas/runda']}>
+      <MemoryRouter initialEntries={['/villas/karen']}>
         <App />
       </MemoryRouter>
     );
 
     expect(
       screen.getByRole('heading', {
-        name: /Runda Luxury Villas & Gated Diplomatic Estates/i,
+        name: /Karen Luxury Villas & Multi-Acre Estates/i,
       })
     ).toBeInTheDocument();
-    expect(document.title).toMatch(/Runda Luxury Villas/i);
-    expect(screen.getByText(/PM-RUN-101/i)).toBeInTheDocument();
+    expect(document.title).toMatch(/Karen Luxury Villas/i);
+    expect(screen.getAllByText(/PM-101/i).length).toBeGreaterThanOrEqual(1);
   });
 
   test('Phase C upgrades appear cleanly across Locations, Services, Guides, Reviews, Footer, and Property Detail print view', async () => {
@@ -301,7 +342,7 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     ).toHaveAttribute('href', expect.stringContaining('wa.me/254785396824'));
     expect(
       within(footer).getByText(
-        /Pamaker Homes & Properties Kenya · @pamaker_ke · Nairobi, Kenya/i
+        /Pamaker Homes & Properties Kenya · @pamaker_ke · Westside Residency, Muringa Rd, Kilimani, Nairobi/i
       )
     ).toBeInTheDocument();
     expect(
@@ -341,6 +382,38 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     ).toBeNull();
     locations.unmount();
 
+    const home = render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+    const homeLauncher = screen.getByRole('button', {
+      name: /Open Pamaker WhatsApp advisory desks/i,
+    });
+    expect(homeLauncher.parentElement?.className).toContain('hidden md:flex');
+
+    // #property-sort remains labeled via sr-only on mobile and has accessible name
+    const sortSelect = screen.getByLabelText(/Sort by|Sort properties/i);
+    expect(sortSelect).toHaveAttribute('id', 'property-sort');
+    const sortLabel = document.querySelector('label[for="property-sort"]');
+    expect(sortLabel?.className).toContain('sr-only');
+
+    // Hero slide dot indicators meet accessible touch-target wrapper sizing
+    const firstDot = screen.getByRole('button', {
+      name: /Show showcase property 1 of 5/i,
+    });
+    expect(firstDot.className).toContain('min-w-[32px]');
+    expect(firstDot.className).toContain('min-h-[32px]');
+
+    // Property card View Details links expose distinct property title + refCode in accessible name
+    const viewDetailsLinks = screen.getAllByRole('link', {
+      name: /View Details:/i,
+    });
+    expect(viewDetailsLinks.length).toBeGreaterThanOrEqual(1);
+    expect(viewDetailsLinks[0].getAttribute('aria-label')).toMatch(/PM-\d+/);
+
+    home.unmount();
+
     const services = render(
       <MemoryRouter initialEntries={['/services']}>
         <App />
@@ -376,13 +449,79 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     reviews.unmount();
 
     const detail = render(
-      <MemoryRouter initialEntries={['/property/4-bedroom-luxury-villa-dsq-runda']}>
+      <MemoryRouter
+        initialEntries={[
+          '/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103',
+        ]}
+      >
         <App />
       </MemoryRouter>
     );
     expect(
       await screen.findByRole('button', { name: /Print \/ Save PDF Dossier/i })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('navigation', { name: /Breadcrumb/i })
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector('link[rel="canonical"]')?.getAttribute('href')
+    ).toBe(
+      'https://pamakerhomes.co.ke/property/4-bedroom-all-ensuite-house-sale-karen-warai-south-pm-103'
+    );
     detail.unmount();
+  });
+
+  test('FilterSidebar supports collapsible filter groups, expand/collapse all, and desktop collapse', () => {
+    let collapsed = false;
+    render(
+      <FilterSidebar
+        filters={{ ...DEFAULT_FILTERS, locationNodes: ['Kilimani', 'Runda'] }}
+        onChange={() => {}}
+        onReset={() => {}}
+        currency="KES"
+        resultCount={4}
+        isMobileDrawerOpen={false}
+        onCloseMobileDrawer={() => {}}
+        isDesktopVisible={true}
+        onCollapseDesktop={() => {
+          collapsed = true;
+        }}
+      />
+    );
+
+    const aside = screen.getByRole('complementary', {
+      name: /Property Search Filters/i,
+    });
+
+    const intentBtn = within(aside).getByRole('button', {
+      name: /Listing Intent/i,
+    });
+    const amenitiesBtn = within(aside).getByRole('button', {
+      name: /Amenities & Utilities/i,
+    });
+    const neighborhoodsBtn = within(aside).getByRole('button', {
+      name: /Nairobi Neighborhoods/i,
+    });
+
+    expect(intentBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(amenitiesBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(within(neighborhoodsBtn).getByText('2')).toBeInTheDocument();
+
+    fireEvent.click(intentBtn);
+    expect(intentBtn).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(amenitiesBtn);
+    expect(amenitiesBtn).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(within(aside).getByRole('button', { name: /Expand all/i }));
+    expect(intentBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(aside).getByRole('button', { name: /Collapse all/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(aside).getByRole('button', { name: /Collapse filter panel/i })
+    );
+    expect(collapsed).toBe(true);
   });
 });

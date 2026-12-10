@@ -1,4 +1,5 @@
 import { CurrencyCode } from '../types/property';
+import { sanitizeSiteOrigin } from '../utils/urlSecurity';
 
 export type SiteThemePresetId =
   | 'pamaker-forest'
@@ -49,6 +50,7 @@ export interface SiteConfig {
   diasporaWhatsapp: string;
   socialLinks: SocialLinks;
   activeThemePreset: SiteThemePresetId;
+  siteOrigin: string;
   advisoryDesks: AdvisoryDesk[];
 }
 
@@ -95,9 +97,9 @@ export const SITE_CONFIG: SiteConfig = {
   kesPerUsd: 129,
   responseSlaMinutes: 14,
   responseSlaText: 'within 14 minutes during business hours (EAT)',
-  officeAddress: 'Nairobi, Kenya',
-  officeLat: -1.286389,
-  officeLng: 36.817223,
+  officeAddress: 'Westside Residency, Muringa Rd, Kilimani, Nairobi',
+  officeLat: -1.2921,
+  officeLng: 36.7834,
   localPhone: '+254 712 942 742',
   localWhatsapp: '254712942742',
   diasporaPhone: '+254 785 396 824',
@@ -109,6 +111,7 @@ export const SITE_CONFIG: SiteConfig = {
     tiktok: 'https://www.tiktok.com/@pamaker_ke',
   },
   activeThemePreset: 'pamaker-forest',
+  siteOrigin: 'https://pamakerhomes.co.ke',
   advisoryDesks: [
     {
       title: 'Primary Viewing & WhatsApp Desk',
@@ -129,4 +132,43 @@ export function getActiveThemeTokens(
   presetId: SiteThemePresetId = SITE_CONFIG.activeThemePreset
 ): SiteThemePreset {
   return SITE_THEME_PRESETS[presetId] ?? SITE_THEME_PRESETS['pamaker-forest'];
+}
+
+export function getPublicSiteOrigin(): string {
+  const envOrigin = (
+    import.meta as unknown as { env?: Record<string, string | undefined> }
+  )?.env?.VITE_PUBLIC_SITE_ORIGIN?.trim();
+  return sanitizeSiteOrigin(envOrigin, SITE_CONFIG.siteOrigin);
+}
+
+export function buildPublicPageUrl(
+  pathname = '/',
+  search = '',
+  origin = getPublicSiteOrigin()
+): string {
+  const cleanOrigin = sanitizeSiteOrigin(origin, getPublicSiteOrigin());
+  const cleanPath = pathname
+    ? pathname.startsWith('/')
+      ? pathname
+      : `/${pathname}`
+    : '/';
+  const normalizedSearch = search
+    ? search.startsWith('?')
+      ? search
+      : `?${search}`
+    : '';
+  return `${cleanOrigin}${cleanPath}${normalizedSearch}`;
+}
+
+export function getCanonicalCurrentUrl(
+  fallbackPath = '/',
+  fallbackSearch = ''
+): string {
+  if (typeof window !== 'undefined' && window.location) {
+    return buildPublicPageUrl(
+      window.location.pathname || fallbackPath,
+      window.location.search || fallbackSearch
+    );
+  }
+  return buildPublicPageUrl(fallbackPath, fallbackSearch);
 }

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
@@ -12,9 +12,12 @@ import { CurrencyCode, Property } from '../types/property';
 import { KENYAN_TRUST_SIGNALS } from '../data/trustSignals';
 import {
   buildWhatsAppInquiryUrl,
+  formatNativeCurrencyBadge,
   formatPropertyPrice,
   formatSpecSummary,
+  isTitleEligibleListing,
 } from '../utils/propertySearch';
+import { preloadImageUrls } from '../utils/imagePreload';
 import { useViewportAutoSlider } from '../utils/useViewportAutoSlider';
 import { OptimizedImage } from './OptimizedImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -27,6 +30,7 @@ interface PropertyCardProps {
   onToggleShortlist: (id: string) => void;
   onHoverChange: (id: string | null) => void;
   onSelectProperty: (property: Property) => void;
+  siteOrigin?: string;
 }
 
 export const PropertyCard: React.FC<PropertyCardProps> = ({
@@ -36,6 +40,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   isHighlighted,
   onToggleShortlist,
   onHoverChange,
+  siteOrigin,
 }) => {
   const location = useLocation();
   const mediaRef = useRef<HTMLDivElement>(null);
@@ -45,8 +50,11 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       ? property.images
       : [{ url: property.imageUrl, caption: property.title }];
 
+  const [hasCardInteracted, setHasCardInteracted] = useState(false);
+
   const {
     activeIndex,
+    isIntersecting,
     isAutoPlaying,
     goNext,
     goPrev,
@@ -58,18 +66,30 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     resetKey: property.id,
   });
 
+  // Defer warming adjacent card slide until the card enters viewport or user interacts
+  useEffect(() => {
+    const len = galleryImages.length;
+    if (len <= 1) return;
+    if (!isIntersecting && !hasCardInteracted) return;
+    preloadImageUrls([galleryImages[(activeIndex + 1) % len]?.url]);
+  }, [activeIndex, galleryImages, hasCardInteracted, isIntersecting]);
+
   const activeImage = galleryImages[activeIndex] ?? galleryImages[0];
   const imgFailed = Boolean(failedUrls[activeImage.url]);
   const specs = formatSpecSummary(property);
   const priceDisplay = formatPropertyPrice(property, currency);
-  const whatsappUrl = buildWhatsAppInquiryUrl(property, currency);
+  const nativeRateNote = formatNativeCurrencyBadge(property, currency);
+  const whatsappUrl = buildWhatsAppInquiryUrl(property, currency, siteOrigin);
   const detailPath = `/property/${property.slug}`;
   const returnSearch = `${location.pathname}${location.search}`;
-  const statusTooltip = property.statusLabel?.toLowerCase().includes('sectional')
-    ? KENYAN_TRUST_SIGNALS.sectional.explanation
-    : property.verifiedTitle
-    ? KENYAN_TRUST_SIGNALS.ardhisasa.explanation
-    : KENYAN_TRUST_SIGNALS.pamaker_advisory.explanation;
+  const titleEligible = isTitleEligibleListing(property);
+  const statusTooltip = titleEligible
+    ? property.statusLabel?.toLowerCase().includes('sectional')
+      ? KENYAN_TRUST_SIGNALS.sectional.explanation
+      : property.verifiedTitle
+      ? KENYAN_TRUST_SIGNALS.ardhisasa.explanation
+      : KENYAN_TRUST_SIGNALS.pamaker_advisory.explanation
+    : KENYAN_TRUST_SIGNALS.tenancy_verified.explanation;
 
   return (
     <article
@@ -91,9 +111,10 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         {!imgFailed ? (
           <OptimizedImage
             src={activeImage.url}
+            sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1279px) 46vw, 340px"
             alt={`${property.title} in ${property.locationNode} — ${activeImage.caption}`}
             width={800}
-            height={597}
+            height={800}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
@@ -134,7 +155,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               ? `Remove ${property.title} from saved shortlist`
               : `Save ${property.title} to shortlist`
           }
-          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#141517] transition-colors shadow-xs"
+          className="absolute top-2.5 right-2.5 z-10 w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#141517] transition-colors shadow-xs"
         >
           <Heart
             className={`w-4 h-4 ${
@@ -149,25 +170,29 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <>
             <button
               type="button"
+              onMouseEnter={() => setHasCardInteracted(true)}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                setHasCardInteracted(true);
                 goPrev(true);
               }}
               aria-label={`Previous photo of ${property.title}`}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               type="button"
+              onMouseEnter={() => setHasCardInteracted(true)}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                setHasCardInteracted(true);
                 goNext(true);
               }}
               aria-label={`Next photo of ${property.title}`}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-[#141517]/65 hover:bg-[#1B5E3A] text-white border border-white/25 backdrop-blur-xs flex items-center justify-center transition-all duration-150 opacity-90 sm:opacity-75 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -205,9 +230,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             <p className="text-base font-bold text-[#141517] tabular-nums">
               {priceDisplay}
             </p>
-            {property.serviceChargeNote && (
-              <p className="text-[11px] text-[#54575F] tabular-nums">
-                {property.serviceChargeNote}
+            {(nativeRateNote || property.serviceChargeNote) && (
+              <p className="text-[11px] text-[#54575F] tabular-nums line-clamp-1">
+                {nativeRateNote ?? property.serviceChargeNote}
               </p>
             )}
           </div>
@@ -228,7 +253,8 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <Link
             to={detailPath}
             state={{ returnSearch }}
-            className="inline-flex items-center gap-1 text-[11px] 2xl:text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] transition-colors whitespace-nowrap py-1 shrink-0"
+            aria-label={`View Details: ${property.title} (${property.refCode})`}
+            className="inline-flex items-center gap-1 text-[11px] 2xl:text-xs font-semibold text-[#141517] hover:text-[#1B5E3A] transition-colors whitespace-nowrap min-h-[44px] sm:min-h-0 py-1 shrink-0"
           >
             <span>View Details</span>
             <ArrowRight className="w-3 h-3 2xl:w-3.5 2xl:h-3.5" aria-hidden="true" />
@@ -239,7 +265,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Inquire about ${property.refCode} on WhatsApp`}
-            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] 2xl:text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#1B5E3A] hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 min-h-[44px] sm:min-h-0 sm:px-2 py-1 text-[11px] 2xl:text-xs font-medium text-[#1B5E3A] bg-[#F2F0EB] hover:bg-[#1B5E3A] hover:text-white rounded-md transition-colors whitespace-nowrap shrink-0"
           >
             <WhatsAppIcon className="w-3.5 h-3.5" />
             <span>WhatsApp</span>

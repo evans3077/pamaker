@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  ArrowUpRight,
   Calculator,
+  Check,
   Clock,
   Compass,
+  Layers,
   Lock,
   Navigation,
   ShieldCheck,
@@ -13,6 +17,7 @@ import {
   buildGoogleMapsDirectionsUrl,
   buildSharePinWhatsAppUrl,
   calculateMortgageEstimate,
+  isTitleEligibleListing,
 } from '../utils/propertySearch';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -22,12 +27,14 @@ interface PropertyDossierContentProps {
   property: Property;
   activeTab?: DossierTab;
   onTabChange?: (tab: DossierTab) => void;
+  siteOrigin?: string;
 }
 
 export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
   property,
   activeTab: controlledTab,
   onTabChange,
+  siteOrigin,
 }) => {
   const [internalTab, setInternalTab] = useState<DossierTab>('overview');
   const [depositPct, setDepositPct] = useState<number>(20);
@@ -49,7 +56,10 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
 
   const isSaleAsset = property.purpose === 'sale';
   const isRentAsset = property.purpose === 'rent';
-  const isResidentialAsset = true;
+  const isResidentialAsset =
+    property.category !== 'land' &&
+    property.category !== 'offices' &&
+    property.category !== 'warehouses';
 
   const mortgageCalc = isSaleAsset
     ? calculateMortgageEstimate({
@@ -130,13 +140,28 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
 
           {/* Category-Adaptive Specification Matrix */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
-              <p className="text-[11px] text-[#54575F]">Title &amp; Tenure</p>
-              <p className="text-xs font-semibold text-[#141517] mt-0.5">
-                {property.tenure ??
-                  (property.verifiedTitle ? 'Verified Title' : 'Under Review')}
-              </p>
-            </div>
+            {isTitleEligibleListing(property) ? (
+              <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
+                <p className="text-[11px] text-[#54575F]">Title &amp; Tenure</p>
+                <p className="text-xs font-semibold text-[#141517] mt-0.5">
+                  {property.tenure ??
+                    (property.verifiedTitle ? 'Verified Title' : 'Under Review')}
+                </p>
+              </div>
+            ) : (
+              <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
+                <p className="text-[11px] text-[#54575F]">
+                  Tenancy &amp; Occupancy
+                </p>
+                <p className="text-xs font-semibold text-[#141517] mt-0.5">
+                  {property.purpose === 'short-stay'
+                    ? 'Serviced Short-Stay'
+                    : property.furnished
+                    ? 'Furnished Residential Let'
+                    : 'Standard Residential Tenancy'}
+                </p>
+              </div>
+            )}
             <div className="p-3 bg-[#FAF9F6] border border-[#E4E2DD] rounded-lg">
               <p className="text-[11px] text-[#54575F]">Road &amp; Access</p>
               <p className="text-xs font-semibold text-[#141517] mt-0.5 line-clamp-1">
@@ -190,13 +215,52 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             </div>
           )}
 
+          {property.siblingUnits && property.siblingUnits.length > 0 && (
+            <div className="p-3.5 bg-[#F3F8F5] border border-[#1B5E3A]/25 rounded-xl space-y-2">
+              <p className="text-xs font-semibold text-[#14452B] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#1B5E3A]" aria-hidden="true" />
+                <span>Other Unit Options &amp; Offers in This Development</span>
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {property.siblingUnits.map((sib) => (
+                  <Link
+                    key={sib.refCode}
+                    to={`/property/${sib.slug}`}
+                    className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-[#E4E2DD] hover:border-[#1B5E3A] rounded-lg text-xs transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#141517] truncate">
+                        {sib.label}
+                      </p>
+                      <p className="text-[11px] font-mono text-[#1B5E3A] tabular-nums">
+                        {sib.priceDisplay} · {sib.refCode}
+                      </p>
+                    </div>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#1B5E3A] shrink-0" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
-            <p className="text-xs font-semibold text-[#141517] mb-1.5">
+            <p className="text-xs font-semibold text-[#141517] mb-2">
               Verified Utilities &amp; Features
             </p>
-            <p className="text-xs text-[#54575F]">
-              {property.amenities.join(' · ')}
-            </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+              {property.amenities.map((amenity) => (
+                <li
+                  key={amenity}
+                  className="flex items-start gap-2 text-xs text-[#141517] leading-snug"
+                >
+                  <Check
+                    className="w-3.5 h-3.5 text-[#1B5E3A] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{amenity}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {isResidentialAsset && (
@@ -248,18 +312,23 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             </div>
           )}
 
-          {/* Kenyan Title, Compliance & Utility Verification Strip */}
+          {/* Kenyan Title / Tenancy, Compliance & Utility Verification Strip */}
           {(() => {
+            const titleEligible = isTitleEligibleListing(property);
             const applicableSignals: KenyanTrustSignal[] = [];
-            if (property.verifiedTitle) {
-              applicableSignals.push(KENYAN_TRUST_SIGNALS.ardhisasa);
-            }
-            if (
-              property.statusLabel?.toLowerCase().includes('sectional') ||
-              property.category === 'apartments' ||
-              property.category === 'penthouses'
-            ) {
-              applicableSignals.push(KENYAN_TRUST_SIGNALS.sectional);
+            if (titleEligible) {
+              if (property.verifiedTitle) {
+                applicableSignals.push(KENYAN_TRUST_SIGNALS.ardhisasa);
+              }
+              if (
+                property.statusLabel?.toLowerCase().includes('sectional') ||
+                property.category === 'apartments' ||
+                property.category === 'penthouses'
+              ) {
+                applicableSignals.push(KENYAN_TRUST_SIGNALS.sectional);
+              }
+            } else {
+              applicableSignals.push(KENYAN_TRUST_SIGNALS.tenancy_verified);
             }
             if (property.borehole && property.backupGenerator) {
               applicableSignals.push(KENYAN_TRUST_SIGNALS.backup_utilities);
@@ -272,7 +341,9 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             return (
               <div className="pt-4 border-t border-[#E4E2DD] space-y-2.5">
                 <p className="text-xs font-semibold text-[#141517]">
-                  Kenyan Compliance &amp; Title Verification
+                  {titleEligible
+                    ? 'Kenyan Compliance & Title Verification'
+                    : 'Kenyan Compliance & Tenancy Verification'}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {applicableSignals.slice(0, 4).map((sig) => (
@@ -313,6 +384,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               </label>
               <input
                 id="mortgage-deposit-pct"
+                name="depositPercent"
                 type="number"
                 min={10}
                 max={80}
@@ -330,6 +402,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               </label>
               <input
                 id="mortgage-interest-rate"
+                name="interestRate"
                 type="number"
                 min={5}
                 max={25}
@@ -350,6 +423,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
               </label>
               <select
                 id="mortgage-tenure-years"
+                name="tenureYears"
                 value={tenureYears}
                 onChange={(e) => setTenureYears(Number(e.target.value))}
                 className="w-full px-3 py-1.5 text-sm font-mono tabular-nums bg-white border border-[#E4E2DD] rounded-lg"
@@ -366,6 +440,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
             <label className="inline-flex items-center gap-2 text-xs text-[#141517] cursor-pointer">
               <input
                 type="checkbox"
+                name="isUrbanMunicipality"
                 checked={isUrban}
                 onChange={(e) => setIsUrban(e.target.checked)}
                 className="accent-[#1B5E3A]"
@@ -483,7 +558,7 @@ export const PropertyDossierContent: React.FC<PropertyDossierContentProps> = ({
                 <span>Navigate Now (Google Maps)</span>
               </a>
               <a
-                href={buildSharePinWhatsAppUrl(property)}
+                href={buildSharePinWhatsAppUrl(property, siteOrigin)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1B5E3A] bg-white border border-[#E4E2DD] hover:bg-[#F2F0EB] rounded-lg transition-colors"

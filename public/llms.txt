@@ -1,0 +1,38 @@
+# Pamaker Homes & Properties Kenya
+
+> Verified Kenyan residential & commercial property marketplace (@pamaker_ke) serving Nairobi and surrounding corridors with zero viewing fees, Ardhisasa & Sectional title vetting, and live multi-currency pricing in KES, USD, and GBP.
+
+## Agency Details
+- **Legal Name:** Pamaker Homes & Properties Kenya (@pamaker_ke)
+- **Office Location:** Westside Residency, Muringa Rd, Kilimani, Nairobi, Kenya
+- **Primary Viewing & WhatsApp Desk:** +254 712 942 742
+- **Investment & Diaspora Desk:** +254 785 396 824
+- **Viewing Fee Policy:** Strict KES 0 viewing fee policy across all verified listings
+- **Supported Currencies:** KES (Kenyan Shilling), USD (US Dollar), GBP (British Pound)
+
+## Core Site Navigation
+- [Property Catalog & Live Map](https://pamakerhomes.co.ke/): Interactive search across verified Kenyan villas, apartments, penthouses, short-stays, land, offices, and warehouses.
+- [Nairobi Locations & Corridors](https://pamakerhomes.co.ke/locations): Neighborhood profiles, infrastructure notes, and active stock counts across Nairobi.
+- [Kenyan Market Guides & Benchmarks](https://pamakerhomes.co.ke/guides): Rental yield benchmarks, Stamp Duty schedules (4% urban vs 2% rural), and diaspora buying checklists.
+- [Advisory & Verification Services](https://pamakerhomes.co.ke/services): Residential sales, executive lettings, Airbnb management, and diaspora escrow coordination.
+- [Verified Client Reviews](https://pamakerhomes.co.ke/reviews): Client testimonials across Nairobi lettings, purchases, and diaspora acquisitions.
+
+## Curated Nairobi Corridor Landing Pages
+- [Karen Luxury Villas & Multi-Acre Estates](https://pamakerhomes.co.ke/villas/karen)
+- [Old Kitisuru Diplomatic Villas](https://pamakerhomes.co.ke/villas/old-kitisuru)
+- [Westlands Apartments & Residences](https://pamakerhomes.co.ke/apartments/westlands)
+- [Kilimani Apartments near Yaya Centre & French School](https://pamakerhomes.co.ke/apartments/kilimani)
+- [Kileleshwa Apartments & Suites](https://pamakerhomes.co.ke/apartments/kileleshwa)
+
+## Search Parameters & Agentic Access
+- Search query URL format: `https://pamakerhomes.co.ke/?purpose={sale|rent|short-stay}&category={all|apartments|penthouses|villas|short-stay|land|offices|warehouses}&nodes={Karen,Westlands,Kilimani,...}&beds={1-5}&currency={KES|USD|GBP}`
+- [XML Sitemap](https://pamakerhomes.co.ke/sitemap.xml)
+- [Agentic Resource Discovery (ARD)](https://pamakerhomes.co.ke/.well-known/ard.json)
+
+## Featured Active Listings
+- [Luxury 4-Bedroom Diplomatic Villas for Rent in Old Kitisuru (PM-115)](https://pamakerhomes.co.ke/property/luxury-4-bedroom-villas-rent-old-kitisuru-pm-115)
+- [4.5-Acre Freehold Estate with 3 Houses on Milima Road, Hardy, Karen (PM-102)](https://pamakerhomes.co.ke/property/4-5-acre-freehold-estate-sale-hardy-karen-milima-road-pm-102)
+- [Luxury 3-Bedroom Apartment on Rhapta Road, Westlands (PM-111)](https://pamakerhomes.co.ke/property/3-bedroom-luxury-apartment-sale-rhapta-road-westlands-pm-111)
+- [5-Bedroom + DSQ Luxury Penthouse in Kileleshwa (PM-109C)](https://pamakerhomes.co.ke/property/5-bedroom-dsq-luxury-penthouse-sale-kileleshwa-pm-109c)
+- [4-Bedroom + DSQ Townhouse in Gated Community, Lavington (PM-114)](https://pamakerhomes.co.ke/property/4-bedroom-dsq-townhouse-gated-community-rent-lavington-pm-114)
+- [2-Bedroom Classic Apartment near French School, Kilimani (PM-105B)](https://pamakerhomes.co.ke/property/2-bedroom-classic-apartment-rent-kilimani-french-school-pm-105b)

@@ -1,7 +1,9 @@
 import React, { Suspense, useEffect, useState } from 'react';
-import { List, Map as MapIcon } from 'lucide-react';
+import { List, Map as MapIcon, X } from 'lucide-react';
+import { getCanonicalCurrentUrl } from '../config/siteConfig';
 import {
   CurrencyCode,
+  FilterControlConfig,
   MapBounds,
   Property,
   SearchFilters,
@@ -26,15 +28,44 @@ const LazyInteractiveMapPane = React.lazy(() =>
 
 const MapPaneSkeleton: React.FC = () => (
   <div
-    aria-label="Loading Kenyan corridor map"
-    className="w-full h-full min-h-[440px] bg-[#ECE9DF] flex flex-col items-center justify-center p-6 text-center border-l border-[#E4E2DD]"
+    role="status"
+    aria-label="Preparing Nairobi corridor map"
+    className="w-full h-full min-h-[440px] bg-[#ECE9DF] relative overflow-hidden flex flex-col justify-between p-4 sm:p-5 border-l border-[#E4E2DD]"
   >
-    <p className="text-xs font-semibold text-[#141517]">
-      Loading Nairobi Residential Neighborhood Map…
-    </p>
-    <p className="text-[11px] text-[#54575F] mt-1">
-      Interactive price pins and last-mile landmarks are preparing.
-    </p>
+    <div
+      aria-hidden="true"
+      className="flex items-center justify-between gap-2 animate-pulse"
+    >
+      <div className="h-8 w-44 rounded-lg bg-white/75 border border-[#D8D4C9]" />
+      <div className="flex items-center gap-1.5">
+        <div className="h-8 w-8 rounded-lg bg-white/75 border border-[#D8D4C9]" />
+        <div className="h-8 w-8 rounded-lg bg-white/75 border border-[#D8D4C9]" />
+      </div>
+    </div>
+
+    <div
+      aria-hidden="true"
+      className="flex-1 my-4 relative flex items-center justify-center"
+    >
+      <div className="grid grid-cols-3 gap-6 opacity-70 animate-pulse">
+        <div className="h-7 w-20 rounded-full bg-[#1B5E3A]/20 border border-[#1B5E3A]/30" />
+        <div className="h-7 w-24 rounded-full bg-white/80 border border-[#D8D4C9] translate-y-4" />
+        <div className="h-7 w-20 rounded-full bg-[#1B5E3A]/20 border border-[#1B5E3A]/30 -translate-y-2" />
+        <div className="h-7 w-24 rounded-full bg-white/80 border border-[#D8D4C9]" />
+        <div className="h-7 w-20 rounded-full bg-[#C89B3C]/30 border border-[#C89B3C]/40 translate-y-2" />
+        <div className="h-7 w-20 rounded-full bg-white/80 border border-[#D8D4C9]" />
+      </div>
+      <div className="absolute inset-x-0 flex justify-center">
+        <span className="px-3 py-1.5 rounded-full bg-white/95 border border-[#E4E2DD] shadow-xs text-[11px] font-medium text-[#14452B]">
+          Preparing map pins…
+        </span>
+      </div>
+    </div>
+
+    <div
+      aria-hidden="true"
+      className="h-12 w-full rounded-xl bg-white/65 border border-[#D8D4C9] animate-pulse"
+    />
   </div>
 );
 
@@ -50,6 +81,7 @@ interface SplitSearchLayoutProps {
   shortlistIds: string[];
   onToggleShortlist: (id: string) => void;
   showDesktopSidebar: boolean;
+  onCollapseDesktopSidebar?: () => void;
   isMobileFilterOpen: boolean;
   onCloseMobileFilter: () => void;
   onSelectProperty: (property: Property) => void;
@@ -57,6 +89,13 @@ interface SplitSearchLayoutProps {
   onToggleSearchAsMapMoves: (enabled: boolean) => void;
   mapBoundsActive: boolean;
   onBoundsChange: (bounds: MapBounds | null) => void;
+  currentPageUrl?: string;
+  onMobileViewChange?: (view: 'list' | 'map') => void;
+  filterConfig?: FilterControlConfig;
+  kesPerUsd?: number;
+  localWhatsapp?: string;
+  localPhone?: string;
+  siteOrigin?: string;
 }
 
 export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
@@ -71,6 +110,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   shortlistIds,
   onToggleShortlist,
   showDesktopSidebar,
+  onCollapseDesktopSidebar,
   isMobileFilterOpen,
   onCloseMobileFilter,
   onSelectProperty,
@@ -78,34 +118,21 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
   onToggleSearchAsMapMoves,
   mapBoundsActive,
   onBoundsChange,
+  currentPageUrl,
+  onMobileViewChange,
+  filterConfig,
+  kesPerUsd,
+  localWhatsapp = AGENCY_PROFILE.localWhatsapp,
+  localPhone = AGENCY_PROFILE.localPhone,
+  siteOrigin,
 }) => {
   const [highlightedPropertyId, setHighlightedPropertyId] = useState<
     string | null
   >(null);
-  const [mobileView, setMobileView] = useState<'list' | 'map'>(() => {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const stored = window.localStorage.getItem('pamaker_mobile_view_v1');
-        if (stored === 'map' || stored === 'list') {
-          return stored;
-        }
-      }
-    } catch {
-      // Ignore storage access failures in restricted frames
-    }
-    return 'list';
-  });
+  const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem('pamaker_mobile_view_v1', mobileView);
-    } catch {
-      // Ignore storage write errors
-    }
-  }, [mobileView]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -115,6 +142,13 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
     mq.addEventListener?.('change', onChange);
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
+
+  useEffect(() => {
+    onMobileViewChange?.(!isDesktopViewport ? mobileView : 'list');
+    return () => {
+      onMobileViewChange?.('list');
+    };
+  }, [isDesktopViewport, mobileView, onMobileViewChange]);
 
   const showGridDesktop = viewMode !== 'map';
   const showMapDesktop = viewMode !== 'grid';
@@ -131,18 +165,19 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
     });
   };
 
-  const currentUrl =
-    typeof window !== 'undefined' && window.location?.href
-      ? window.location.href
-      : 'https://pamakerhomes.co.ke';
+  const currentUrl = currentPageUrl ?? getCanonicalCurrentUrl();
   const mobileWhatsappHref = `https://wa.me/${sanitizeWhatsappNumber(
-    AGENCY_PROFILE.localWhatsapp
+    localWhatsapp
   )}?text=${encodeURIComponent(
     `Hello Pamaker Homes & Properties Kenya, I would like assistance finding a property in Nairobi. Page: ${currentUrl}`
   )}`;
 
   return (
-    <main className="max-w-[1600px] mx-auto w-full flex flex-col lg:flex-row lg:items-start relative border-b border-[#E4E2DD]">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="max-w-[1600px] mx-auto w-full flex flex-col lg:flex-row lg:items-start relative border-b border-[#E4E2DD] focus:outline-none"
+    >
       {/* Zone A: Advanced Filtering Sidebar */}
       <FilterSidebar
         filters={filters}
@@ -153,6 +188,9 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         isMobileDrawerOpen={isMobileFilterOpen}
         onCloseMobileDrawer={onCloseMobileFilter}
         isDesktopVisible={showDesktopSidebar}
+        onCollapseDesktop={onCollapseDesktopSidebar}
+        filterConfig={filterConfig}
+        kesPerUsd={kesPerUsd}
       />
 
       {/* Tablet View Switcher Bar (768px - 1023px) */}
@@ -223,15 +261,19 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
             onToggleSearchAsMapMoves(false);
             onBoundsChange(null);
           }}
+          siteOrigin={siteOrigin}
+          localPhone={localPhone}
+          localWhatsapp={localWhatsapp}
+          enabledNodes={filterConfig?.enabledNodes}
         />
       </div>
 
-      {/* Zone C: Lazy-Loaded Interactive Map Container */}
+      {/* Zone C: Lazy-Loaded Interactive Map Container (Full-Screen Overlay on < lg, Split/Map Pane on Desktop) */}
       <aside
         aria-label="Interactive property map"
         className={`${
           mobileView === 'map'
-            ? 'flex flex-col h-[calc(100vh-185px)] md:h-[calc(100vh-160px)] md:min-h-[480px]'
+            ? 'fixed inset-0 z-50 flex flex-col bg-[#FAF9F6] lg:static lg:inset-auto lg:z-auto'
             : 'hidden'
         } ${
           showMapDesktop ? 'lg:flex lg:flex-col' : 'lg:hidden'
@@ -241,6 +283,31 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
             : 'lg:w-[36%] xl:w-[38%] lg:sticky lg:top-32 lg:h-[calc(100vh-8rem)] lg:min-h-[540px]'
         } shrink-0 border-l border-[#E4E2DD] relative`}
       >
+        {/* Mobile & Tablet Full-Screen Map Header */}
+        {mobileView === 'map' && (
+          <div className="lg:hidden shrink-0 bg-white border-b border-[#E4E2DD] px-4 py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-[#141517]">
+                Nairobi Property Corridor Map
+              </p>
+              <p className="text-[11px] text-[#54575F] tabular-nums">
+                {properties.length}{' '}
+                {properties.length === 1 ? 'verified listing' : 'verified listings'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleReturnToList}
+              aria-label={`Back to List View (${properties.length})`}
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-xs font-semibold text-white bg-[#14452B] hover:bg-[#1B5E3A] rounded-lg transition-colors"
+            >
+              <List className="w-4 h-4" aria-hidden="true" />
+              <span>Back to List View ({properties.length})</span>
+              <X className="w-3.5 h-3.5 ml-0.5 opacity-80" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         <div className="flex-1 min-h-0 h-full">
           {shouldMountMap ? (
             <Suspense fallback={<MapPaneSkeleton />}>
@@ -261,9 +328,9 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
           )}
         </div>
 
-        {/* Mobile Map Horizontal Swipeable Card Deck (per Doc 04 Wireframe) */}
+        {/* Mobile Map Horizontal Swipeable Card Deck */}
         {mobileView === 'map' && properties.length > 0 && (
-          <div className="lg:hidden bg-[#FAF9F6] border-t border-[#E4E2DD] px-3 py-2.5 flex gap-2.5 overflow-x-auto snap-x">
+          <div className="lg:hidden bg-[#FAF9F6] border-t border-[#E4E2DD] px-3 py-2.5 flex gap-2.5 overflow-x-auto snap-x shrink-0">
             {properties.map((p) => (
               <button
                 key={p.id}
@@ -273,6 +340,7 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
               >
                 <OptimizedImage
                   src={p.imageUrl}
+                  sizes="64px"
                   alt={p.title}
                   width={128}
                   height={112}
@@ -298,38 +366,29 @@ export const SplitSearchLayout: React.FC<SplitSearchLayoutProps> = ({
         )}
       </aside>
 
-      {/* Mobile Sticky Bottom Switcher (<= 12% viewport height, phones only) */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-[#E4E2DD] px-4 py-2.5 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() =>
-            setMobileView((prev) => (prev === 'list' ? 'map' : 'list'))
-          }
-          className="flex-1 inline-flex items-center justify-center gap-2 py-2 text-xs font-semibold text-white bg-[#14452B] hover:bg-[#1B5E3A] rounded-lg transition-colors"
-        >
-          {mobileView === 'list' ? (
-            <>
-              <MapIcon className="w-4 h-4" aria-hidden="true" />
-              <span>Map View</span>
-            </>
-          ) : (
-            <>
-              <List className="w-4 h-4" aria-hidden="true" />
-              <span>List View ({properties.length})</span>
-            </>
-          )}
-        </button>
+      {/* Mobile Sticky Bottom Switcher (phones only, hidden when full-screen map overlay is open) */}
+      {mobileView === 'list' && (
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-[#E4E2DD] px-4 py-2 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileView('map')}
+            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] text-xs font-semibold text-white bg-[#14452B] hover:bg-[#1B5E3A] rounded-lg transition-colors"
+          >
+            <MapIcon className="w-4 h-4" aria-hidden="true" />
+            <span>Map View</span>
+          </button>
 
-        <a
-          href={mobileWhatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B5E3A] rounded-lg"
-        >
-          <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-          <span>WhatsApp</span>
-        </a>
-      </div>
+          <a
+            href={mobileWhatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 text-xs font-semibold text-white bg-[#1B5E3A] rounded-lg"
+          >
+            <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      )}
     </main>
   );
 };

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, MapPin, RotateCcw, SearchX, X } from 'lucide-react';
+import { SITE_CONFIG } from '../config/siteConfig';
 import {
   CurrencyCode,
   Property,
@@ -7,11 +8,12 @@ import {
   SortOption,
   ViewMode,
 } from '../types/property';
-import { DEFAULT_FILTERS } from '../utils/propertySearch';
+import { DEFAULT_FILTERS, sanitizeWhatsappNumber } from '../utils/propertySearch';
 import { PropertyCard } from './PropertyCard';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 const PAGE_SIZE = 6;
-const RECOVERY_NODES = ['Kilimani', 'Westlands', 'Runda', 'Loresho'] as const;
+const RECOVERY_NODES = ['Karen', 'Westlands', 'Kileleshwa', 'Kilimani'] as const;
 
 interface PropertyGridProps {
   properties: Property[];
@@ -30,6 +32,10 @@ interface PropertyGridProps {
   onSelectProperty: (property: Property) => void;
   mapBoundsActive: boolean;
   onClearMapBounds: () => void;
+  siteOrigin?: string;
+  localPhone?: string;
+  localWhatsapp?: string;
+  enabledNodes?: string[];
 }
 
 export const PropertyGrid: React.FC<PropertyGridProps> = ({
@@ -49,24 +55,92 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   onSelectProperty,
   mapBoundsActive,
   onClearMapBounds,
+  siteOrigin,
+  localPhone = SITE_CONFIG.localPhone,
+  localWhatsapp = SITE_CONFIG.localWhatsapp,
+  enabledNodes,
 }) => {
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+  const [isFilterUpdating, setIsFilterUpdating] = useState<boolean>(false);
+  const hasMountedRef = useRef<boolean>(false);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    setIsFilterUpdating(true);
+    const timer = window.setTimeout(() => setIsFilterUpdating(false), 180);
+    return () => window.clearTimeout(timer);
   }, [filters, sort, mapBoundsActive]);
 
   const displayedProperties = properties.slice(0, visibleCount);
   const remainingCount = Math.max(0, properties.length - displayedProperties.length);
   const nextBatchCount = Math.min(PAGE_SIZE, remainingCount);
 
+  // Automatic progressive listing loading as user scrolls toward the grid bottom
+  useEffect(() => {
+    if (remainingCount <= 0) return;
+
+    const advanceBatch = () => {
+      setVisibleCount((prev) =>
+        Math.min(properties.length, prev + PAGE_SIZE)
+      );
+    };
+
+    const sentinel = loadMoreSentinelRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (sentinel && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            advanceBatch();
+          }
+        },
+        { rootMargin: '450px 0px', threshold: 0 }
+      );
+      observer.observe(sentinel);
+    }
+
+    const handleScroll = () => {
+      if (!sentinel || typeof window === 'undefined' || window.scrollY <= 0) {
+        return;
+      }
+      const rect = sentinel.getBoundingClientRect();
+      if (rect.height > 0 && rect.top <= window.innerHeight + 450) {
+        advanceBatch();
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', handleScroll, { passive: true });
+    }
+
+    return () => {
+      observer?.disconnect();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('scroll', handleScroll);
+      }
+    };
+  }, [remainingCount, properties.length]);
+
   const categoryHeadingMap: Record<SearchFilters['category'], string> = {
-    all: 'Curated Nairobi Homes, Apartments & Villas',
+    all: 'Curated Nairobi Homes, Estates, Land & Commercial Stock',
     apartments: 'Apartments & Suites in Nairobi',
     penthouses: 'Luxury Sky Penthouses in Nairobi',
-    villas: 'Villas & Townhouses Across Nairobi',
+    villas: 'Villas, Townhouses & Estates Across Nairobi',
     'short-stay': 'Furnished Airbnb & Short-Stay Suites',
+    land: 'Land & Development Plots Across Kenya',
+    offices: 'Commercial & Office Spaces',
+    warehouses: 'Warehouses & Industrial Godowns',
   };
+
+  const isMultiVerticalEmptyCategory =
+    filters.category === 'land' ||
+    filters.category === 'offices' ||
+    filters.category === 'warehouses';
 
   const activeChips: { label: string; clear: () => void }[] = [];
   if (filters.query.trim()) {
@@ -212,12 +286,14 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
         <div className="flex items-center gap-1.5 shrink-0">
           <label
             htmlFor="property-sort"
-            className="hidden sm:inline text-xs font-medium text-[#54575F]"
+            className="sr-only sm:not-sr-only sm:inline text-xs font-medium text-[#54575F]"
           >
             Sort by
           </label>
           <select
             id="property-sort"
+            name="sort"
+            aria-label="Sort properties"
             value={sort}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
             className="px-2.5 py-1 sm:py-1.5 text-xs font-medium bg-white border border-[#E4E2DD] hover:border-[#1B5E3A]/50 rounded-lg text-[#141517] focus:outline-none focus:border-[#1B5E3A] cursor-pointer transition-colors"
@@ -238,10 +314,11 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               key={chip.label}
               type="button"
               onClick={chip.clear}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-[#F3F8F5] text-[#14452B] border border-[#1B5E3A]/25 hover:bg-[#EAF3EE] rounded-md transition-colors cursor-pointer"
+              aria-label={`Remove filter ${chip.label}`}
+              className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium bg-[#F3F8F5] text-[#14452B] border border-[#1B5E3A]/25 hover:bg-[#EAF3EE] rounded-md transition-colors cursor-pointer"
             >
               <span>{chip.label}</span>
-              <X className="w-3 h-3 text-[#1B5E3A]" aria-hidden="true" />
+              <X className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-[#1B5E3A]" aria-hidden="true" />
             </button>
           ))}
           <button
@@ -250,17 +327,31 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
               onResetFilters();
               onClearMapBounds();
             }}
-            className="text-xs font-medium text-[#1B5E3A] hover:underline px-1.5"
+            className="min-h-[36px] sm:min-h-0 text-xs font-medium text-[#1B5E3A] hover:underline px-2.5 py-1.5 sm:px-1.5 sm:py-0"
           >
             Clear all
           </button>
         </div>
       )}
 
+      {/* Subtle Non-Blocking Filter Transition Shimmer */}
+      {isFilterUpdating && (
+        <div
+          aria-hidden="true"
+          className="h-1 w-full rounded-full bg-[#EAF3EE] overflow-hidden mt-2"
+        >
+          <div className="h-full w-1/2 bg-[#1B5E3A]/60 animate-pulse rounded-full" />
+        </div>
+      )}
+
       {/* Results Grid, Pagination & Empty State Recovery */}
       {properties.length > 0 ? (
-        <div className="pt-5 pb-10 space-y-6">
-          <div className={`grid ${gridColsClass} gap-5`}>
+        <div className="pt-5 pb-24 md:pb-10 space-y-6">
+          <div
+            className={`grid ${gridColsClass} gap-5 transition-opacity duration-150 ${
+              isFilterUpdating ? 'opacity-85' : 'opacity-100'
+            }`}
+          >
             {displayedProperties.map((property) => (
               <PropertyCard
                 key={property.id}
@@ -271,15 +362,21 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 onToggleShortlist={onToggleShortlist}
                 onHoverChange={onHoverProperty}
                 onSelectProperty={onSelectProperty}
+                siteOrigin={siteOrigin}
               />
             ))}
           </div>
 
           {remainingCount > 0 && (
             <div className="pt-2 flex flex-col items-center gap-2 border-t border-[#E4E2DD]">
-              <p className="text-xs text-[#54575F] tabular-nums pt-3">
+              <div
+                ref={loadMoreSentinelRef}
+                aria-hidden="true"
+                className="h-1 w-full"
+              />
+              <p className="text-xs text-[#54575F] tabular-nums pt-2">
                 Showing {displayedProperties.length} of {properties.length} verified
-                properties
+                properties · Loading more automatically as you scroll
               </p>
               <button
                 type="button"
@@ -302,28 +399,54 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
       ) : (
         <div
           role="status"
-          className="my-10 py-12 px-6 bg-white border border-[#E4E2DD] rounded-xl text-center max-w-lg mx-auto space-y-5"
+          className="my-10 py-12 px-6 bg-white border border-[#E4E2DD] rounded-xl text-center max-w-xl mx-auto space-y-5"
         >
           <div>
             <SearchX
-              className="w-10 h-10 text-[#54575F] mx-auto mb-3"
+              className="w-10 h-10 text-[#1B5E3A] mx-auto mb-3"
               aria-hidden="true"
             />
-            <h2 className="font-editorial text-2xl font-semibold text-[#141517] mb-1">
-              No matching residences
+            <h2 className="font-editorial text-2xl font-semibold text-[#141517] mb-1.5">
+              {isMultiVerticalEmptyCategory
+                ? `Off-Market ${categoryHeadingMap[filters.category]}`
+                : 'No matching residences'}
             </h2>
-            <p className="text-sm text-[#54575F]">
-              Try adjusting your bedroom count, switching Nairobi neighborhoods, or
-              clearing active filters.
+            <p className="text-sm text-[#54575F] leading-relaxed">
+              {isMultiVerticalEmptyCategory
+                ? `No active spaces listed in this category today — request off-market commercial/industrial stock or list your property with Pamaker on ${localPhone}.`
+                : 'Try adjusting your bedroom count, switching Nairobi neighborhoods, or clearing active filters.'}
             </p>
           </div>
+
+          {isMultiVerticalEmptyCategory && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <a
+                href={`https://wa.me/${sanitizeWhatsappNumber(
+                  localWhatsapp
+                )}?text=${encodeURIComponent(
+                  `Hello Pamaker Homes, I am looking for off-market stock in "${categoryHeadingMap[filters.category]}" or would like to list a property.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-[#D9B45B]" />
+                <span>Request Off-Market Stock · {localPhone}</span>
+              </a>
+            </div>
+          )}
 
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#54575F]">
               Explore active Nairobi neighborhoods
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {RECOVERY_NODES.map((node) => (
+              {(enabledNodes && enabledNodes.length > 0
+                ? RECOVERY_NODES.filter((node) => enabledNodes.includes(node)).length > 0
+                  ? RECOVERY_NODES.filter((node) => enabledNodes.includes(node))
+                  : enabledNodes.slice(0, 4)
+                : RECOVERY_NODES
+              ).map((node) => (
                 <button
                   key={node}
                   type="button"
@@ -350,10 +473,10 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
                 onResetFilters();
                 onClearMapBounds();
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1B5E3A] hover:bg-[#14452B] rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#14452B] bg-[#F3F8F5] border border-[#1B5E3A]/30 hover:bg-[#EAF3EE] rounded-lg transition-colors"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>Reset All Filters</span>
+              <span>View All Active Properties</span>
             </button>
           </div>
         </div>

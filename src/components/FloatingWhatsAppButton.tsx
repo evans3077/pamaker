@@ -1,16 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Globe2, Home, X } from 'lucide-react';
-import { SITE_CONFIG } from '../config/siteConfig';
-import { Property } from '../types/property';
+import { getCanonicalCurrentUrl, SITE_CONFIG } from '../config/siteConfig';
+import { DeskControlConfig, Property } from '../types/property';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FloatingWhatsAppButtonProps {
   activeProperty?: Property | null;
+  currentPageUrl?: string;
+  hideOnMobile?: boolean;
+  hasBottomBar?: boolean;
+  desks?: DeskControlConfig;
 }
 
 export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
   activeProperty = null,
+  currentPageUrl,
+  hideOnMobile = false,
+  hasBottomBar = false,
+  desks,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,13 +53,18 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
     };
   }, [isOpen]);
 
-  const primaryWa = sanitizeWhatsappNumber(SITE_CONFIG.localWhatsapp);
-  const diasporaWa = sanitizeWhatsappNumber(SITE_CONFIG.diasporaWhatsapp);
+  const localPhone = desks?.localPhone ?? SITE_CONFIG.localPhone;
+  const diasporaPhone = desks?.diasporaPhone ?? SITE_CONFIG.diasporaPhone;
+  const primaryWa = sanitizeWhatsappNumber(
+    desks?.localWhatsapp ?? SITE_CONFIG.localWhatsapp
+  );
+  const diasporaWa = sanitizeWhatsappNumber(
+    desks?.diasporaWhatsapp ?? SITE_CONFIG.diasporaWhatsapp
+  );
+  const slaMinutes =
+    desks?.responseSlaMinutes ?? SITE_CONFIG.responseSlaMinutes;
 
-  const currentUrl =
-    typeof window !== 'undefined' && window.location?.href
-      ? window.location.href
-      : 'https://pamakerhomes.co.ke';
+  const currentUrl = currentPageUrl ?? getCanonicalCurrentUrl();
 
   const contextSuffix = activeProperty
     ? ` regarding ${activeProperty.refCode} (${activeProperty.title} in ${activeProperty.locationNode}).`
@@ -65,10 +78,17 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
     `Hello Pamaker Homes Investment & Diaspora Desk, I would like advisory insights${contextSuffix} Page: ${currentUrl}`
   )}`;
 
+  const visibilityClass =
+    hideOnMobile || Boolean(activeProperty)
+      ? 'hidden lg:flex'
+      : hasBottomBar
+      ? 'hidden md:flex'
+      : 'flex';
+
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-[68px] right-4 md:bottom-6 md:right-6 z-40 flex flex-col items-end gap-2.5 no-print"
+      className={`fixed bottom-4 right-3 md:bottom-6 md:right-6 z-40 flex-col items-end gap-2.5 no-print ${visibilityClass}`}
     >
       {isOpen && (
         <div
@@ -88,7 +108,7 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
                   Chat on WhatsApp
                 </p>
                 <p className="text-[11px] text-[#D9E7DF] mt-0.5">
-                  Typically replies in ~14 mins
+                  Typically replies in ~{slaMinutes} mins
                 </p>
               </div>
             </div>
@@ -130,7 +150,7 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
                   Viewings, sales &amp; rentals
                 </span>
                 <span className="block text-xs font-mono font-semibold text-[#1B5E3A] mt-0.5 tabular-nums">
-                  {SITE_CONFIG.localPhone}
+                  {localPhone}
                 </span>
               </span>
             </a>
@@ -158,7 +178,7 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
                   Remote buyers &amp; investment advisory
                 </span>
                 <span className="block text-xs font-mono font-semibold text-[#1B5E3A] mt-0.5 tabular-nums">
-                  {SITE_CONFIG.diasporaPhone}
+                  {diasporaPhone}
                 </span>
               </span>
             </a>

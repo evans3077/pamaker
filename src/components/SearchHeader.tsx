@@ -12,7 +12,12 @@ import {
   X,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/siteConfig';
-import { AppPage, CurrencyCode, ViewMode } from '../types/property';
+import {
+  AppPage,
+  CurrencyCode,
+  DeskControlConfig,
+  ViewMode,
+} from '../types/property';
 import { KENYAN_NODES, LANDMARK_ANCHORS } from '../data/properties';
 import { APP_PAGES } from '../utils/navigation';
 import { sanitizeWhatsappNumber } from '../utils/propertySearch';
@@ -23,16 +28,20 @@ interface TopNavHeaderProps {
   activePage: AppPage;
   onOpenBooking: () => void;
   onOpenListProperty: () => void;
+  desks?: DeskControlConfig;
 }
 
 export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   activePage,
   onOpenBooking,
   onOpenListProperty,
+  desks,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const localPhone = desks?.localPhone ?? SITE_CONFIG.localPhone;
+  const localWhatsapp = desks?.localWhatsapp ?? SITE_CONFIG.localWhatsapp;
   const primaryWaHref = `https://wa.me/${sanitizeWhatsappNumber(
-    SITE_CONFIG.localWhatsapp
+    localWhatsapp
   )}?text=${encodeURIComponent(
     'Hello Pamaker Homes & Properties Kenya, I would like to inquire about Nairobi property opportunities.'
   )}`;
@@ -101,7 +110,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden p-1.5 text-[#141517] border border-[#E4E2DD] rounded-lg bg-white"
+            className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#141517] border border-[#E4E2DD] rounded-lg bg-white"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -142,7 +151,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             className="flex items-center gap-2 w-full text-left px-3 py-2.5 text-sm font-semibold text-[#1B5E3A] hover:bg-[#F2F0EB] rounded-lg"
           >
             <WhatsAppIcon className="w-4 h-4 text-[#1B5E3A]" />
-            <span>WhatsApp · {SITE_CONFIG.localPhone}</span>
+            <span>WhatsApp · {localPhone}</span>
           </a>
           <button
             type="button"
@@ -229,6 +238,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
             />
             <input
               id="kenya-location-search"
+              name="q"
               type="text"
               value={query}
               onFocus={() => setShowSuggestions(true)}
@@ -242,7 +252,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
                 type="button"
                 aria-label="Clear search query"
                 onClick={() => onQueryChange('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#54575F] hover:text-[#141517] p-0.5"
+                className="absolute right-0 top-1/2 -translate-y-1/2 text-[#54575F] hover:text-[#141517] min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
