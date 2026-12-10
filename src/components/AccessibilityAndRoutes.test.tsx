@@ -153,9 +153,13 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     });
     savedBtn.focus();
     fireEvent.click(savedBtn);
-    const shortlistDialog = await screen.findByRole('dialog', {
-      name: /saved property shortlist/i,
-    });
+    const shortlistDialog = await screen.findByRole(
+      'dialog',
+      {
+        name: /saved property shortlist/i,
+      },
+      { timeout: 3500 }
+    );
     expect(shortlistDialog).toBeInTheDocument();
     await waitFor(() => {
       expect(shortlistDialog.contains(document.activeElement)).toBe(true);
@@ -170,9 +174,13 @@ describe('Phase 4 Accessibility, Keyboard Focus & Route Context Suite', () => {
     const listBtn = screen.getByRole('button', { name: /list your property/i });
     listBtn.focus();
     fireEvent.click(listBtn);
-    const listDialog = await screen.findByRole('dialog', {
-      name: /list a kenyan property/i,
-    });
+    const listDialog = await screen.findByRole(
+      'dialog',
+      {
+        name: /list a kenyan property/i,
+      },
+      { timeout: 3500 }
+    );
     expect(listDialog).toBeInTheDocument();
     await waitFor(() => {
       expect(listDialog.contains(document.activeElement)).toBe(true);

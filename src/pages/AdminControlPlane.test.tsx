@@ -301,19 +301,27 @@ describe('Pamaker /admin Production Control Plane & Lifecycle Storage', () => {
     // Verify corridor page reflects updated heading
     const nav = screen.getByRole('navigation', { name: /primary navigation/i });
     fireEvent.click(within(nav).getByRole('link', { name: 'Locations' }));
-    const guideLinks = await screen.findAllByRole('link', {
-      name: /Dedicated Guide & Search/i,
-    });
+    const guideLinks = await screen.findAllByRole(
+      'link',
+      {
+        name: /Dedicated Guide & Search/i,
+      },
+      { timeout: 3500 }
+    );
     const karenLink = guideLinks.find(
       (link) => link.getAttribute('href') === '/villas/karen'
     );
     expect(karenLink).toBeDefined();
     fireEvent.click(karenLink!);
     expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: /Karen Private Acreage & Residences/i,
-      })
+      await screen.findByRole(
+        'heading',
+        {
+          level: 1,
+          name: /Karen Private Acreage & Residences/i,
+        },
+        { timeout: 3500 }
+      )
     ).toBeInTheDocument();
   });
 

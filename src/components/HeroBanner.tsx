@@ -34,6 +34,7 @@ import {
   createDefaultSiteControlConfig,
   DEFAULT_HERO_SLIDE_IDS,
 } from '../utils/siteControlStorage';
+import { getSortedResponsiveVariants } from '../data/listingAssets';
 import { preloadImageUrls } from '../utils/imagePreload';
 import { OptimizedImage } from './OptimizedImage';
 
@@ -107,6 +108,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  const [isSmOrLarger, setIsSmOrLarger] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(min-width: 640px)').matches;
+  });
+  const [isLgOrLarger, setIsLgOrLarger] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(min-width: 1024px)').matches;
   });
 
   const [hasInteractedWithCarousel, setHasInteractedWithCarousel] = useState(false);
@@ -200,11 +209,26 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const smMq = window.matchMedia('(min-width: 640px)');
+    const lgMq = window.matchMedia('(min-width: 1024px)');
+    setPrefersReducedMotion(reducedMq.matches);
+    setIsSmOrLarger(smMq.matches);
+    setIsLgOrLarger(lgMq.matches);
+
+    const onReducedChange = (e: MediaQueryListEvent) =>
+      setPrefersReducedMotion(e.matches);
+    const onSmChange = (e: MediaQueryListEvent) => setIsSmOrLarger(e.matches);
+    const onLgChange = (e: MediaQueryListEvent) => setIsLgOrLarger(e.matches);
+
+    reducedMq.addEventListener?.('change', onReducedChange);
+    smMq.addEventListener?.('change', onSmChange);
+    lgMq.addEventListener?.('change', onLgChange);
+    return () => {
+      reducedMq.removeEventListener?.('change', onReducedChange);
+      smMq.removeEventListener?.('change', onSmChange);
+      lgMq.removeEventListener?.('change', onLgChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -317,18 +341,44 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const tertiaryImage =
     featuredProperty.images[2] ?? secondaryImage ?? featuredProperty.images[0];
 
-  // Only warm the next hero slide after user interaction or on desktop viewport idle,
-  // never competing with the active mobile LCP image on initial load.
+  // Warm the next hero slide's responsive WebP variant after user interaction or brief idle
+  // without downloading full 1080w masters or competing with first-paint LCP.
   useEffect(() => {
     if (heroSlides.length <= 1) return;
-    if (!hasInteractedWithCarousel) return;
 
-    const nextIdx = (safeSlideIndex + 1) % heroSlides.length;
-    const nextSlide = heroSlides[nextIdx];
-    if (nextSlide?.imageUrl) {
-      preloadImageUrls([nextSlide.imageUrl]);
+    const warmNextSlide = () => {
+      const nextIdx = (safeSlideIndex + 1) % heroSlides.length;
+      const nextProp = heroSlides[nextIdx]?.property;
+      if (!nextProp) return;
+
+      const pickResponsive = (rawUrl: string | undefined): string | undefined => {
+        if (!rawUrl) return undefined;
+        const variants = getSortedResponsiveVariants(rawUrl);
+        if (variants.length === 0) return rawUrl;
+        const targetWidth = isSmOrLarger ? 640 : 480;
+        const matched =
+          variants.find((v) => v.width >= targetWidth) ?? variants[0];
+        return matched?.url ?? rawUrl;
+      };
+
+      const urls: Array<string | undefined> = [pickResponsive(nextProp.imageUrl)];
+      if (isSmOrLarger && nextProp.images[1]?.url) {
+        urls.push(pickResponsive(nextProp.images[1].url));
+      }
+      if (isLgOrLarger && nextProp.images[2]?.url) {
+        urls.push(pickResponsive(nextProp.images[2].url));
+      }
+      preloadImageUrls(urls);
+    };
+
+    if (hasInteractedWithCarousel) {
+      warmNextSlide();
+      return;
     }
-  }, [hasInteractedWithCarousel, heroSlides, safeSlideIndex]);
+
+    const idleTimer = window.setTimeout(warmNextSlide, 1800);
+    return () => window.clearTimeout(idleTimer);
+  }, [hasInteractedWithCarousel, heroSlides, isLgOrLarger, isSmOrLarger, safeSlideIndex]);
 
   const visibleIntentTabs = useMemo(() => {
     if (!filterConfig) return INTENT_TABS;
@@ -425,8 +475,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="absolute inset-0 transition-opacity duration-300 overflow-hidden"
         >
           {activeSlide && !failedImages[activeSlide.id] ? (
-            <div className="w-full h-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[2px] bg-[#141517]">
-              <div className="relative w-full h-full overflow-hidden">
+            <div className="w-full h-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 bg-[#141517]">
+              <div className="relative w-full h-full overflow-hidden bg-[#1A211D]">
                 <OptimizedImage
                   src={activeSlide.imageUrl}
                   sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 34vw"
@@ -447,7 +497,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 />
               </div>
               {secondaryImage && (
-                <div className="hidden sm:block relative w-full h-full overflow-hidden">
+                <div className="hidden sm:block relative h-full overflow-hidden bg-[#1A211D] sm:-ml-12 sm:w-[calc(100%+3rem)] z-[1] sm:[mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_100%)] sm:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_100%)]">
                   <OptimizedImage
                     src={secondaryImage.url}
                     sizes="(max-width: 1023px) 50vw, 33vw"
@@ -455,14 +505,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     width={800}
                     height={800}
                     referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
+                    loading={isSmOrLarger ? 'eager' : 'lazy'}
+                    decoding={isSmOrLarger ? 'sync' : 'async'}
+                    fetchPriority={isSmOrLarger ? 'high' : undefined}
                     className="w-full h-full object-cover object-center lg:transition-transform lg:duration-700 lg:ease-out lg:group-hover/stage:scale-[1.02]"
                   />
                 </div>
               )}
               {tertiaryImage && (
-                <div className="hidden lg:block relative w-full h-full overflow-hidden">
+                <div className="hidden lg:block relative h-full overflow-hidden bg-[#1A211D] lg:-ml-12 lg:w-[calc(100%+3rem)] z-[2] lg:[mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_100%)] lg:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_48px,black_100%)]">
                   <OptimizedImage
                     src={tertiaryImage.url}
                     sizes="33vw"
@@ -470,8 +521,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     width={800}
                     height={800}
                     referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
+                    loading={isLgOrLarger ? 'eager' : 'lazy'}
+                    decoding={isLgOrLarger ? 'sync' : 'async'}
+                    fetchPriority={isLgOrLarger ? 'high' : undefined}
                     className="w-full h-full object-cover object-center lg:transition-transform lg:duration-700 lg:ease-out lg:group-hover/stage:scale-[1.02]"
                   />
                 </div>

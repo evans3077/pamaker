@@ -235,7 +235,7 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
         name: /View featured property in Lavington/i,
       })
     ).toBeInTheDocument();
-    // Primary hero panel loads eagerly at sync/high priority with responsive srcSet + sizes while desktop secondary/tertiary panels defer cleanly
+    // Primary hero panel loads eagerly at sync/high priority with responsive srcSet + sizes while mobile defers secondary/tertiary panels
     const heroImgs = document.querySelectorAll('img');
     expect(heroImgs.length).toBeGreaterThanOrEqual(3);
     expect(heroImgs[0]).toHaveAttribute('decoding', 'sync');
@@ -246,9 +246,40 @@ describe('Phase 5 Hero Glass Filter Overlay & PropertyCard Side Arrows / Auto-Sl
       'sizes',
       '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 34vw'
     );
+    const triptychGrid = heroImgs[0].closest('.grid')!;
+    expect(triptychGrid.className).toContain('gap-0');
+    expect(triptychGrid.className).not.toContain('gap-[2px]');
     for (let i = 1; i < heroImgs.length; i++) {
       expect(heroImgs[i]).toHaveAttribute('decoding', 'async');
       expect(heroImgs[i]).toHaveAttribute('loading', 'lazy');
+    }
+  });
+
+  test('HeroBanner eagerly loads all 3 visible triptych panels on desktop viewports without dividing gaps', () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches:
+        query.includes('min-width: 640px') || query.includes('min-width: 1024px'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+
+    render(
+      <HeroBanner
+        filters={DEFAULT_FILTERS}
+        resultCount={22}
+        currency="KES"
+        onQuickSearch={vi.fn()}
+        onExploreAll={vi.fn()}
+        onSelectFeaturedProperty={vi.fn()}
+      />
+    );
+
+    const heroImgs = document.querySelectorAll('img');
+    expect(heroImgs.length).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < 3; i++) {
+      expect(heroImgs[i]).toHaveAttribute('loading', 'eager');
+      expect(heroImgs[i]).toHaveAttribute('decoding', 'sync');
     }
   });
 
